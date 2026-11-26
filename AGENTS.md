@@ -1,0 +1,109 @@
+This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+
+## Project context
+
+- **Purpose:** a study lab for AI-assisted development. Code quality, clear architecture and small, verifiable changes matter more than feature speed.
+- **Target platform:** Android only (`"platforms": ["android"]` in `app.json`). Don't add web or iOS code, `*.web.tsx`/`*.ios.tsx` files or iOS-only libraries unless asked.
+- **Runtime:** physical Android devices via **Expo Go**. Use only modules bundled in Expo Go. If a library needs custom native code, stop and ask before adding it: it would require a development build.
+- **Package manager:** npm (`package-lock.json`). Node version is in `.nvmrc`.
+- Decisions are recorded in `docs/decisions/` (ADRs). Read them before proposing structural changes, and add a new ADR when making one.
+
+## Expo has changed — do not trust your training data
+
+Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+
+1. Read the major version of the `expo` package in `package.json`.
+2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
+3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+
+## Commands
+
+```bash
+npm run check              # typecheck + lint + tests — MUST pass before declaring any task done
+npm run typecheck          # tsc --noEmit
+npm run lint               # expo lint (ESLint + Prettier)
+npm run format             # prettier --write .
+npm test                   # jest
+npm start                  # expo start (scan the QR code with Expo Go)
+npx expo install <package> # ALWAYS use instead of npm install — resolves SDK-compatible versions
+npx expo-doctor            # diagnose dependency and config issues
+npx expo install --fix     # fix incompatible package versions
+```
+
+Note: `npx expo install <pkg> -- --save-dev` may put SDK-versioned packages (e.g. `jest-expo`) in `dependencies`; check `package.json` afterwards and move dev tools to `devDependencies`.
+
+## Architecture
+
+Feature-based structure with thin routes (see `docs/decisions/0002-architecture.md`):
+
+```
+src/
+  app/            # routes only (Expo Router). Screens are thin: compose features, no business logic.
+  features/<name>/
+    components/   # UI specific to this feature
+    hooks/        # state and behavior
+    services/     # data access, side effects, pure domain logic
+    types.ts
+    index.ts      # public API — the only entry point other code may import
+  components/ui/  # reusable, domain-agnostic primitives (Text, Button, Screen…)
+  theme/          # design tokens: colors, spacing, typography
+  lib/            # infrastructure and pure utils (storage, http, formatting)
+  hooks/          # cross-cutting hooks (not tied to a feature)
+__tests__/        # tests for routes (tests must never live inside src/app/)
+```
+
+Dependency rules (enforced by ESLint in `eslint.config.js`):
+
+- Only `src/app/` may import from `src/app/`.
+- `components/`, `theme/`, `lib/` and `hooks/` must not import from `features/`.
+- Import features only through their public API: `@/features/<name>`, never `@/features/<name>/...`.
+- Inside a feature, use relative imports. Across layers, use the `@/` alias.
+- Create a new feature folder only when there is real code for it. Don't create empty layers in advance.
+
+State and data:
+
+- Start with local state (`useState`/`useReducer`) and Context. Don't add a state or data-fetching library without asking.
+- Keep logic out of components: put it in hooks and services so it's testable without rendering.
+
+## Conventions
+
+- File names: `kebab-case` (`favorite-card.tsx`, `use-favorites.ts`). Components: `PascalCase` named exports. Route files use default exports (Expo Router requirement).
+- TypeScript is `strict`. Don't use `any`, `@ts-ignore` or non-null assertions to silence errors: fix the types.
+- Styles: `StyleSheet.create` with values from `src/theme`. No hard-coded colors or spacing in features.
+- Tests: Jest + `@testing-library/react-native` (no `react-test-renderer`, it's deprecated). Name files `*-test.ts(x)`, inside a `__tests__/` folder next to the code. `render` is async: `await render(...)`. Test behavior, not implementation. Prefer tests for services and hooks.
+- Keep changes small and focused; one concern per change.
+
+## Commits
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), enforced by commitlint in a husky `commit-msg` hook (`commitlint.config.js`). Never bypass it with `--no-verify`.
+
+```
+<type>(<optional-scope>): <subject>
+
+<optional body: what and why, wrapped at 100 columns>
+```
+
+- `type`: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- `scope`: kebab-case, usually the feature or layer (`favorites`, `theme`, `deps`).
+- `subject`: imperative, lowercase start, no final period; header max 72 characters.
+- Breaking changes: `feat!: ...` or a `BREAKING CHANGE:` footer.
+- Run `npm run check` before committing. Validate a message without committing: `echo "<msg>" | npx commitlint`.
+
+## Navigation & Routing
+
+- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
+- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
+- Typed routes are enabled (`experiments.typedRoutes`); the React Compiler is enabled (`experiments.reactCompiler`), so avoid manual `useMemo`/`useCallback` unless measured.
+- Docs: https://docs.expo.dev/router/introduction.md
+
+## Building with EAS
+
+Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `npx eas-cli@latest <command>`; substitute that for bare `eas` in docs examples. Before the first build, `android.package` must be set in `app.json`.
+Docs: https://docs.expo.dev/eas/index.md
+
+## Rules
+
+- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
+- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:android` locally, or `eas build --profile development`.
+- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- `example/` holds the original create-expo-app template for reference only. It is git-ignored and excluded from lint, typecheck and tests. Don't import from it.
