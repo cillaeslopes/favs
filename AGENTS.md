@@ -70,6 +70,7 @@ State and data:
 - File names: `kebab-case` (`favorite-card.tsx`, `use-favorites.ts`). Components: `PascalCase` named exports. Route files use default exports (Expo Router requirement).
 - TypeScript is `strict`. Don't use `any`, `@ts-ignore` or non-null assertions to silence errors: fix the types.
 - Styles: `StyleSheet.create` with values from `src/theme`. No hard-coded colors or spacing in features.
+- Text: always use `Text` from `@/components/ui`, which applies the app font (Chilanka). Importing `Text` from `react-native` is a lint error. Fonts are loaded at runtime with `useFonts` in `src/app/_layout.tsx` (Expo Go compatible); font names and files live in `src/theme/typography.ts`. Chilanka has a single weight: avoid `fontWeight`, which Android may fake or ignore.
 - Tests: Jest + `@testing-library/react-native` (no `react-test-renderer`, it's deprecated). Name files `*-test.ts(x)`, inside a `__tests__/` folder next to the code. `render` is async: `await render(...)`. Test behavior, not implementation. Prefer tests for services and hooks.
 - Keep changes small and focused; one concern per change.
 

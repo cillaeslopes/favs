@@ -1,4 +1,6 @@
-import { Text, View, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/ui';
 
 export default function Index() {
   return (

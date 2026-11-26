@@ -31,6 +31,13 @@ module.exports = defineConfig([
       'no-restricted-imports': [
         'error',
         {
+          paths: [
+            {
+              name: 'react-native',
+              importNames: ['Text'],
+              message: "Use Text from '@/components/ui' so the app font is applied.",
+            },
+          ],
           patterns: [
             {
               group: ['@/features/*/*'],
