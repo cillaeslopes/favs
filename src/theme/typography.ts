@@ -37,7 +37,13 @@ export const typography = {
   title: { fontFamily: FontFamily.display, fontSize: 34, lineHeight: 42 },
   subtitle: { fontFamily: FontFamily.display, fontSize: 24, lineHeight: 32 },
   body: { fontFamily: FontFamily.display, fontSize: 18, lineHeight: 24 },
-  eyebrow: { fontFamily: FontFamily.meta, fontSize: 11, lineHeight: 16, letterSpacing: 1.5 },
+  eyebrow: {
+    fontFamily: FontFamily.meta,
+    fontSize: 11,
+    lineHeight: 16,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase', // casing is style, not content: translations stay sentence case
+  },
   meta: { fontFamily: FontFamily.meta, fontSize: 12, lineHeight: 18 },
   label: { fontFamily: FontFamily.meta, fontSize: 11, lineHeight: 16 },
 } as const satisfies Record<string, TextStyle>;

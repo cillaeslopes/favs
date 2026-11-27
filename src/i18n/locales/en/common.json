@@ -1,0 +1,18 @@
+{
+  "tabs": {
+    "home": "Home",
+    "collections": "Collections",
+    "tags": "Tags"
+  },
+  "screens": {
+    "addLink": "Add link",
+    "allLinks": "All links"
+  },
+  "actions": {
+    "seeAll": "See all"
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "body": "Coming soon."
+  }
+}

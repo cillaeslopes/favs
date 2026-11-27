@@ -49,13 +49,14 @@ src/
   theme/          # design tokens: palette, colors, typography, spacing/radius
   lib/            # infrastructure and pure utils (storage, http, formatting)
   hooks/          # cross-cutting hooks (not tied to a feature)
+  i18n/           # i18next setup, language detection/preference, translation JSON (locales/<lang>/<ns>.json)
 __tests__/        # tests for routes (tests must never live inside src/app/)
 ```
 
 Dependency rules (enforced by ESLint in `eslint.config.js`):
 
 - Only `src/app/` may import from `src/app/`.
-- `components/`, `theme/`, `lib/` and `hooks/` must not import from `features/`.
+- `components/`, `theme/`, `lib/`, `hooks/` and `i18n/` must not import from `features/`.
 - Import features only through their public API: `@/features/<name>`, never `@/features/<name>/...`.
 - Inside a feature, use relative imports. Across layers, use the `@/` alias.
 - Create a new feature folder only when there is real code for it. Don't create empty layers in advance.
@@ -75,6 +76,21 @@ State and data:
 - Images: render every image with `ImageWithFallback` from `@/components/ui`, with explicit dimensions, so a failed or missing image keeps the layout.
 - Tests: Jest + `@testing-library/react-native` 14 (no `react-test-renderer`, it's deprecated). Name files `*-test.ts(x)`, inside a `__tests__/` folder (Jest only finds tests there). `render` and `fireEvent` are async: always `await` them, or events leak into the next test. Mocks are cleared before each test (`clearMocks`), and the RN preset already mocks `Linking`. Screens that read safe-area insets need a `SafeAreaProvider` with `initialMetrics` in the test. Test behavior, not implementation. Prefer tests for services and hooks.
 - Keep changes small and focused; one concern per change.
+
+## Internationalization
+
+Supported languages: `en` (fallback) and `pt-BR`. Setup in `src/i18n` (i18next + react-i18next + expo-localization + AsyncStorage); decision record in `docs/decisions/0003-internationalization.md`.
+
+- **No hard-coded UI text.** Every user-facing string (text, placeholders, titles, alerts, accessibility labels and hints) comes from `t()`. Literal text in JSX is a lint error (`react/jsx-no-literals`); strings passed through props aren't caught by lint, so check them in review.
+- **Never translate user content**: collection names, link titles, tags, URLs and domains are rendered as-is. Insert them into translated sentences with interpolation: `t('linkCard.moreActions', { title: link.title })`.
+- **Resources**: `src/i18n/locales/<lang>/<namespace>.json`. Namespaces: `common` (tabs, screen titles, shared actions and states) and `home` (Home screen and its cards). Add a namespace per new screen/area and register it in `settings.ts`, `index.ts` and `i18next.d.ts`.
+- **Keys** are semantic, in English, nested by area: `header.title`, `collections.seeAllLabel`. English is the source of truth and types the keys: an unknown key is a type error. Every key must exist in every language (tested).
+- **Usage**: `const { t } = useTranslation('home')`; other namespaces with a prefix (`t('common:actions.seeAll')`). Translate in screens and features; `components/ui` stays i18n-agnostic and receives ready-made strings through props.
+- **Plurals**: pass `count` and define the categories the language needs (`_one`, `_other`; pt-BR also `_many`; optional `_zero` for a special empty text). A test checks that no language misses a category. Hermes lacks `Intl.PluralRules`: the `intl-pluralrules` polyfill is loaded first in `src/i18n/index.ts`.
+- **Numbers and dates**: format through i18next so they follow the current language: `{{count, number}}`, `{{date, datetime}}` (options via `formatParams`). Don't build number/date strings by hand or with `toString()`.
+- **Casing is style**: translations use sentence case; uppercase comes from the `eyebrow` variant (`textTransform`).
+- **Language selection**: manual choice (`setLanguage`) wins over the device language and is persisted; `clearLanguagePreference()` goes back to the device. Without a manual choice the app follows device changes on foreground. Use these functions from `@/i18n`; never call `i18n.changeLanguage` directly from UI code.
+- **Tests**: import `i18n` from `@/i18n` and `await i18n.changeLanguage('en')` in `beforeEach` so tests don't depend on the device locale. AsyncStorage uses the package's official mock (`jest.setup.ts`).
 
 ## Commits
 

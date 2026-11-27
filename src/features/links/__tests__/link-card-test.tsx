@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
+import { i18n } from '@/i18n';
+
 import { LinkCard } from '../components/link-card';
 import type { SavedLink } from '../types';
 
@@ -13,6 +15,7 @@ const link: SavedLink = {
 };
 
 describe('<LinkCard />', () => {
+  beforeEach(() => i18n.changeLanguage('en'));
   afterEach(() => jest.restoreAllMocks());
 
   it('shows the title, the domain and at most three tags', async () => {

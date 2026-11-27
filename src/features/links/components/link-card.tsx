@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, ImageWithFallback, Text } from '@/components/ui';
@@ -14,25 +15,29 @@ export type LinkCardProps = {
   onPressMenu: (link: SavedLink) => void;
 };
 
-async function openLink(url: string) {
-  try {
-    await Linking.openURL(url);
-  } catch {
-    Alert.alert("Couldn't open link", url);
-  }
-}
-
-/** Saved link card: preview, title (2 lines), domain, up to 3 tags and an actions menu. */
+/**
+ * Saved link card: preview, title (2 lines), domain, up to 3 tags and an actions menu.
+ * Title, tags and URL are user content: shown as-is, never translated.
+ */
 export function LinkCard({ link, onPressMenu }: LinkCardProps) {
+  const { t } = useTranslation('home');
   const domain = getDomain(link.url);
   const tags = link.tags.slice(0, MAX_TAGS);
 
+  async function openLink() {
+    try {
+      await Linking.openURL(link.url);
+    } catch {
+      Alert.alert(t('linkCard.openError'), link.url);
+    }
+  }
+
   return (
     <Pressable
-      onPress={() => openLink(link.url)}
+      onPress={openLink}
       accessibilityRole="link"
       accessibilityLabel={`${link.title}, ${domain}`}
-      accessibilityHint="Opens the link"
+      accessibilityHint={t('linkCard.openHint')}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <ImageWithFallback
         source={link.imageUrl}
@@ -61,7 +66,7 @@ export function LinkCard({ link, onPressMenu }: LinkCardProps) {
       <Pressable
         onPress={() => onPressMenu(link)}
         accessibilityRole="button"
-        accessibilityLabel={`More actions for ${link.title}`}
+        accessibilityLabel={t('linkCard.moreActions', { title: link.title })}
         hitSlop={spacing.sm}
         style={({ pressed }) => [styles.menu, pressed && styles.menuPressed]}>
         <Icon name="more_vert" color="textSecondary" size={22} />

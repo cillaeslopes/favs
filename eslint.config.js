@@ -21,7 +21,7 @@ module.exports = defineConfig([
               message: 'Only routes may import from src/app.',
             },
             {
-              target: ['./src/components', './src/theme', './src/lib', './src/hooks'],
+              target: ['./src/components', './src/theme', './src/lib', './src/hooks', './src/i18n'],
               from: './src/features',
               message: 'Shared layers must not depend on features.',
             },
@@ -64,6 +64,15 @@ module.exports = defineConfig([
           message: "Hard-coded color: use a token from '@/theme' (colors.*).",
         },
       ],
+    },
+  },
+  {
+    // UI text must come from translations — see src/i18n and AGENTS.md (Internationalization).
+    // Catches literal text in JSX children; strings passed through props must use t() by convention.
+    files: ['src/**/*.tsx'],
+    ignores: ['**/__tests__/**'],
+    rules: {
+      'react/jsx-no-literals': ['error', { noStrings: false }],
     },
   },
 ]);

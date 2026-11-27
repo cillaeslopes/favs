@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,13 +20,13 @@ const CONTENT_MAX_WIDTH = 640;
 
 const logo = require('../../../assets/logo.svg');
 
-function showLinkActionsSoon() {
-  Alert.alert('Coming soon', 'Link actions are on the way.');
-}
-
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation(['home', 'common']);
   const recentLinks = getRecentLinks(mockLinks, RECENT_LIMIT);
+
+  const showLinkActionsSoon = () =>
+    Alert.alert(t('common:comingSoon.title'), t('linkCard.actionsComingSoon'));
 
   return (
     <View style={styles.screen}>
@@ -39,28 +40,28 @@ export default function HomeScreen() {
           <View style={styles.header}>
             <View style={styles.headerText}>
               <Text variant="eyebrow" color="textSecondary">
-                YOUR PERSONAL CORNER
+                {t('header.eyebrow')}
               </Text>
               <Text variant="title" accessibilityRole="header">
-                Keep the good stuff.
+                {t('header.title')}
               </Text>
             </View>
             <ImageWithFallback
               source={logo}
               style={styles.logo}
               contentFit="contain"
-              accessibilityLabel="Favs"
+              accessibilityLabel={t('header.logoLabel')}
             />
           </View>
 
-          <SearchField placeholder="Search your saved links" />
+          <SearchField placeholder={t('search.placeholder')} />
 
           <View style={styles.section}>
             <SectionHeader
-              title="Collections"
+              title={t('collections.title')}
               action={{
-                label: 'See all',
-                accessibilityLabel: 'See all collections',
+                label: t('common:actions.seeAll'),
+                accessibilityLabel: t('collections.seeAllLabel'),
                 onPress: () => router.navigate('/collections'),
               }}
             />
@@ -75,10 +76,10 @@ export default function HomeScreen() {
 
           <View style={styles.section}>
             <SectionHeader
-              title="Recently saved"
+              title={t('recent.title')}
               action={{
-                label: 'See all',
-                accessibilityLabel: 'See all saved links',
+                label: t('common:actions.seeAll'),
+                accessibilityLabel: t('recent.seeAllLabel'),
                 onPress: () => router.push('/all-links'),
               }}
             />
@@ -92,7 +93,7 @@ export default function HomeScreen() {
       </ScrollView>
 
       <Fab
-        accessibilityLabel="Add link"
+        accessibilityLabel={t('addLink.label')}
         onPress={() => router.push('/add-link')}
         style={[styles.fab, { right: spacing.xl + insets.right }]}
       />

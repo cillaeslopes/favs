@@ -1,0 +1,14 @@
+import type enCommon from './locales/en/common.json';
+import type enHome from './locales/en/home.json';
+
+// Types translation keys from the English resources (the source of truth): `t('home:…')` with an
+// unknown key is a type error. Plural suffixes (_zero, _one, _many, _other) are handled by i18next.
+declare module 'i18next' {
+  interface CustomTypeOptions {
+    defaultNS: 'common';
+    resources: {
+      common: typeof enCommon;
+      home: typeof enHome;
+    };
+  }
+}

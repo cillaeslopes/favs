@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon, Text } from '@/components/ui';
@@ -9,13 +10,11 @@ export type CollectionRowProps = {
   collection: Collection;
 };
 
-export function formatLinkCount(count: number) {
-  return count === 1 ? '1 link' : `${count} links`;
-}
-
 /** One collection in a list: icon, name, link count and a navigation chevron. */
 export function CollectionRow({ collection }: CollectionRowProps) {
-  const count = formatLinkCount(collection.linkCount);
+  const { t } = useTranslation('home');
+  // Plural form and number formatting follow the current language.
+  const count = t('collections.linkCount', { count: collection.linkCount });
 
   return (
     <View style={styles.row} accessible accessibilityLabel={`${collection.name}, ${count}`}>

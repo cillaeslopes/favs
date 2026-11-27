@@ -1,0 +1,31 @@
+{
+  "header": {
+    "eyebrow": "Seu cantinho pessoal",
+    "title": "Guarde o que vale a pena.",
+    "logoLabel": "Logo do Favs"
+  },
+  "search": {
+    "placeholder": "Pesquise seus links salvos"
+  },
+  "collections": {
+    "title": "Coleções",
+    "seeAllLabel": "Ver todas as coleções",
+    "linkCount_zero": "Nenhum link",
+    "linkCount_one": "{{count, number}} link",
+    "linkCount_many": "{{count, number}} links",
+    "linkCount_other": "{{count, number}} links"
+  },
+  "recent": {
+    "title": "Salvos recentemente",
+    "seeAllLabel": "Ver todos os links salvos"
+  },
+  "linkCard": {
+    "openHint": "Abre o link",
+    "openError": "Não foi possível abrir o link",
+    "moreActions": "Mais ações para {{title}}",
+    "actionsComingSoon": "As ações de link estão a caminho."
+  },
+  "addLink": {
+    "label": "Adicionar link"
+  }
+}

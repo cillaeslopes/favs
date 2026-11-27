@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import HomeScreen from '@/app/(tabs)/index';
+import { clearLanguagePreference, i18n, setLanguage } from '@/i18n';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -18,12 +19,16 @@ async function renderHome() {
 }
 
 describe('<HomeScreen />', () => {
-  afterEach(() => jest.restoreAllMocks());
+  beforeEach(() => i18n.changeLanguage('en'));
+  afterEach(async () => {
+    jest.restoreAllMocks();
+    await clearLanguagePreference();
+  });
 
   it('renders the header, search and both sections', async () => {
     await renderHome();
 
-    expect(screen.getByText('YOUR PERSONAL CORNER')).toBeTruthy();
+    expect(screen.getByText('Your personal corner')).toBeTruthy();
     expect(screen.getByText('Keep the good stuff.')).toBeTruthy();
     expect(screen.getByPlaceholderText('Search your saved links')).toBeTruthy();
     expect(screen.getByText('Collections')).toBeTruthy();
@@ -46,5 +51,20 @@ describe('<HomeScreen />', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'See all saved links' }));
 
     expect(push).toHaveBeenCalledWith('/all-links');
+  });
+
+  it('updates the UI when the language changes, without remounting', async () => {
+    await renderHome();
+    expect(screen.getByText('Keep the good stuff.')).toBeTruthy();
+
+    await act(() => setLanguage('pt-BR'));
+
+    expect(screen.getByText('Guarde o que vale a pena.')).toBeTruthy();
+    expect(screen.getByText('Salvos recentemente')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Pesquise seus links salvos')).toBeTruthy();
+    expect(screen.getAllByText('Ver tudo')).toHaveLength(2);
+    // User content stays untouched.
+    expect(screen.getByText('Recipes to try')).toBeTruthy();
+    expect(screen.getByText('24 links')).toBeTruthy();
   });
 });

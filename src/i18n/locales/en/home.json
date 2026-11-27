@@ -1,0 +1,30 @@
+{
+  "header": {
+    "eyebrow": "Your personal corner",
+    "title": "Keep the good stuff.",
+    "logoLabel": "Favs logo"
+  },
+  "search": {
+    "placeholder": "Search your saved links"
+  },
+  "collections": {
+    "title": "Collections",
+    "seeAllLabel": "See all collections",
+    "linkCount_zero": "No links",
+    "linkCount_one": "{{count, number}} link",
+    "linkCount_other": "{{count, number}} links"
+  },
+  "recent": {
+    "title": "Recently saved",
+    "seeAllLabel": "See all saved links"
+  },
+  "linkCard": {
+    "openHint": "Opens the link",
+    "openError": "Couldn't open the link",
+    "moreActions": "More actions for {{title}}",
+    "actionsComingSoon": "Link actions are on the way."
+  },
+  "addLink": {
+    "label": "Add link"
+  }
+}
