@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "url": {
+      "label": "Link",
+      "placeholder": "Cole ou digite um link",
+      "invalid": "Digite um link válido, como exemplo.com"
+    },
+    "title": {
+      "label": "Título",
+      "placeholder": "Dê um nome",
+      "missing": "Adicione um título para salvar este link"
+    },
+    "image": {
+      "previewLabel": "Prévia da imagem"
+    }
+  },
+  "metadata": {
+    "loading": "Carregando os detalhes do link…",
+    "failed": "Não foi possível carregar os detalhes do link. Você pode preenchê-los."
+  },
+  "actions": {
+    "addToCollection": "Adicionar a uma coleção",
+    "addTags": "Adicionar tags",
+    "save": "Salvar",
+    "collectionsComingSoon": "Adicionar links a coleções está a caminho.",
+    "tagsComingSoon": "Adicionar tags aos links está a caminho.",
+    "saveFailed": "Não foi possível salvar o link. Tente de novo."
+  }
+}

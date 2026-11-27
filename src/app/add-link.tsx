@@ -1,6 +1,10 @@
-import { ComingSoon } from '@/components/coming-soon';
+import { router } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 
-/** Placeholder: the add-link form will be designed later. */
+import { AddLinkForm } from '@/features/links';
+
 export default function AddLinkScreen() {
-  return <ComingSoon />;
+  const headerHeight = useHeaderHeight();
+
+  return <AddLinkForm keyboardVerticalOffset={headerHeight} onSaved={() => router.back()} />;
 }

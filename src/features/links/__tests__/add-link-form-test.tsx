@@ -1,0 +1,248 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { Text } from '@/components/ui';
+import { i18n } from '@/i18n';
+
+import { AddLinkForm } from '../components/add-link-form';
+import { LinksProvider, useLinks } from '../hooks/use-links';
+import type { SavedLink } from '../types';
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 24, left: 0, right: 0, bottom: 16 },
+};
+
+const PAGE = `<head>
+  <meta property="og:title" content="Designing calm interfaces">
+  <meta property="og:image" content="/cover.png">
+</head>`;
+
+function mockPage(html = PAGE) {
+  return jest
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(
+      async () => new Response(html, { headers: { 'content-type': 'text/html' } }),
+    );
+}
+
+/** Shows the store's titles, to check what Save added. */
+function SavedTitles() {
+  const { links } = useLinks();
+  return <Text testID="saved-titles">{links.map((link) => link.title).join('|')}</Text>;
+}
+
+async function renderForm(onSaved: (link: SavedLink) => void = jest.fn()) {
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <LinksProvider initialLinks={[]}>
+        <AddLinkForm onSaved={onSaved} />
+        <SavedTitles />
+      </LinksProvider>
+    </SafeAreaProvider>,
+  );
+}
+
+const urlField = () => screen.getByLabelText('Link');
+const titleField = () => screen.getByLabelText('Title');
+const imagePreview = () => screen.queryByLabelText('Image preview');
+
+/** Types `value` into the link field one character at a time, like a keyboard. */
+async function typeUrl(value: string) {
+  for (let length = 1; length <= value.length; length++) {
+    await fireEvent.changeText(urlField(), value.slice(0, length));
+  }
+}
+
+async function enterUrl(value: string, leaveWith: 'blur' | 'submitEditing' = 'blur') {
+  await fireEvent.changeText(urlField(), value);
+  await fireEvent(urlField(), leaveWith);
+}
+
+describe('<AddLinkForm />', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    await i18n.changeLanguage('en');
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('loads the title and image when the link field loses focus', async () => {
+    const fetch = mockPage();
+    await renderForm();
+
+    await enterUrl('example.com/calm');
+
+    expect(fetch).toHaveBeenCalledWith('https://example.com/calm', expect.anything());
+    expect(urlField().props.value).toBe('https://example.com/calm');
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+    expect(imagePreview()).toBeTruthy();
+  });
+
+  it('loads as soon as a link is pasted, without leaving the field', async () => {
+    const fetch = mockPage();
+    await renderForm();
+
+    await fireEvent.changeText(urlField(), 'https://example.com/calm');
+
+    expect(fetch).toHaveBeenCalledWith('https://example.com/calm', expect.anything());
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+    expect(imagePreview()).toBeTruthy();
+  });
+
+  it('waits for blur or submit while the link is typed', async () => {
+    const fetch = mockPage();
+    await renderForm();
+
+    await typeUrl('example');
+    // Keyboard shortcut keys insert a fragment, not a whole link.
+    await fireEvent.changeText(urlField(), 'example.com');
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('shows no image preview before a link is loaded', async () => {
+    await renderForm();
+
+    expect(imagePreview()).toBeNull();
+  });
+
+  it('also loads when the link is submitted, and only once per link', async () => {
+    const fetch = mockPage();
+    await renderForm();
+
+    await enterUrl('https://example.com/calm', 'submitEditing');
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+    await fireEvent(urlField(), 'blur');
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('saves the edited title with the page image', async () => {
+    mockPage();
+    const onSaved = jest.fn();
+    await renderForm(onSaved);
+    await enterUrl('example.com/calm');
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+
+    await fireEvent.changeText(titleField(), 'My calm UI notes');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSaved).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: 'https://example.com/calm',
+        title: 'My calm UI notes',
+        imageUrl: 'https://example.com/cover.png',
+        tags: [],
+      }),
+    );
+    expect(screen.getByTestId('saved-titles')).toHaveTextContent('My calm UI notes');
+  });
+
+  it('falls back to the link title when the title is emptied', async () => {
+    mockPage();
+    const onSaved = jest.fn();
+    await renderForm(onSaved);
+    await enterUrl('example.com/calm');
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+
+    await fireEvent.changeText(titleField(), '   ');
+    await fireEvent(titleField(), 'blur');
+    expect(titleField().props.value).toBe('Designing calm interfaces');
+
+    await fireEvent.changeText(titleField(), '');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(onSaved).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Designing calm interfaces' }),
+    );
+  });
+
+  it('keeps a title the user typed when the page loads', async () => {
+    mockPage();
+    await renderForm();
+
+    await fireEvent.changeText(titleField(), 'Typed first');
+    await enterUrl('example.com/calm');
+
+    await waitFor(() => expect(imagePreview()).toBeTruthy());
+    expect(titleField().props.value).toBe('Typed first');
+  });
+
+  it('requires a title when the link has none', async () => {
+    jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+    const onSaved = jest.fn();
+    await renderForm(onSaved);
+    await enterUrl('example.com/calm');
+    await screen.findByText(/Couldn't load the link details/);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(screen.getByText('Add a title to save this link')).toBeTruthy();
+    expect(onSaved).not.toHaveBeenCalled();
+
+    await fireEvent.changeText(titleField(), 'Named by hand');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ title: 'Named by hand' }));
+  });
+
+  it('rejects an invalid link without loading it', async () => {
+    const fetch = mockPage();
+    const onSaved = jest.fn();
+    await renderForm(onSaved);
+
+    await enterUrl('not a link');
+    expect(screen.getByText('Enter a valid link, like example.com')).toBeTruthy();
+
+    await fireEvent.changeText(titleField(), 'Anything');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(fetch).not.toHaveBeenCalled();
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('loads a link typed right before Save instead of saving it unseen', async () => {
+    mockPage();
+    const onSaved = jest.fn();
+    await renderForm(onSaved);
+
+    await typeUrl('example.com/calm');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('keeps the form and explains when storing fails', async () => {
+    mockPage();
+    jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('disk full'));
+    const onSaved = jest.fn();
+    await renderForm(onSaved);
+    await enterUrl('example.com/calm');
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText("Couldn't save the link. Try again.")).toBeTruthy();
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(titleField().props.value).toBe('Designing calm interfaces');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText("Couldn't save the link. Try again.")).toBeNull();
+  });
+
+  it('shows "coming soon" for collections and tags', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderForm();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to collection' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add tags' }));
+
+    expect(alert).toHaveBeenNthCalledWith(
+      1,
+      'Coming soon',
+      'Adding links to collections is on the way.',
+    );
+    expect(alert).toHaveBeenNthCalledWith(2, 'Coming soon', 'Tagging links is on the way.');
+  });
+});

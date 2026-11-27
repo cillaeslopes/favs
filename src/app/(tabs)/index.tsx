@@ -12,7 +12,7 @@ import {
   Text,
 } from '@/components/ui';
 import { CollectionRow, mockCollections } from '@/features/collections';
-import { getRecentLinks, LinkCard, mockLinks } from '@/features/links';
+import { getRecentLinks, LinkCard, useLinks } from '@/features/links';
 import { colors, radius, spacing } from '@/theme';
 
 const RECENT_LIMIT = 5;
@@ -24,7 +24,8 @@ const logo = require('../../../assets/logo.svg');
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation(['home', 'common']);
-  const recentLinks = getRecentLinks(mockLinks, RECENT_LIMIT);
+  const { links } = useLinks();
+  const recentLinks = getRecentLinks(links, RECENT_LIMIT);
 
   const showLinkActionsSoon = () =>
     Alert.alert(t('common:comingSoon.title'), t('linkCard.actionsComingSoon'));
@@ -78,17 +79,25 @@ export default function HomeScreen() {
           <View style={styles.section}>
             <SectionHeader
               title={t('recent.title')}
-              action={{
-                label: t('common:actions.seeAll'),
-                accessibilityLabel: t('recent.seeAllLabel'),
-                onPress: () => router.push('/all-links'),
-              }}
+              action={
+                recentLinks.length > 0
+                  ? {
+                      label: t('common:actions.seeAll'),
+                      accessibilityLabel: t('recent.seeAllLabel'),
+                      onPress: () => router.push('/all-links'),
+                    }
+                  : undefined
+              }
             />
-            <View style={styles.cards}>
-              {recentLinks.map((link) => (
-                <LinkCard key={link.id} link={link} onPressMenu={showLinkActionsSoon} />
-              ))}
-            </View>
+            {recentLinks.length > 0 ? (
+              <View style={styles.cards}>
+                {recentLinks.map((link) => (
+                  <LinkCard key={link.id} link={link} onPressMenu={showLinkActionsSoon} />
+                ))}
+              </View>
+            ) : (
+              <Text color="textSecondary">{t('recent.empty')}</Text>
+            )}
           </View>
         </View>
       </ScrollView>

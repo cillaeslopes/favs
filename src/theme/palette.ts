@@ -14,6 +14,9 @@ export const palette = {
   lightPurple: '#EFE8FF',
   lightYellow: '#FFF4C2',
 
+  // Feedback
+  red: '#FF3131',
+
   // Neutrals
   offWhite: '#F8F7FC',
   white: '#FFFFFF',

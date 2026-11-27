@@ -17,7 +17,8 @@
   },
   "recent": {
     "title": "Salvos recentemente",
-    "seeAllLabel": "Ver todos os links salvos"
+    "seeAllLabel": "Ver todos os links salvos",
+    "empty": "Os links que você salvar aparecem aqui."
   },
   "linkCard": {
     "openHint": "Abre o link",

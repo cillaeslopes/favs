@@ -1,3 +1,4 @@
+import type enAddLink from './locales/en/add-link.json';
 import type enCommon from './locales/en/common.json';
 import type enHome from './locales/en/home.json';
 
@@ -9,6 +10,7 @@ declare module 'i18next' {
     resources: {
       common: typeof enCommon;
       home: typeof enHome;
+      addLink: typeof enAddLink;
     };
   }
 }

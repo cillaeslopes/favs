@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "url": {
+      "label": "Link",
+      "placeholder": "Paste or type a link",
+      "invalid": "Enter a valid link, like example.com"
+    },
+    "title": {
+      "label": "Title",
+      "placeholder": "Give it a name",
+      "missing": "Add a title to save this link"
+    },
+    "image": {
+      "previewLabel": "Image preview"
+    }
+  },
+  "metadata": {
+    "loading": "Loading the link details…",
+    "failed": "Couldn't load the link details. You can fill them in yourself."
+  },
+  "actions": {
+    "addToCollection": "Add to collection",
+    "addTags": "Add tags",
+    "save": "Save",
+    "collectionsComingSoon": "Adding links to collections is on the way.",
+    "tagsComingSoon": "Tagging links is on the way.",
+    "saveFailed": "Couldn't save the link. Try again."
+  }
+}

@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import HomeScreen from '@/app/(tabs)/index';
+import { LinksProvider, type SavedLink } from '@/features/links';
 import { clearLanguagePreference, i18n, setLanguage } from '@/i18n';
 
 const metrics = {
@@ -10,10 +11,20 @@ const metrics = {
   insets: { top: 24, left: 0, right: 0, bottom: 16 },
 };
 
-async function renderHome() {
+const savedLink: SavedLink = {
+  id: 'l1',
+  title: 'A slow morning playlist',
+  url: 'https://open.spotify.com',
+  tags: [],
+  createdAt: '2026-11-18T07:05:00Z',
+};
+
+async function renderHome(links: SavedLink[] = [savedLink]) {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <HomeScreen />
+      <LinksProvider initialLinks={links}>
+        <HomeScreen />
+      </LinksProvider>
     </SafeAreaProvider>,
   );
 }
@@ -33,6 +44,19 @@ describe('<HomeScreen />', () => {
     expect(screen.getByPlaceholderText('Search your saved links')).toBeTruthy();
     expect(screen.getByText('Collections')).toBeTruthy();
     expect(screen.getByText('Recently saved')).toBeTruthy();
+  });
+
+  it('shows the saved links under Recently saved', async () => {
+    await renderHome();
+
+    expect(screen.getByText('A slow morning playlist')).toBeTruthy();
+  });
+
+  it('shows an empty state before any link is saved', async () => {
+    await renderHome([]);
+
+    expect(screen.getByText('Links you save will show up here.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'See all saved links' })).toBeNull();
   });
 
   it('navigates to the add-link route from the FAB', async () => {
@@ -63,6 +87,7 @@ describe('<HomeScreen />', () => {
     expect(screen.getByText('Salvos recentemente')).toBeTruthy();
     expect(screen.getByPlaceholderText('Pesquise seus links salvos')).toBeTruthy();
     expect(screen.getAllByText('Ver tudo')).toHaveLength(2);
+    expect(screen.getByText('A slow morning playlist')).toBeTruthy();
     // User content stays untouched.
     expect(screen.getByText('Recipes to try')).toBeTruthy();
     expect(screen.getByText('24 links')).toBeTruthy();

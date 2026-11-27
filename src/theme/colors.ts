@@ -8,6 +8,7 @@ import { palette } from './palette';
  * - textSecondary on background/surface: ~5:1 (on primarySubtle only 4.3:1 — large text only)
  * - primary on background/surface: ~7:1; onPrimary on primary: 7.5:1
  * - onAccent on accent: 10.7:1
+ * - danger on background/surface: ~6.5:1
  * - accent (yellow) on light backgrounds: 1.6:1 — never use it for text or icons on light surfaces.
  */
 export const colors = {
@@ -29,6 +30,9 @@ export const colors = {
   accent: palette.yellow, // highlights, favorites, badges (background only)
   accentSubtle: palette.lightYellow, // soft highlight backgrounds
   onAccent: palette.ink, // text/icons on accent or accentSubtle
+
+  // Feedback
+  danger: palette.red, // validation errors and destructive actions (text, icons, borders)
 } as const;
 
 export type ColorToken = keyof typeof colors;

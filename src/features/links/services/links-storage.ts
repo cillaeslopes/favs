@@ -1,0 +1,59 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import type { SavedLink } from '../types';
+
+/** AsyncStorage key of the saved links. */
+export const LINKS_STORAGE_KEY = 'favs.links';
+
+/** Bump when the stored shape changes, and migrate older versions in `loadLinks`. */
+const STORAGE_VERSION = 1;
+
+type StoredLinks = { version: typeof STORAGE_VERSION; links: SavedLink[] };
+
+/**
+ * Reads the saved links. Never rejects: nothing stored, unreadable storage or unknown data all
+ * give an empty list, and entries that aren't valid links are skipped.
+ */
+export async function loadLinks(): Promise<SavedLink[]> {
+  let raw: string | null = null;
+  try {
+    raw = await AsyncStorage.getItem(LINKS_STORAGE_KEY);
+  } catch {
+    return [];
+  }
+  if (raw === null) return [];
+
+  let stored: unknown;
+  try {
+    stored = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!isRecord(stored) || stored.version !== STORAGE_VERSION || !Array.isArray(stored.links)) {
+    return [];
+  }
+  return stored.links.filter(isSavedLink);
+}
+
+/** Replaces the saved links. Rejects when storage fails, so callers can tell the user. */
+export async function saveLinks(links: SavedLink[]): Promise<void> {
+  const stored: StoredLinks = { version: STORAGE_VERSION, links };
+  await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored));
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isSavedLink(value: unknown): value is SavedLink {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    typeof value.url === 'string' &&
+    (value.imageUrl === undefined || typeof value.imageUrl === 'string') &&
+    Array.isArray(value.tags) &&
+    value.tags.every((tag) => typeof tag === 'string') &&
+    typeof value.createdAt === 'string'
+  );
+}
