@@ -43,6 +43,13 @@ describe('links storage', () => {
     expect(await loadLinks()).toEqual([link]);
   });
 
+  it('drops a star color the theme no longer has', async () => {
+    const stored = { version: 1, links: [{ ...link, placeholderColor: 'gold' }] };
+    await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored));
+
+    expect(await loadLinks()).toEqual([link]);
+  });
+
   it('is empty when storage cannot be read', async () => {
     jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('disk'));
 

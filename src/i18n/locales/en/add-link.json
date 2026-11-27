@@ -9,9 +9,6 @@
       "label": "Title",
       "placeholder": "Give it a name",
       "missing": "Add a title to save this link"
-    },
-    "image": {
-      "previewLabel": "Image preview"
     }
   },
   "metadata": {
@@ -25,5 +22,19 @@
     "collectionsComingSoon": "Adding links to collections is on the way.",
     "tagsComingSoon": "Tagging links is on the way.",
     "saveFailed": "Couldn't save the link. Try again."
+  },
+  "image": {
+    "changeLabel": "Change image",
+    "changeHint": "Choose an image link or upload a photo",
+    "sheetTitle": "Change image",
+    "close": "Close",
+    "fromLink": "Add a link image",
+    "fromDevice": "Upload an image",
+    "linkLabel": "Image link",
+    "linkPlaceholder": "Paste an image link",
+    "linkInvalid": "Enter a valid image link",
+    "useLink": "Use this image",
+    "back": "Back",
+    "pickFailed": "Couldn't open your photos. Try again."
   }
 }

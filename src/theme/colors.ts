@@ -16,6 +16,7 @@ export const colors = {
   background: palette.offWhite, // screen background
   surface: palette.white, // cards, sheets, headers
   border: palette.lightGray,
+  backdrop: palette.inkScrim, // dims the screen behind modals and sheets
 
   // Text
   text: palette.ink,
@@ -36,3 +37,24 @@ export const colors = {
 } as const;
 
 export type ColorToken = keyof typeof colors;
+
+/**
+ * Fill colors of the star shown when a link has no image. Each link keeps one, picked at random.
+ * They exclude the logo colors (primary purple, accent yellow): the star's outline is the accent.
+ */
+export const placeholderColors = {
+  red: palette.red,
+  tangerine: palette.tangerine,
+  pink: palette.pink,
+  green: palette.green,
+  teal: palette.teal,
+  blue: palette.blue,
+} as const;
+
+export type PlaceholderColor = keyof typeof placeholderColors;
+
+export const PLACEHOLDER_COLORS = Object.keys(placeholderColors) as PlaceholderColor[];
+
+export function isPlaceholderColor(value: unknown): value is PlaceholderColor {
+  return typeof value === 'string' && value in placeholderColors;
+}

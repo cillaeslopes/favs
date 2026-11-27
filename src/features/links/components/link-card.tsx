@@ -5,6 +5,7 @@ import { Icon, ImageWithFallback, Text } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
 import { getDomain } from '../services/get-domain';
+import { placeholderColorOf } from '../services/placeholder-color';
 import type { SavedLink } from '../types';
 
 const MAX_TAGS = 3;
@@ -41,6 +42,7 @@ export function LinkCard({ link, onPressMenu }: LinkCardProps) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <ImageWithFallback
         source={link.imageUrl}
+        placeholderColor={placeholderColorOf(link)}
         style={styles.preview}
         testID={`preview-${link.id}`}
       />

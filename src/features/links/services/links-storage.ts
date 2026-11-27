@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { isPlaceholderColor } from '@/theme';
+
 import type { SavedLink } from '../types';
 
 /** AsyncStorage key of the saved links. */
@@ -32,13 +34,20 @@ export async function loadLinks(): Promise<SavedLink[]> {
   if (!isRecord(stored) || stored.version !== STORAGE_VERSION || !Array.isArray(stored.links)) {
     return [];
   }
-  return stored.links.filter(isSavedLink);
+  return stored.links.filter(isSavedLink).map(withoutUnknownColor);
 }
 
 /** Replaces the saved links. Rejects when storage fails, so callers can tell the user. */
 export async function saveLinks(links: SavedLink[]): Promise<void> {
   const stored: StoredLinks = { version: STORAGE_VERSION, links };
   await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored));
+}
+
+/** An unknown star color (e.g. removed from the theme) falls back to the derived one. */
+function withoutUnknownColor(link: SavedLink): SavedLink {
+  if (link.placeholderColor === undefined || isPlaceholderColor(link.placeholderColor)) return link;
+  const { placeholderColor: _unknown, ...rest } = link;
+  return rest;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

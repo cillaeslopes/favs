@@ -1,9 +1,13 @@
+import type { PlaceholderColor } from '@/theme';
+
 export type SavedLink = {
   id: string;
   title: string;
   url: string;
-  /** Square preview image. Missing or broken images show a placeholder. */
+  /** Preview image: a web URL or a file stored on the device. Missing or broken shows a star. */
   imageUrl?: string;
+  /** Color of the star shown instead of a missing image. Older links derive one from the id. */
+  placeholderColor?: PlaceholderColor;
   tags: string[];
   /** ISO 8601 date. */
   createdAt: string;
@@ -20,4 +24,5 @@ export type NewLink = {
   url: string;
   title: string;
   imageUrl?: string;
+  placeholderColor: PlaceholderColor;
 };

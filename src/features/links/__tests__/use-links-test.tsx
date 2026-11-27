@@ -28,7 +28,11 @@ describe('useLinks', () => {
     const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([existing]) });
 
     const added = await act(() =>
-      result.current.addLink({ url: 'https://example.com/new', title: 'New one' }),
+      result.current.addLink({
+        url: 'https://example.com/new',
+        title: 'New one',
+        placeholderColor: 'teal',
+      }),
     );
 
     expect(result.current.links.map((link) => link.id)).toEqual([added.id, 'old']);
@@ -41,7 +45,11 @@ describe('useLinks', () => {
 
     await act(async () => {
       await expect(
-        result.current.addLink({ url: 'https://example.com/new', title: 'New one' }),
+        result.current.addLink({
+          url: 'https://example.com/new',
+          title: 'New one',
+          placeholderColor: 'teal',
+        }),
       ).rejects.toThrow('disk full');
     });
 

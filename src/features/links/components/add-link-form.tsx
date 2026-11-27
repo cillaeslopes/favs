@@ -1,19 +1,23 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
+  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, ImageWithFallback, Text, TextField } from '@/components/ui';
+import { Button, Icon, ImageWithFallback, Text, TextField } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
 import { useAddLinkForm } from '../hooks/use-add-link-form';
+import { pickImageFromLibrary } from '../services/link-image';
 import type { SavedLink } from '../types';
+import { ImageSourceSheet } from './image-source-sheet';
 
 const PREVIEW_ASPECT_RATIO = 1.91;
 
@@ -28,8 +32,18 @@ export function AddLinkForm({ onSaved, keyboardVerticalOffset = 0 }: AddLinkForm
   const { t } = useTranslation(['addLink', 'common']);
   const insets = useSafeAreaInsets();
   const form = useAddLinkForm({ onSaved });
+  const [imageSheetOpen, setImageSheetOpen] = useState(false);
 
   const showComingSoon = (message: string) => Alert.alert(t('common:comingSoon.title'), message);
+
+  async function uploadImage() {
+    try {
+      const uri = await pickImageFromLibrary();
+      if (uri) form.chooseDeviceImage(uri);
+    } catch {
+      Alert.alert(t('image.pickFailed'));
+    }
+  }
 
   return (
     // Android is edge-to-edge: the window doesn't resize for the keyboard, so pad the view instead.
@@ -83,15 +97,25 @@ export function AddLinkForm({ onSaved, keyboardVerticalOffset = 0 }: AddLinkForm
           returnKeyType="done"
         />
 
-        {form.imageUrl ? (
-          <ImageWithFallback
-            // Remount on a new image so a previous load error doesn't stick.
-            key={form.imageUrl}
-            source={form.imageUrl}
-            style={styles.preview}
-            accessibilityLabel={t('fields.image.previewLabel')}
-            testID="image-preview"
-          />
+        {form.linkLoaded ? (
+          <Pressable
+            onPress={() => setImageSheetOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('image.changeLabel')}
+            accessibilityHint={t('image.changeHint')}
+            style={({ pressed }) => pressed && styles.pressed}>
+            <ImageWithFallback
+              // Remount on a new image so a previous load error doesn't stick.
+              key={form.imageUrl ?? 'none'}
+              source={form.imageUrl}
+              placeholderColor={form.placeholderColor}
+              style={styles.preview}
+              testID="image-preview"
+            />
+            <View style={styles.editBadge}>
+              <Icon name="edit" color="onPrimary" size={20} />
+            </View>
+          </Pressable>
         ) : null}
 
         <View style={styles.group}>
@@ -118,6 +142,13 @@ export function AddLinkForm({ onSaved, keyboardVerticalOffset = 0 }: AddLinkForm
           <Button label={t('actions.save')} onPress={form.save} disabled={!form.canSave} />
         </View>
       </ScrollView>
+
+      <ImageSourceSheet
+        visible={imageSheetOpen}
+        onClose={() => setImageSheetOpen(false)}
+        onChooseLink={form.chooseImageLink}
+        onChooseFromDevice={uploadImage}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -143,5 +174,16 @@ const styles = StyleSheet.create({
     // Open Graph images are usually 1200×630.
     aspectRatio: PREVIEW_ASPECT_RATIO,
     borderRadius: radius.lg,
+  },
+  pressed: {
+    opacity: 0.8,
+  },
+  editBadge: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: spacing.md,
+    padding: spacing.sm,
+    borderRadius: radius.full,
+    backgroundColor: colors.primary,
   },
 });

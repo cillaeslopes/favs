@@ -9,9 +9,6 @@
       "label": "Título",
       "placeholder": "Dê um nome",
       "missing": "Adicione um título para salvar este link"
-    },
-    "image": {
-      "previewLabel": "Prévia da imagem"
     }
   },
   "metadata": {
@@ -25,5 +22,19 @@
     "collectionsComingSoon": "Adicionar links a coleções está a caminho.",
     "tagsComingSoon": "Adicionar tags aos links está a caminho.",
     "saveFailed": "Não foi possível salvar o link. Tente de novo."
+  },
+  "image": {
+    "changeLabel": "Trocar imagem",
+    "changeHint": "Escolha o link de uma imagem ou envie uma foto",
+    "sheetTitle": "Trocar imagem",
+    "close": "Fechar",
+    "fromLink": "Adicionar imagem por link",
+    "fromDevice": "Enviar uma imagem",
+    "linkLabel": "Link da imagem",
+    "linkPlaceholder": "Cole o link de uma imagem",
+    "linkInvalid": "Digite um link de imagem válido",
+    "useLink": "Usar esta imagem",
+    "back": "Voltar",
+    "pickFailed": "Não foi possível abrir suas fotos. Tente de novo."
   }
 }

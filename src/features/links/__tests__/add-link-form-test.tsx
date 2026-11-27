@@ -8,7 +8,17 @@ import { i18n } from '@/i18n';
 
 import { AddLinkForm } from '../components/add-link-form';
 import { LinksProvider, useLinks } from '../hooks/use-links';
+import { pickImageFromLibrary, storeLocalImage } from '../services/link-image';
 import type { SavedLink } from '../types';
+
+jest.mock('../services/link-image', () => ({
+  ...jest.requireActual('../services/link-image'),
+  pickImageFromLibrary: jest.fn(),
+  storeLocalImage: jest.fn(),
+}));
+
+const pickImage = jest.mocked(pickImageFromLibrary);
+const storeImage = jest.mocked(storeLocalImage);
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -47,7 +57,14 @@ async function renderForm(onSaved: (link: SavedLink) => void = jest.fn()) {
 
 const urlField = () => screen.getByLabelText('Link');
 const titleField = () => screen.getByLabelText('Title');
-const imagePreview = () => screen.queryByLabelText('Image preview');
+/** The loaded image; the star placeholder has the `-fallback` test id instead. */
+const imagePreview = () => screen.queryByTestId('image-preview');
+const imagePlaceholder = () => screen.queryByTestId('image-preview-fallback');
+
+/** expo-image hands its source to the native view as `[{ uri }]`. */
+function expectPreviewOf(uri: string) {
+  expect(imagePreview()).toHaveProp('source', [{ uri }]);
+}
 
 /** Types `value` into the link field one character at a time, like a keyboard. */
 async function typeUrl(value: string) {
@@ -102,10 +119,18 @@ describe('<AddLinkForm />', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('shows no image preview before a link is loaded', async () => {
+  it('shows no image until a link has loaded', async () => {
+    jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
     await renderForm();
 
     expect(imagePreview()).toBeNull();
+    expect(imagePlaceholder()).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Change image' })).toBeNull();
+
+    // Even a link whose details can't be loaded shows the star, so an image can be added.
+    await enterUrl('example.com/calm');
+    await screen.findByText(/Couldn't load the link details/);
+    expect(imagePlaceholder()).toBeTruthy();
   });
 
   it('also loads when the link is submitted, and only once per link', async () => {
@@ -229,6 +254,129 @@ describe('<AddLinkForm />', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
     expect(screen.queryByText("Couldn't save the link. Try again.")).toBeNull();
+  });
+
+  describe('changing the image', () => {
+    async function openImageSheet() {
+      await fireEvent.press(screen.getByRole('button', { name: 'Change image' }));
+    }
+
+    /** Loads a page without an image, so the star placeholder is showing. */
+    async function loadPageWithoutImage() {
+      mockPage('<head><title>No image here</title></head>');
+      await enterUrl('example.com/plain');
+      await screen.findByRole('button', { name: 'Change image' });
+    }
+
+    it('uses an image link, and keeps it when the page loads', async () => {
+      const onSaved = jest.fn();
+      await renderForm(onSaved);
+      await loadPageWithoutImage();
+
+      await openImageSheet();
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a link image' }));
+      await fireEvent.changeText(
+        screen.getByLabelText('Image link'),
+        'images.example.com/mine.jpg',
+      );
+      await fireEvent.press(screen.getByRole('button', { name: 'Use this image' }));
+
+      expect(screen.queryByRole('button', { name: 'Use this image' })).toBeNull();
+      expectPreviewOf('https://images.example.com/mine.jpg');
+
+      // A page with its own image doesn't replace the user's choice.
+      mockPage();
+      await enterUrl('example.com/calm');
+      await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+      expectPreviewOf('https://images.example.com/mine.jpg');
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() =>
+        expect(onSaved).toHaveBeenCalledWith(
+          expect.objectContaining({ imageUrl: 'https://images.example.com/mine.jpg' }),
+        ),
+      );
+    });
+
+    it('rejects an invalid image link and keeps the sheet open', async () => {
+      await renderForm();
+      await loadPageWithoutImage();
+
+      await openImageSheet();
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a link image' }));
+      await fireEvent.changeText(screen.getByLabelText('Image link'), 'not an image');
+      await fireEvent.press(screen.getByRole('button', { name: 'Use this image' }));
+
+      expect(screen.getByText('Enter a valid image link')).toBeTruthy();
+      expect(imagePlaceholder()).toBeTruthy();
+    });
+
+    it('uploads a photo from the device and stores a copy on save', async () => {
+      mockPage();
+      pickImage.mockResolvedValue('file:///cache/picked.jpg');
+      storeImage.mockResolvedValue('file:///documents/link-images/kept.jpg');
+      const onSaved = jest.fn();
+      await renderForm(onSaved);
+      await enterUrl('example.com/calm');
+      await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+
+      await openImageSheet();
+      await fireEvent.press(screen.getByRole('button', { name: 'Upload an image' }));
+
+      await waitFor(() => expectPreviewOf('file:///cache/picked.jpg'));
+      expect(storeImage).not.toHaveBeenCalled();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() =>
+        expect(onSaved).toHaveBeenCalledWith(
+          expect.objectContaining({ imageUrl: 'file:///documents/link-images/kept.jpg' }),
+        ),
+      );
+      expect(storeImage).toHaveBeenCalledWith('file:///cache/picked.jpg');
+    });
+
+    it('keeps the current image when the picker is cancelled', async () => {
+      pickImage.mockResolvedValue(null);
+      await renderForm();
+      await loadPageWithoutImage();
+
+      await openImageSheet();
+      await fireEvent.press(screen.getByRole('button', { name: 'Upload an image' }));
+
+      await waitFor(() => expect(pickImage).toHaveBeenCalled());
+      expect(imagePlaceholder()).toBeTruthy();
+    });
+
+    it('explains when the photo picker fails', async () => {
+      pickImage.mockRejectedValue(new Error('no activity'));
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      await renderForm();
+      await loadPageWithoutImage();
+
+      await openImageSheet();
+      await fireEvent.press(screen.getByRole('button', { name: 'Upload an image' }));
+
+      await waitFor(() =>
+        expect(alert).toHaveBeenCalledWith("Couldn't open your photos. Try again."),
+      );
+    });
+
+    it('saves a star color when the link has no image', async () => {
+      mockPage('<head><title>No image here</title></head>');
+      const onSaved = jest.fn();
+      await renderForm(onSaved);
+      await enterUrl('example.com/plain');
+      await waitFor(() => expect(titleField().props.value).toBe('No image here'));
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+      await waitFor(() => expect(onSaved).toHaveBeenCalled());
+      const saved: SavedLink = onSaved.mock.calls[0][0];
+      expect(saved.imageUrl).toBeUndefined();
+      expect(['red', 'tangerine', 'pink', 'green', 'teal', 'blue']).toContain(
+        saved.placeholderColor,
+      );
+    });
   });
 
   it('shows "coming soon" for collections and tags', async () => {

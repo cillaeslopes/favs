@@ -32,3 +32,12 @@ for Home, and has no queries beyond "newest first".
 - Changing `SavedLink` requires bumping `version` and migrating older data in `loadLinks`, or
   existing users lose their links.
 - Collections are still mock data and not persisted.
+
+## Addendum (2026-11-27): images and placeholder colors
+
+- `SavedLink.placeholderColor` (optional, a key of `placeholderColors` in `src/theme`) stores the
+  random star color shown when a link has no image. It's additive, so the storage version stays 1:
+  older links derive a stable color from their id, and unknown colors are dropped on load.
+- Photos picked on the device are copied (`expo-file-system`) into `documents/link-images/` when
+  the link is saved, because the picker returns a cache file the system may delete. The link stores
+  the copy's `file://` URI. Deleting a link must also delete its file, or it stays on disk.

@@ -1,17 +1,22 @@
-import { Image, type ImageStyle } from 'expo-image';
+import { Image } from 'expo-image';
 import { useState } from 'react';
-import { StyleSheet, View, type StyleProp } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
-import { colors } from '@/theme';
+import type { PlaceholderColor } from '@/theme';
 
-import { Icon } from './icon';
+import { EmptyImage } from './empty-image';
+
+/** Box styles valid for both the image and its placeholder view (images can't scroll). */
+export type ImageBoxStyle = Omit<ViewStyle, 'overflow'> & { overflow?: 'visible' | 'hidden' };
 
 export type ImageWithFallbackProps = {
-  /** Remote URL or a `require()`d local asset. Missing source shows the fallback. */
+  /** Remote URL, local file URI or a `require()`d asset. Missing source shows the placeholder. */
   source: string | number | undefined;
-  /** Must include the dimensions: the fallback takes exactly the same box. */
-  style: StyleProp<ImageStyle>;
+  /** Must include the dimensions: the placeholder takes exactly the same box. */
+  style: StyleProp<ImageBoxStyle>;
   contentFit?: 'cover' | 'contain';
+  /** Star color of the placeholder. Default: `red`. */
+  placeholderColor?: PlaceholderColor;
   /** Describes the image for screen readers. Omit for decorative images. */
   accessibilityLabel?: string;
   testID?: string;
@@ -19,13 +24,13 @@ export type ImageWithFallbackProps = {
 
 /**
  * Image that never leaves an empty or broken box: when the source is missing or fails to load,
- * it renders a light purple placeholder with a centered icon, with the same size and shape.
- * The placeholder is temporary until the final fallback asset is provided.
+ * it shows the star placeholder (`EmptyImage`), with the same size and shape.
  */
 export function ImageWithFallback({
   source,
   style,
   contentFit = 'cover',
+  placeholderColor = 'red',
   accessibilityLabel,
   testID,
 }: ImageWithFallbackProps) {
@@ -38,9 +43,12 @@ export function ImageWithFallback({
 
   if (showFallback) {
     return (
-      <View style={[style, styles.fallback]} testID={testID && `${testID}-fallback`} {...a11y}>
-        <Icon name="image" color="primary" size={28} />
-      </View>
+      <EmptyImage
+        color={placeholderColor}
+        style={style}
+        testID={testID && `${testID}-fallback`}
+        {...a11y}
+      />
     );
   }
 
@@ -56,12 +64,3 @@ export function ImageWithFallback({
     />
   );
 }
-
-const styles = StyleSheet.create({
-  fallback: {
-    backgroundColor: colors.primarySubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-});
