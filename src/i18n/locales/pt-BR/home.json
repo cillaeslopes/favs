@@ -7,15 +7,6 @@
   "search": {
     "placeholder": "Pesquise seus links salvos"
   },
-  "collections": {
-    "title": "Coleções",
-    "seeAllLabel": "Ver todas as coleções",
-    "linkCount_zero": "Nenhum link",
-    "linkCount_one": "{{count, number}} link",
-    "linkCount_many": "{{count, number}} links",
-    "linkCount_other": "{{count, number}} links",
-    "empty": "As coleções que você criar aparecem aqui."
-  },
   "recent": {
     "title": "Salvos recentemente",
     "seeAllLabel": "Ver todos os links salvos",

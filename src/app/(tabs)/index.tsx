@@ -11,8 +11,7 @@ import {
   SectionHeader,
   Text,
 } from '@/components/ui';
-import { CollectionRow, useCollections } from '@/features/collections';
-import { countLinksByCollection, getRecentLinks, LinkCard, useLinks } from '@/features/links';
+import { getRecentLinks, LinkCard, useLinks } from '@/features/links';
 import { colors, radius, spacing } from '@/theme';
 
 const RECENT_LIMIT = 5;
@@ -25,8 +24,6 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation(['home', 'common']);
   const { links } = useLinks();
-  const { collections } = useCollections();
-  const linkCounts = countLinksByCollection(links);
   const recentLinks = getRecentLinks(links, RECENT_LIMIT);
 
   return (
@@ -56,34 +53,6 @@ export default function HomeScreen() {
           </View>
 
           <SearchField placeholder={t('search.placeholder')} />
-
-          <View style={styles.section}>
-            <SectionHeader
-              title={t('collections.title')}
-              action={{
-                label: t('common:actions.seeAll'),
-                accessibilityLabel: t('collections.seeAllLabel'),
-                onPress: () => router.navigate('/collections'),
-              }}
-            />
-            {collections.length > 0 ? (
-              <View style={styles.list}>
-                {collections.map((collection, index) => (
-                  <View key={collection.id} style={index > 0 && styles.divider}>
-                    <CollectionRow
-                      collection={collection}
-                      linkCount={linkCounts.get(collection.id) ?? 0}
-                      onPress={({ id }) =>
-                        router.push({ pathname: '/collection/[id]', params: { id } })
-                      }
-                    />
-                  </View>
-                ))}
-              </View>
-            ) : (
-              <Text color="textSecondary">{t('collections.empty')}</Text>
-            )}
-          </View>
 
           <View style={styles.section}>
             <SectionHeader
@@ -156,17 +125,6 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: spacing.lg,
-  },
-  list: {
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    overflow: 'hidden',
-  },
-  divider: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
   cards: {
     gap: spacing.md,

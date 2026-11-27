@@ -42,14 +42,16 @@ describe('<HomeScreen />', () => {
     await clearLanguagePreference();
   });
 
-  it('renders the header, search and both sections', async () => {
+  it('renders the header, search and recent links, without collections', async () => {
     await renderHome();
 
     expect(screen.getByText('Your personal corner')).toBeTruthy();
     expect(screen.getByText('Keep the good stuff.')).toBeTruthy();
     expect(screen.getByPlaceholderText('Search your saved links')).toBeTruthy();
-    expect(screen.getByText('Collections')).toBeTruthy();
     expect(screen.getByText('Recently saved')).toBeTruthy();
+    // Collections live in their own tab.
+    expect(screen.queryByText('Collections')).toBeNull();
+    expect(screen.queryByLabelText(/^Recipes to try/)).toBeNull();
   });
 
   it('shows the saved links under Recently saved', async () => {
@@ -76,36 +78,6 @@ describe('<HomeScreen />', () => {
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit' }));
 
     expect(push).toHaveBeenCalledWith({ pathname: '/edit-link/[id]', params: { id: 'l1' } });
-  });
-
-  it('counts the links in each collection', async () => {
-    await renderHome();
-
-    expect(screen.getByLabelText('Recipes to try, 1 link')).toBeTruthy();
-    expect(screen.getByLabelText('Travel ideas, No links')).toBeTruthy();
-  });
-
-  it('shows an empty state before any collection is created', async () => {
-    await render(
-      <SafeAreaProvider initialMetrics={metrics}>
-        <CollectionsProvider initialData={{ collections: [], groups: [] }}>
-          <LinksProvider initialLinks={[]}>
-            <HomeScreen />
-          </LinksProvider>
-        </CollectionsProvider>
-      </SafeAreaProvider>,
-    );
-
-    expect(screen.getByText('Collections you create will show up here.')).toBeTruthy();
-  });
-
-  it('opens a collection from its row', async () => {
-    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
-    await renderHome();
-
-    await fireEvent.press(screen.getByLabelText('Recipes to try, 1 link'));
-
-    expect(push).toHaveBeenCalledWith({ pathname: '/collection/[id]', params: { id: 'c1' } });
   });
 
   it('navigates to the add-link route from the FAB', async () => {
@@ -135,11 +107,8 @@ describe('<HomeScreen />', () => {
     expect(screen.getByText('Guarde o que vale a pena.')).toBeTruthy();
     expect(screen.getByText('Salvos recentemente')).toBeTruthy();
     expect(screen.getByPlaceholderText('Pesquise seus links salvos')).toBeTruthy();
-    expect(screen.getAllByText('Ver tudo')).toHaveLength(2);
-    expect(screen.getByText('A slow morning playlist')).toBeTruthy();
+    expect(screen.getByText('Ver tudo')).toBeTruthy();
     // User content stays untouched.
-    expect(screen.getByText('Recipes to try')).toBeTruthy();
-    expect(screen.getByText('1 link')).toBeTruthy();
-    expect(screen.getAllByText('Nenhum link')).toHaveLength(4);
+    expect(screen.getByText('A slow morning playlist')).toBeTruthy();
   });
 });

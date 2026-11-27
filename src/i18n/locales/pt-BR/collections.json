@@ -115,7 +115,11 @@
   },
   "row": {
     "hint": "Abre a coleção",
-    "openOrSelectHint": "Abre a coleção. Toque e segure para selecionar."
+    "openOrSelectHint": "Abre a coleção. Toque e segure para selecionar.",
+    "linkCount_zero": "Nenhum link",
+    "linkCount_one": "{{count, number}} link",
+    "linkCount_many": "{{count, number}} links",
+    "linkCount_other": "{{count, number}} links"
   },
   "actions": {
     "moveToGroup": "Mover para grupo",

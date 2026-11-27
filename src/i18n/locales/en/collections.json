@@ -114,7 +114,10 @@
   },
   "row": {
     "hint": "Opens the collection",
-    "openOrSelectHint": "Opens the collection. Long press to select."
+    "openOrSelectHint": "Opens the collection. Long press to select.",
+    "linkCount_zero": "No links",
+    "linkCount_one": "{{count, number}} link",
+    "linkCount_other": "{{count, number}} links"
   },
   "actions": {
     "moveToGroup": "Move to group",

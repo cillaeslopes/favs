@@ -35,9 +35,9 @@ export type CollectionRowProps = {
  * toggles the row.
  */
 export function CollectionRow({ collection, linkCount, onPress, selection }: CollectionRowProps) {
-  const { t } = useTranslation(['home', 'collections']);
+  const { t } = useTranslation('collections');
   // Plural form and number formatting follow the current language.
-  const count = t('collections.linkCount', { count: linkCount });
+  const count = t('row.linkCount', { count: linkCount });
   const selecting = selection?.active ?? false;
   const selected = selecting && (selection?.selected ?? false);
 
@@ -48,11 +48,7 @@ export function CollectionRow({ collection, linkCount, onPress, selection }: Col
       accessibilityRole={selecting ? 'checkbox' : 'button'}
       accessibilityState={selecting ? { checked: selected } : undefined}
       accessibilityLabel={`${collection.name}, ${count}`}
-      accessibilityHint={
-        selecting
-          ? undefined
-          : t(selection ? 'collections:row.openOrSelectHint' : 'collections:row.hint')
-      }
+      accessibilityHint={selecting ? undefined : t(selection ? 'row.openOrSelectHint' : 'row.hint')}
       style={({ pressed }) => [
         styles.row,
         pressed && !selected && styles.pressed,

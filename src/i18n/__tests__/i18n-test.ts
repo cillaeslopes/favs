@@ -111,7 +111,7 @@ describe('translations', () => {
     ['pt-BR', 1000000, '1.000.000 links'],
   ] as const)('pluralizes and formats counts (%s, %d)', async (language, count, expected) => {
     await setLanguage(language);
-    expect(i18n.t('home:collections.linkCount', { count })).toBe(expected);
+    expect(i18n.t('collections:row.linkCount', { count })).toBe(expected);
   });
 
   it('formats dates for the current language', async () => {
