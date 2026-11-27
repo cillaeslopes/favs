@@ -35,7 +35,8 @@
     },
     "collectionsFailed": "Não foi possível atualizar as coleções. Tente de novo.",
     "copied": "Link copiado",
-    "copyFailed": "Não foi possível copiar o link. Tente de novo."
+    "copyFailed": "Não foi possível copiar o link. Tente de novo.",
+    "addedOn": "Adicionado em {{date, datetime}}"
   },
   "addLink": {
     "label": "Adicionar link"

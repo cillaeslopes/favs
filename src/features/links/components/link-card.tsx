@@ -35,9 +35,9 @@ export type LinkCardSelection = {
 };
 
 /**
- * Saved link card: preview, title (2 lines), domain, up to 3 tags and an actions menu
- * (edit, copy the link, add to a collection, delete). Title, tags and URL are user content: shown
- * as-is.
+ * Saved link card: preview, title (2 lines), domain, up to 3 tags, the date it was added and an
+ * actions menu (edit, copy the link, add to a collection, delete). Title, tags and URL are user
+ * content: shown as-is.
  * With `selection`, a long press starts selecting; while selecting, a checkbox takes the menu's
  * place and a tap toggles the card.
  */
@@ -49,6 +49,11 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
   const copyLink = useCopyLink();
   const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null);
   const domain = getDomain(link.url);
+  // Date format follows the current language (e.g. "Nov 18, 2026", "18 de nov. de 2026").
+  const added = t('linkCard.addedOn', {
+    date: new Date(link.createdAt),
+    formatParams: { date: { dateStyle: 'medium' } },
+  });
   const tags = link.tags.slice(0, MAX_TAGS);
   const selecting = selection?.active ?? false;
   const selected = selecting && (selection?.selected ?? false);
@@ -84,7 +89,7 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
       onLongPress={selection ? () => selection.onLongPress(link) : undefined}
       accessibilityRole={selecting ? 'checkbox' : 'link'}
       accessibilityState={selecting ? { checked: selected } : undefined}
-      accessibilityLabel={`${link.title}, ${domain}`}
+      accessibilityLabel={`${link.title}, ${domain}, ${added}`}
       accessibilityHint={
         selecting
           ? undefined
@@ -114,6 +119,9 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
             ))}
           </View>
         ) : null}
+        <Text variant="meta" color="textSecondary" style={styles.added}>
+          {added}
+        </Text>
       </View>
 
       {selecting ? (
@@ -210,6 +218,9 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     gap: spacing.xs,
+  },
+  added: {
+    marginTop: spacing.xs,
   },
   tags: {
     flexDirection: 'row',

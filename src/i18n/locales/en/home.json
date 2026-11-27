@@ -34,7 +34,8 @@
     },
     "collectionsFailed": "Couldn't update the collections. Try again.",
     "copied": "Link copied",
-    "copyFailed": "Couldn't copy the link. Try again."
+    "copyFailed": "Couldn't copy the link. Try again.",
+    "addedOn": "Added {{date, datetime}}"
   },
   "addLink": {
     "label": "Add link"

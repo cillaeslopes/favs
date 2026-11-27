@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { Alert, Linking, Platform, ToastAndroid, type AlertButton } from 'react-native';
@@ -97,6 +97,19 @@ describe('<LinkCard />', () => {
     await fireEvent.press(screen.getByRole('link', { name: /Designing calm interfaces/ }));
 
     expect(openURL).toHaveBeenCalledWith(link.url);
+  });
+
+  // Noon UTC: the same calendar day in any time zone the tests might run in.
+  it('shows when the link was added, in the current language', async () => {
+    await renderCard();
+
+    expect(screen.getByText('Added Nov 25, 2026')).toBeTruthy();
+    expect(
+      screen.getByLabelText('Designing calm interfaces, smashingmagazine.com, Added Nov 25, 2026'),
+    ).toBeTruthy();
+
+    await act(() => i18n.changeLanguage('pt-BR'));
+    expect(screen.getByText('Adicionado em 25 de nov. de 2026')).toBeTruthy();
   });
 
   it('opens the actions menu, not the URL, from the menu button', async () => {

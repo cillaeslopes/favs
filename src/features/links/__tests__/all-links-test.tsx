@@ -56,7 +56,8 @@ async function renderAllLinks(
   );
 }
 
-const row = (title: string) => screen.getByLabelText(`${title}, example.com`);
+/** A card, by the start of its label: "Title, domain, Added <date>". */
+const row = (title: string) => screen.getByLabelText(new RegExp(`^${title}, example\\.com, `));
 
 async function pressAlertButton(alert: jest.SpyInstance, text: string) {
   const buttons: AlertButton[] = alert.mock.calls.at(-1)[2];
@@ -74,7 +75,9 @@ describe('<AllLinks />', () => {
     await renderAllLinks();
 
     expect(screen.getByText('3 links')).toBeTruthy();
-    const titles = screen.getAllByRole('link').map((item) => item.props.accessibilityLabel);
+    const titles = screen
+      .getAllByRole('link')
+      .map((item) => (item.props.accessibilityLabel as string).replace(/, Added .*$/, ''));
     expect(titles).toEqual([
       'Newest link, example.com',
       'Middle link, example.com',

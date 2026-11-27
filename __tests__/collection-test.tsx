@@ -54,9 +54,9 @@ describe('<CollectionScreen />', () => {
   it("lists only the collection's links", async () => {
     await openAt('/collection/c1');
 
-    expect(await screen.findByLabelText('Sourdough, example.com')).toBeTruthy();
+    expect(await screen.findByLabelText(/^Sourdough, example\.com, /)).toBeTruthy();
     expect(screen.getByText('1 link')).toBeTruthy();
-    expect(screen.queryByLabelText('Beach guide, example.com')).toBeNull();
+    expect(screen.queryByLabelText(/^Beach guide, example\.com, /)).toBeNull();
   });
 
   it('says so when the collection no longer exists', async () => {

@@ -48,8 +48,8 @@ describe('<TagScreen />', () => {
   it('lists the links with the tag, ignoring case, even with spaces in the URL', async () => {
     await openAt('/tag/weekend%20plans');
 
-    expect(await screen.findByLabelText('Sourdough, example.com')).toBeTruthy();
-    expect(screen.queryByLabelText('Beach guide, example.com')).toBeNull();
+    expect(await screen.findByLabelText(/^Sourdough, example\.com, /)).toBeTruthy();
+    expect(screen.queryByLabelText(/^Beach guide, example\.com, /)).toBeNull();
   });
 
   it('says so when no link has the tag', async () => {
