@@ -23,5 +23,6 @@
     "openHint": "Abre o link",
     "openError": "Não foi possível abrir o link",
     "openOrSelectHint": "Abre o link. Toque e segure para selecionar."
-  }
+  },
+  "collectionNotFound": "Esta coleção não existe mais."
 }

@@ -109,6 +109,11 @@ export function useCollections(): CollectionsContextValue {
   return context;
 }
 
+/** The collection with this id, or undefined (e.g. a stale link). */
+export function useCollection(id: string | undefined): Collection | undefined {
+  return useCollections().collections.find((collection) => collection.id === id);
+}
+
 /** Reads the stored collections once. `null` until loaded: keep the splash screen up until then. */
 export function useStoredCollections(): StoredCollections | null {
   const [data, setData] = useState<StoredCollections | null>(null);

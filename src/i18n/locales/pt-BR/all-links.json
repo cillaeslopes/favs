@@ -27,5 +27,6 @@
     "failed_one": "Não foi possível excluir o link. Tente de novo.",
     "failed_many": "Não foi possível excluir os links. Tente de novo.",
     "failed_other": "Não foi possível excluir os links. Tente de novo."
-  }
+  },
+  "emptyCollection": "Nenhum link nesta coleção ainda."
 }

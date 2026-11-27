@@ -16,19 +16,26 @@ import { LinkCard } from './link-card';
 export type AllLinksProps = {
   /** "Edit" in a card's actions menu. Navigation is up to the screen. */
   onEdit: (link: SavedLink) => void;
+  /** Only the links in this collection. Omit for every link. */
+  collectionId?: string;
 };
 
 /**
- * Every saved link, newest first, as the same cards as Home. "Select" or a long press on a card
- * starts selection; the selected links can then be deleted or added to a collection.
+ * Every saved link (or a collection's), newest first, as the same cards as Home. "Select" or a
+ * long press on a card starts selection; the selected links can then be deleted or added to a
+ * collection.
  */
-export function AllLinks({ onEdit }: AllLinksProps) {
+export function AllLinks({ onEdit, collectionId }: AllLinksProps) {
   const { t } = useTranslation(['allLinks', 'common']);
   const insets = useSafeAreaInsets();
   const { links, deleteLinks, addToCollections } = useLinks();
   const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
   const selection = useSelection();
-  const sorted = getRecentLinks(links);
+  const sorted = getRecentLinks(
+    collectionId === undefined
+      ? links
+      : links.filter((link) => link.collectionIds?.includes(collectionId)),
+  );
 
   // While selecting, the Android back button leaves selection mode instead of the screen.
   useEffect(() => {
@@ -79,7 +86,9 @@ export function AllLinks({ onEdit }: AllLinksProps) {
   if (sorted.length === 0) {
     return (
       <View style={styles.empty}>
-        <Text color="textSecondary">{t('empty')}</Text>
+        <Text color="textSecondary">
+          {collectionId === undefined ? t('empty') : t('emptyCollection')}
+        </Text>
       </View>
     );
   }

@@ -105,6 +105,37 @@ describe('<AllLinks />', () => {
     expect(screen.getAllByRole('button', { name: /More actions for/ })).toHaveLength(3);
   });
 
+  it("lists only a collection's links when given one", async () => {
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <CollectionsProvider initialData={sampleCollections}>
+          <LinksProvider
+            initialLinks={[{ ...links[0], collectionIds: ['c3'] }, links[1], links[2]]}>
+            <AllLinks onEdit={jest.fn()} collectionId="c3" />
+          </LinksProvider>
+        </CollectionsProvider>
+      </SafeAreaProvider>,
+    );
+
+    expect(screen.getByText('1 link')).toBeTruthy();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(row('Oldest link')).toBeTruthy();
+  });
+
+  it('says so when a collection has no links', async () => {
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <CollectionsProvider initialData={sampleCollections}>
+          <LinksProvider initialLinks={links}>
+            <AllLinks onEdit={jest.fn()} collectionId="c3" />
+          </LinksProvider>
+        </CollectionsProvider>
+      </SafeAreaProvider>,
+    );
+
+    expect(screen.getByText('No links in this collection yet.')).toBeTruthy();
+  });
+
   it('shows an empty state', async () => {
     await renderAllLinks([]);
 

@@ -99,6 +99,15 @@ describe('<HomeScreen />', () => {
     expect(screen.getByText('Collections you create will show up here.')).toBeTruthy();
   });
 
+  it('opens a collection from its row', async () => {
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await renderHome();
+
+    await fireEvent.press(screen.getByLabelText('Recipes to try, 1 link'));
+
+    expect(push).toHaveBeenCalledWith({ pathname: '/collection/[id]', params: { id: 'c1' } });
+  });
+
   it('navigates to the add-link route from the FAB', async () => {
     const push = jest.spyOn(router, 'push').mockImplementation(() => {});
     await renderHome();

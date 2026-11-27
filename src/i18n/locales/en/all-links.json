@@ -21,5 +21,6 @@
     "confirm": "Delete",
     "failed_one": "Couldn't delete the link. Try again.",
     "failed_other": "Couldn't delete the links. Try again."
-  }
+  },
+  "emptyCollection": "No links in this collection yet."
 }

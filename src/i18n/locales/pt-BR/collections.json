@@ -59,5 +59,13 @@
     "green": "Verde",
     "teal": "Azul-petróleo",
     "blue": "Azul"
+  },
+  "list": {
+    "ungrouped": "Outras coleções",
+    "empty": "Nenhuma coleção ainda. Crie uma para organizar seus links.",
+    "create": "Nova coleção"
+  },
+  "row": {
+    "hint": "Abre a coleção"
   }
 }

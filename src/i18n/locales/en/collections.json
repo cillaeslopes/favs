@@ -59,5 +59,13 @@
     "green": "Green",
     "teal": "Teal",
     "blue": "Blue"
+  },
+  "list": {
+    "ungrouped": "Other collections",
+    "empty": "No collections yet. Create one to organize your links.",
+    "create": "New collection"
+  },
+  "row": {
+    "hint": "Opens the collection"
   }
 }

@@ -23,5 +23,6 @@
     "openHint": "Opens the link",
     "openError": "Couldn't open the link",
     "openOrSelectHint": "Opens the link. Long press to select."
-  }
+  },
+  "collectionNotFound": "This collection no longer exists."
 }

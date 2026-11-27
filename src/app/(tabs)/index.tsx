@@ -73,6 +73,9 @@ export default function HomeScreen() {
                     <CollectionRow
                       collection={collection}
                       linkCount={linkCounts.get(collection.id) ?? 0}
+                      onPress={({ id }) =>
+                        router.push({ pathname: '/collection/[id]', params: { id } })
+                      }
                     />
                   </View>
                 ))}

@@ -40,4 +40,6 @@ were mock data until now.
   dangling id (harmless: unknown ids aren't shown, but they'd count again if an id were reused).
 - Groups are created immediately when the user creates one in the group picker, even if they then
   leave the new-collection form without saving.
-- Not done yet: editing, deleting and reordering collections and groups; the Collections tab.
+- The Collections tab lists collections by group (groups A→Z, then the ungrouped; names A→Z);
+  `/collection/[id]` shows a collection's links with the All links list (`collectionId` filter).
+- Not done yet: editing, deleting and reordering collections and groups.
