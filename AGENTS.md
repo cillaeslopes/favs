@@ -24,7 +24,7 @@ npm run typecheck          # tsc --noEmit
 npm run lint               # expo lint (ESLint + Prettier)
 npm run format             # prettier --write .
 npm test                   # jest
-npm start                  # expo start (scan the QR code with Expo Go)
+npm run android            # expo start --go: scan the QR code with Expo Go (no adb/Android SDK on this machine)
 npx expo install <package> # ALWAYS use instead of npm install — resolves SDK-compatible versions
 npx expo-doctor            # diagnose dependency and config issues
 npx expo install --fix     # fix incompatible package versions
@@ -69,8 +69,8 @@ State and data:
 
 - File names: `kebab-case` (`favorite-card.tsx`, `use-favorites.ts`). Components: `PascalCase` named exports. Route files use default exports (Expo Router requirement).
 - TypeScript is `strict`. Don't use `any`, `@ts-ignore` or non-null assertions to silence errors: fix the types.
-- Styles: `StyleSheet.create` with values from `src/theme`. No hard-coded colors or spacing in features.
-- Text: always use `Text` from `@/components/ui`, which applies the app font (Chilanka). Importing `Text` from `react-native` is a lint error. Fonts are loaded at runtime with `useFonts` in `src/app/_layout.tsx` (Expo Go compatible); font names and files live in `src/theme/typography.ts`. Chilanka has a single weight: avoid `fontWeight`, which Android may fake or ignore.
+- Theme: all colors and fonts live in `src/theme` (import from `@/theme`). Use semantic tokens (`colors.primary`, `colors.textSecondary`…), never `palette` values or literals: hard-coded hex/rgb/hsl colors outside `src/theme` are a lint error. To change a color, edit `palette.ts`; to change what a role uses, edit `colors.ts`. Never use `accent` (yellow) for text or icons on light backgrounds (contrast 1.6:1). The app is light-mode only (`userInterfaceStyle: "light"`). Styles: `StyleSheet.create`.
+- Text: always use `Text` from `@/components/ui` with `variant` (`title`, `subtitle`, `body`, `caption`) and `color` (a color token) props. Importing `Text` from `react-native` is a lint error. Fonts are loaded at runtime with `useFonts` in `src/app/_layout.tsx` (Expo Go compatible); font names, files and the type scale live in `src/theme/typography.ts`. Chilanka has a single weight: create hierarchy with size, not `fontWeight`.
 - Tests: Jest + `@testing-library/react-native` (no `react-test-renderer`, it's deprecated). Name files `*-test.ts(x)`, inside a `__tests__/` folder next to the code. `render` is async: `await render(...)`. Test behavior, not implementation. Prefer tests for services and hooks.
 - Keep changes small and focused; one concern per change.
 

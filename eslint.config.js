@@ -48,4 +48,22 @@ module.exports = defineConfig([
       ],
     },
   },
+  {
+    // Colors live only in src/theme — see src/theme/index.ts
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/theme/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
+          message: "Hard-coded color: use a token from '@/theme' (colors.*).",
+        },
+        {
+          selector: 'Literal[value=/^(?:rgb|hsl)a?\\(/]',
+          message: "Hard-coded color: use a token from '@/theme' (colors.*).",
+        },
+      ],
+    },
+  },
 ]);

@@ -1,9 +1,10 @@
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { FontFamily, fontAssets } from '@/theme';
+import { fontAssets, navigationTheme } from '@/theme';
 
 // Keep the splash screen visible until fonts are ready.
 SplashScreen.preventAutoHideAsync();
@@ -21,5 +22,10 @@ export default function RootLayout() {
     return null;
   }
 
-  return <Stack screenOptions={{ headerTitleStyle: { fontFamily: FontFamily.regular } }} />;
+  return (
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style="dark" />
+      <Stack />
+    </ThemeProvider>
+  );
 }

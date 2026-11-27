@@ -9,7 +9,8 @@ Requirements: Node (version in `.nvmrc`) and the Expo Go app on an Android devic
 
 ```bash
 npm install
-npm start        # scan the QR code with Expo Go
+npm run android  # starts the dev server in Expo Go mode: scan the QR code with Expo Go
+                 # (phone and Mac on the same Wi-Fi; if it cannot connect: npx expo start --go --tunnel)
 ```
 
 ## Scripts

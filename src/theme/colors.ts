@@ -1,0 +1,34 @@
+import { palette } from './palette';
+
+/**
+ * Semantic color tokens — what components use.
+ *
+ * Contrast (WCAG) of the main text/background pairs, for reference:
+ * - text on background/surface: ~16:1
+ * - textSecondary on background/surface: ~5:1 (on primarySubtle only 4.3:1 — large text only)
+ * - primary on background/surface: ~7:1; onPrimary on primary: 7.5:1
+ * - onAccent on accent: 10.7:1
+ * - accent (yellow) on light backgrounds: 1.6:1 — never use it for text or icons on light surfaces.
+ */
+export const colors = {
+  // Surfaces
+  background: palette.offWhite, // screen background
+  surface: palette.white, // cards, sheets, headers
+  border: palette.lightGray,
+
+  // Text
+  text: palette.ink,
+  textSecondary: palette.gray,
+
+  // Brand
+  primary: palette.purple, // main actions, links, active states
+  primaryPressed: palette.deepPurple, // pressed/emphasis variant of primary
+  primarySubtle: palette.lightPurple, // tinted backgrounds, selected items
+  onPrimary: palette.white, // text/icons on primary or primaryPressed
+
+  accent: palette.yellow, // highlights, favorites, badges (background only)
+  accentSubtle: palette.lightYellow, // soft highlight backgrounds
+  onAccent: palette.ink, // text/icons on accent or accentSubtle
+} as const;
+
+export type ColorToken = keyof typeof colors;
