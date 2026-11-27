@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "favs-app",
+    "name": "Favs",
     "slug": "favs-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.favsapp.app",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -34,6 +35,11 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "platforms": ["android"]
+    "platforms": ["android"],
+    "extra": {
+      "eas": {
+        "projectId": "efe302af-e45c-4e67-9bcb-b011d88cfc86"
+      }
+    }
   }
 }
