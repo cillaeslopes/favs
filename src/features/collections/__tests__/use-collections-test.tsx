@@ -126,6 +126,51 @@ describe('useCollections', () => {
     expect(setItem).not.toHaveBeenCalled();
   });
 
+  it('updates a collection in place, keeping its id and date', async () => {
+    const { result } = await renderHook(() => useCollections(), { wrapper: Wrapper });
+    const one = await act(() =>
+      result.current.addCollection({ name: 'One', icon: 'folder', color: 'blue', groupId: 'g1' }),
+    );
+    const two = await act(() =>
+      result.current.addCollection({ name: 'Two', icon: 'folder', color: 'blue' }),
+    );
+
+    const updated = await act(() =>
+      result.current.updateCollection(one.id, { name: 'Uno', icon: 'code', color: 'red' }),
+    );
+
+    expect(updated).toEqual({
+      id: one.id,
+      name: 'Uno',
+      icon: 'code',
+      color: 'red',
+      createdAt: one.createdAt,
+    });
+    expect(result.current.collections).toEqual([updated, two]);
+    expect((await loadCollections()).collections).toEqual([updated, two]);
+  });
+
+  it("rejects another collection's name, but not a change of case to its own", async () => {
+    const { result } = await renderHook(() => useCollections(), { wrapper: Wrapper });
+    const one = await act(() =>
+      result.current.addCollection({ name: 'One', icon: 'folder', color: 'blue' }),
+    );
+    const two = await act(() =>
+      result.current.addCollection({ name: 'Two', icon: 'folder', color: 'blue' }),
+    );
+
+    await act(async () => {
+      await expect(
+        result.current.updateCollection(one.id, { name: ' two', icon: 'folder', color: 'blue' }),
+      ).rejects.toHaveProperty('existing', two);
+    });
+    const renamed = await act(() =>
+      result.current.updateCollection(one.id, { name: 'ONE', icon: 'folder', color: 'blue' }),
+    );
+
+    expect(renamed.name).toBe('ONE');
+  });
+
   it('deletes collections and stores the rest', async () => {
     const { result } = await renderHook(() => useCollections(), { wrapper: Wrapper });
     const one = await act(() =>

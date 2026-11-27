@@ -23,12 +23,18 @@ const existing: Collection = {
   createdAt: '2026-11-01T09:00:00Z',
 };
 
-async function renderForm(onSaved: (collection: Collection) => void = jest.fn()) {
+async function renderForm(
+  onSaved: (collection: Collection) => void = jest.fn(),
+  { collection, others = [] }: { collection?: Collection; others?: Collection[] } = {},
+) {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <CollectionsProvider
-        initialData={{ collections: [existing], groups: [{ id: 'g1', name: 'Weekend' }] }}>
-        <CollectionForm onSaved={onSaved} />
+        initialData={{
+          collections: [existing, ...others],
+          groups: [{ id: 'g1', name: 'Weekend' }],
+        }}>
+        <CollectionForm collection={collection} onSaved={onSaved} />
       </CollectionsProvider>
     </SafeAreaProvider>,
   );
@@ -215,5 +221,77 @@ describe('<CollectionForm />', () => {
 
     expect(await screen.findByText("Couldn't create the group. Try again.")).toBeTruthy();
     expect(screen.getByLabelText('Group name').props.value).toBe('Cooking');
+  });
+});
+
+describe('<CollectionForm /> editing', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    await i18n.changeLanguage('en');
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  const grouped: Collection = { ...existing, groupId: 'g1' };
+  const save = () => fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+
+  it("starts with the collection's name, icon, color and group", async () => {
+    await renderForm(jest.fn(), { collection: grouped });
+
+    expect(nameField().props.value).toBe('Reading list');
+    expect(screen.getByRole('radio', { name: 'Book' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Green' })).toBeChecked();
+    expect(screen.getByText('In Weekend')).toBeTruthy();
+  });
+
+  it('saves the changes over the collection', async () => {
+    const onSaved = jest.fn();
+    await renderForm(onSaved, { collection: grouped });
+
+    await fireEvent.changeText(nameField(), 'Books to read');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Star' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Navy' }));
+    await save();
+
+    const expected = { ...grouped, name: 'Books to read', icon: 'star', color: 'navy' };
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(expected));
+    expect((await loadCollections()).collections).toEqual([expected]);
+  });
+
+  it('keeps its own name, but not the name of another collection', async () => {
+    const onSaved = jest.fn();
+    const other: Collection = { ...existing, id: 'c2', name: 'Recipes' };
+    await renderForm(onSaved, { collection: existing, others: [other] });
+
+    await fireEvent.changeText(nameField(), 'recipes');
+    await save();
+    expect(screen.getByText("There's already a collection called “recipes”.")).toBeTruthy();
+
+    await fireEvent.changeText(nameField(), 'READING LIST');
+    await save();
+    await waitFor(() =>
+      expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ name: 'READING LIST' })),
+    );
+  });
+
+  it('requires a name', async () => {
+    await renderForm(jest.fn(), { collection: existing });
+
+    await fireEvent.changeText(nameField(), '  ');
+    await save();
+
+    expect(screen.getByText('Add a name to save the collection')).toBeTruthy();
+  });
+
+  it('explains when saving fails and keeps the form', async () => {
+    jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('disk full'));
+    const onSaved = jest.fn();
+    await renderForm(onSaved, { collection: existing });
+
+    await fireEvent.changeText(nameField(), 'Books');
+    await save();
+
+    expect(await screen.findByText("Couldn't save the collection. Try again.")).toBeTruthy();
+    expect(nameField().props.value).toBe('Books');
+    expect(onSaved).not.toHaveBeenCalled();
   });
 });

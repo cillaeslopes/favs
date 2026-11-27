@@ -16,16 +16,22 @@ const NAME_MAX_LENGTH = 40;
 const OPTION_SIZE = 48;
 
 export type CollectionFormProps = {
+  /** Editing: the collection to change. Without it, the form creates one. */
+  collection?: Collection;
   onSaved: (collection: Collection) => void;
   /** Height of anything above the form (e.g. the navigation header), for keyboard avoidance. */
   keyboardVerticalOffset?: number;
 };
 
-/** Form to create a collection: name, icon, color and an optional group. */
-export function CollectionForm({ onSaved, keyboardVerticalOffset = 0 }: CollectionFormProps) {
+/** Form to create or edit a collection: name, icon, color and an optional group. */
+export function CollectionForm({
+  collection,
+  onSaved,
+  keyboardVerticalOffset = 0,
+}: CollectionFormProps) {
   const { t } = useTranslation('collections');
   const insets = useSafeAreaInsets();
-  const form = useCollectionForm({ onSaved });
+  const form = useCollectionForm({ collection, onSaved });
   const [groupPickerOpen, setGroupPickerOpen] = useState(false);
 
   return (
@@ -52,14 +58,17 @@ export function CollectionForm({ onSaved, keyboardVerticalOffset = 0 }: Collecti
           onChangeText={form.changeName}
           error={
             form.nameMissing
-              ? t('form.nameMissing')
+              ? form.editing
+                ? t('form.edit.nameMissing')
+                : t('form.nameMissing')
               : form.nameTaken
                 ? t('form.nameTaken', { name: form.name.trim() })
                 : undefined
           }
           maxLength={NAME_MAX_LENGTH}
           returnKeyType="done"
-          autoFocus
+          // Creating starts with the name; editing usually changes something else.
+          autoFocus={!form.editing}
         />
 
         <View style={styles.group}>
@@ -128,11 +137,11 @@ export function CollectionForm({ onSaved, keyboardVerticalOffset = 0 }: Collecti
         <View style={styles.group}>
           {form.saveFailed ? (
             <Text variant="meta" color="danger" accessibilityLiveRegion="polite">
-              {t('form.saveFailed')}
+              {form.editing ? t('form.edit.saveFailed') : t('form.saveFailed')}
             </Text>
           ) : null}
           <Button
-            label={t('form.save')}
+            label={form.editing ? t('form.edit.save') : t('form.save')}
             onPress={form.save}
             disabled={!form.canSave}
             dismissesKeyboard

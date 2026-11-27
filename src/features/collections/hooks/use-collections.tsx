@@ -26,6 +26,12 @@ type CollectionsContextValue = {
    */
   addCollection: (draft: NewCollection) => Promise<Collection>;
   /**
+   * Replaces a collection's name, icon, color and group, keeping its id and date, and returns it.
+   * Rejects with `DuplicateCollectionNameError` if another collection has that name, or with the
+   * storage error.
+   */
+  updateCollection: (id: string, draft: NewCollection) => Promise<Collection>;
+  /**
    * Returns the group with that name (see `nameKey`), creating and saving it only if none exists.
    * Rejects if storage fails.
    */
@@ -89,6 +95,28 @@ export function CollectionsProvider({ children, initialData }: CollectionsProvid
     return collection;
   }
 
+  async function updateCollection(id: string, draft: NewCollection) {
+    const current = latest.current;
+    const previous = current.collections.find((collection) => collection.id === id);
+    if (!previous) throw new Error(`No collection with id ${id}.`);
+    const others = current.collections.filter((collection) => collection.id !== id);
+    const existing = findByName(others, draft.name);
+    if (existing) throw new DuplicateCollectionNameError(existing);
+    const { groupId: _previousGroup, ...unchanged } = previous;
+    const collection: Collection = {
+      ...unchanged,
+      name: draft.name,
+      icon: draft.icon,
+      color: draft.color,
+      ...(draft.groupId === undefined ? {} : { groupId: draft.groupId }),
+    };
+    await commit({
+      ...current,
+      collections: current.collections.map((item) => (item.id === id ? collection : item)),
+    });
+    return collection;
+  }
+
   async function addGroup(name: string) {
     const current = latest.current;
     const existing = findByName(current.groups, name);
@@ -135,6 +163,7 @@ export function CollectionsProvider({ children, initialData }: CollectionsProvid
       value={{
         ...data,
         addCollection,
+        updateCollection,
         addGroup,
         deleteCollections,
         moveToGroup,

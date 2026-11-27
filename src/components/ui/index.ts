@@ -16,3 +16,4 @@ export {
   type ToolbarAction,
 } from './selection-bars';
 export { TabPage } from './tab-page';
+export { HeaderButton } from './header-button';

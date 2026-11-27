@@ -17,7 +17,12 @@
     "inGroup": "In {{name}}",
     "save": "Create collection",
     "saveFailed": "Couldn't create the collection. Try again.",
-    "nameTaken": "There's already a collection called “{{name}}”."
+    "nameTaken": "There's already a collection called “{{name}}”.",
+    "edit": {
+      "save": "Save changes",
+      "saveFailed": "Couldn't save the collection. Try again.",
+      "nameMissing": "Add a name to save the collection"
+    }
   },
   "groups": {
     "title": "Add to a group",

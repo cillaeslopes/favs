@@ -8,7 +8,8 @@
     "addLink": "Adicionar link",
     "allLinks": "Todos os links",
     "editLink": "Editar link",
-    "newCollection": "Nova coleção"
+    "newCollection": "Nova coleção",
+    "editCollection": "Editar coleção"
   },
   "actions": {
     "seeAll": "Ver tudo",
@@ -32,5 +33,8 @@
     "selectedCount_one": "{{count, number}} selecionado",
     "selectedCount_many": "{{count, number}} selecionados",
     "selectedCount_other": "{{count, number}} selecionados"
+  },
+  "collection": {
+    "edit": "Editar coleção"
   }
 }

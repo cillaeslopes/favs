@@ -48,4 +48,8 @@ were mock data until now.
   leave the new-collection form without saving.
 - The Collections tab lists collections by group (groups A→Z, then the ungrouped; names A→Z);
   `/collection/[id]` shows a collection's links with the All links list (`collectionId` filter).
-- Not done yet: editing and reordering collections; renaming and deleting groups.
+- Editing a collection (`/edit-collection/[id]`, from the edit button in a collection's header)
+  reuses the new-collection form. `updateCollection` keeps the id and date and applies the same
+  unique-name rule, ignoring the collection itself (so changing only the case of its name is
+  fine). Editing doesn't cancel a pending `whenNextCreated` request: it never fulfils one.
+- Not done yet: reordering collections; renaming and deleting groups.
