@@ -24,6 +24,22 @@ export const palette = {
   teal: '#14A3B8',
   blue: '#2F80ED',
 
+  // Collection colors (with purple, deepPurple and the placeholders). All ≥ 3:1 against white,
+  // the icon drawn on top.
+  plum: '#6A1B9A',
+  magenta: '#9C27B0',
+  crimson: '#C2185B',
+  rust: '#D84315',
+  gold: '#B8860B',
+  olive: '#5D6B1E',
+  forest: '#2E7D32',
+  lagoon: '#00838F',
+  ocean: '#0277BD',
+  navy: '#1F3A93',
+  brown: '#795548',
+  slate: '#546E7A',
+  graphite: '#37474F',
+
   // Neutrals
   offWhite: '#F8F7FC',
   white: '#FFFFFF',

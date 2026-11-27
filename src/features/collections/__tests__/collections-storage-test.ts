@@ -49,7 +49,7 @@ describe('collections storage', () => {
       version: 1,
       groups: [group, { id: 3 }],
       collections: [
-        { ...collection, icon: 'rocket_launch', color: 'gold' },
+        { ...collection, icon: 'rocket_launch', color: 'chartreuse' },
         { ...collection, id: 'c2', groupId: 'gone' },
         { id: 'c3' },
       ],

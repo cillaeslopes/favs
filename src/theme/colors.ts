@@ -64,13 +64,28 @@ export function isPlaceholderColor(value: unknown): value is PlaceholderColor {
  * drawn in `onPrimary` (white) on top.
  */
 export const collectionColors = {
+  // In the order they're offered: roughly by hue, then neutrals.
   purple: palette.purple,
-  red: palette.red,
-  tangerine: palette.tangerine,
+  deepPurple: palette.deepPurple,
+  plum: palette.plum,
+  magenta: palette.magenta,
   pink: palette.pink,
+  crimson: palette.crimson,
+  red: palette.red,
+  rust: palette.rust,
+  tangerine: palette.tangerine,
+  gold: palette.gold,
+  olive: palette.olive,
   green: palette.green,
+  forest: palette.forest,
   teal: palette.teal,
+  lagoon: palette.lagoon,
+  ocean: palette.ocean,
   blue: palette.blue,
+  navy: palette.navy,
+  brown: palette.brown,
+  slate: palette.slate,
+  graphite: palette.graphite,
 } as const;
 
 export type CollectionColor = keyof typeof collectionColors;
