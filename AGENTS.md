@@ -94,7 +94,7 @@ Supported languages: `en` (fallback) and `pt-BR`. Setup in `src/i18n` (i18next +
 
 ## Commits
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), enforced by commitlint in a husky `commit-msg` hook (`commitlint.config.js`). Never bypass it with `--no-verify`.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), enforced by commitlint in a husky `commit-msg` hook (`commitlint.config.js`). A husky `pre-push` hook runs `npm audit --audit-level=high` and blocks the push on high or critical vulnerabilities (moderate ones are reported but don't block: today they're all transitive through `expo`/`jest` with no non-breaking fix). Never bypass either hook with `--no-verify`.
 
 ```
 <type>(<optional-scope>): <subject>
