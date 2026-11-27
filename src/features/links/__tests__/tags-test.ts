@@ -1,5 +1,7 @@
 import {
   addTag,
+  hasTag,
+  matchTags,
   normalizeTag,
   suggestTags,
   tagKey,
@@ -79,6 +81,29 @@ describe('suggestTags', () => {
 
   it('suggests the most used tags when nothing is typed', () => {
     expect(suggestTags('', known, ['dev'], 3)).toEqual(['design', 'web design', 'Café']);
+  });
+});
+
+describe('matchTags', () => {
+  const known = [
+    { tag: 'web design', count: 4 },
+    { tag: 'design', count: 2 },
+    { tag: 'travel', count: 1 },
+  ];
+
+  it('matches everything for an empty search', () => {
+    expect(matchTags('  ', known)).toEqual(known);
+  });
+
+  it('puts tags starting with the search before those containing it', () => {
+    expect(matchTags('DES', known).map(({ tag }) => tag)).toEqual(['design', 'web design']);
+  });
+});
+
+describe('hasTag', () => {
+  it('ignores case', () => {
+    expect(hasTag({ tags: ['Recipes'] }, 'recipes')).toBe(true);
+    expect(hasTag({ tags: ['Recipes'] }, 'recipe')).toBe(false);
   });
 });
 

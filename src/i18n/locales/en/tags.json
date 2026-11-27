@@ -1,0 +1,12 @@
+{
+  "empty": "No tags yet. Add tags to your links and they'll show up here.",
+  "search": {
+    "placeholder": "Search your tags",
+    "noMatches": "No tags match “{{query}}”."
+  },
+  "linkCount_one": "{{count, number}} link",
+  "linkCount_other": "{{count, number}} links",
+  "row": {
+    "hint": "Shows the links with this tag"
+  }
+}

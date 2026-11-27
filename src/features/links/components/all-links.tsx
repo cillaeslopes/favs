@@ -10,14 +10,17 @@ import { colors, spacing } from '@/theme';
 
 import { useLinks } from '../hooks/use-links';
 import { getRecentLinks } from '../services/get-recent-links';
+import { hasTag } from '../services/tags';
 import type { SavedLink } from '../types';
 import { LinkCard } from './link-card';
 
 export type AllLinksProps = {
   /** "Edit" in a card's actions menu. Navigation is up to the screen. */
   onEdit: (link: SavedLink) => void;
-  /** Only the links in this collection. Omit for every link. */
+  /** Only the links in this collection. */
   collectionId?: string;
+  /** Only the links with this tag. */
+  tag?: string;
 };
 
 /**
@@ -25,16 +28,18 @@ export type AllLinksProps = {
  * long press on a card starts selection; the selected links can then be deleted or added to a
  * collection.
  */
-export function AllLinks({ onEdit, collectionId }: AllLinksProps) {
+export function AllLinks({ onEdit, collectionId, tag }: AllLinksProps) {
   const { t } = useTranslation(['allLinks', 'common']);
   const insets = useSafeAreaInsets();
   const { links, deleteLinks, addToCollections } = useLinks();
   const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
   const selection = useSelection();
   const sorted = getRecentLinks(
-    collectionId === undefined
-      ? links
-      : links.filter((link) => link.collectionIds?.includes(collectionId)),
+    links.filter(
+      (link) =>
+        (collectionId === undefined || link.collectionIds?.includes(collectionId)) &&
+        (tag === undefined || hasTag(link, tag)),
+    ),
   );
 
   // While selecting, the Android back button leaves selection mode instead of the screen.
@@ -87,7 +92,11 @@ export function AllLinks({ onEdit, collectionId }: AllLinksProps) {
     return (
       <View style={styles.empty}>
         <Text color="textSecondary">
-          {collectionId === undefined ? t('empty') : t('emptyCollection')}
+          {collectionId !== undefined
+            ? t('emptyCollection')
+            : tag !== undefined
+              ? t('emptyTag')
+              : t('empty')}
         </Text>
       </View>
     );

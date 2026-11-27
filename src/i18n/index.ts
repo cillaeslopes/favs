@@ -10,11 +10,13 @@ import { initReactI18next } from 'react-i18next';
 import enAddLink from './locales/en/add-link.json';
 import enAllLinks from './locales/en/all-links.json';
 import enCollections from './locales/en/collections.json';
+import enTags from './locales/en/tags.json';
 import enCommon from './locales/en/common.json';
 import enHome from './locales/en/home.json';
 import ptBRAddLink from './locales/pt-BR/add-link.json';
 import ptBRAllLinks from './locales/pt-BR/all-links.json';
 import ptBRCollections from './locales/pt-BR/collections.json';
+import ptBRTags from './locales/pt-BR/tags.json';
 import ptBRCommon from './locales/pt-BR/common.json';
 import ptBRHome from './locales/pt-BR/home.json';
 import {
@@ -35,6 +37,7 @@ export const resources = {
     addLink: enAddLink,
     allLinks: enAllLinks,
     collections: enCollections,
+    tags: enTags,
   },
   'pt-BR': {
     common: ptBRCommon,
@@ -42,6 +45,7 @@ export const resources = {
     addLink: ptBRAddLink,
     allLinks: ptBRAllLinks,
     collections: ptBRCollections,
+    tags: ptBRTags,
   },
 } as const;
 

@@ -65,8 +65,26 @@ export function tagUsage(links: readonly SavedLink[]): TagUsage[] {
 }
 
 /**
- * Autocomplete: known tags matching `query` (case and accents ignored), leaving out those already
- * chosen. Tags starting with the query come first, then the ones containing it; each group by use.
+ * Tags matching a search (case, accents and a leading `#` ignored): those starting with it first,
+ * then those containing it, each group in `known`'s order (most used first). An empty search
+ * matches everything.
+ */
+export function matchTags(query: string, known: readonly TagUsage[]): TagUsage[] {
+  const q = searchKey(normalizeTag(query) ?? '');
+  if (!q) return [...known];
+
+  const starts: TagUsage[] = [];
+  const contains: TagUsage[] = [];
+  for (const usage of known) {
+    const key = searchKey(usage.tag);
+    if (key.startsWith(q)) starts.push(usage);
+    else if (key.includes(q)) contains.push(usage);
+  }
+  return [...starts, ...contains];
+}
+
+/**
+ * Autocomplete: known tags matching `query` (see `matchTags`), leaving out those already chosen.
  * An empty query suggests the most used tags.
  */
 export function suggestTags(
@@ -76,18 +94,16 @@ export function suggestTags(
   limit = 6,
 ): string[] {
   const taken = new Set(chosen.map(tagKey));
-  const available = known.filter(({ tag }) => !taken.has(tagKey(tag)));
-  const q = searchKey(normalizeTag(query) ?? '');
-  if (!q) return available.slice(0, limit).map(({ tag }) => tag);
+  return matchTags(query, known)
+    .filter(({ tag }) => !taken.has(tagKey(tag)))
+    .slice(0, limit)
+    .map(({ tag }) => tag);
+}
 
-  const starts: string[] = [];
-  const contains: string[] = [];
-  for (const { tag } of available) {
-    const key = searchKey(tag);
-    if (key.startsWith(q)) starts.push(tag);
-    else if (key.includes(q)) contains.push(tag);
-  }
-  return [...starts, ...contains].slice(0, limit);
+/** Whether the link has this tag (case doesn't count, see `tagKey`). */
+export function hasTag(link: { tags: readonly string[] }, tag: string): boolean {
+  const key = tagKey(tag);
+  return link.tags.some((item) => tagKey(item) === key);
 }
 
 /**

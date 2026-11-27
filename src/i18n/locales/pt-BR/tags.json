@@ -1,0 +1,13 @@
+{
+  "empty": "Nenhuma tag ainda. Adicione tags aos seus links e elas aparecem aqui.",
+  "search": {
+    "placeholder": "Pesquise suas tags",
+    "noMatches": "Nenhuma tag corresponde a “{{query}}”."
+  },
+  "linkCount_one": "{{count, number}} link",
+  "linkCount_many": "{{count, number}} links",
+  "linkCount_other": "{{count, number}} links",
+  "row": {
+    "hint": "Mostra os links com esta tag"
+  }
+}
