@@ -65,29 +65,34 @@ export function buildExport(
   });
 }
 
-/** The file name for an export made on this date, e.g. `favs-links-2026-11-27.json`. */
+/** Extension of export files. The contents are JSON; the extension marks them as Favs files. */
+export const EXPORT_FILE_EXTENSION = 'fav';
+
+/** The file name for an export made on this date, e.g. `favs-links-2026-11-27.fav`. */
 export function exportFileName(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `favs-links-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+  return `favs-links-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.${EXPORT_FILE_EXTENSION}`;
 }
 
 /**
- * Reads an export file. Null when it isn't JSON or isn't an array. Entries without a usable web
- * URL are skipped; other fields are cleaned up (a missing title becomes the URL, invalid tags,
- * dates, images and collections are dropped).
+ * Reads an export file. Null when it isn't a JSON array, or when it has entries but none is a
+ * link. Entries without a usable web URL are skipped; other fields are cleaned up (a missing
+ * title becomes the URL, invalid tags, dates, images and collections are dropped).
  */
 export function parseImport(text: string): ImportedLink[] | null {
   let data: unknown;
   try {
-    data = JSON.parse(text);
+    // Some apps save text with a byte order mark, which JSON.parse rejects.
+    data = JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch {
     return null;
   }
   if (!Array.isArray(data)) return null;
-  return data.flatMap((entry): ImportedLink[] => {
+  const links = data.flatMap((entry): ImportedLink[] => {
     const link = parseLink(entry);
     return link ? [link] : [];
   });
+  return data.length > 0 && links.length === 0 ? null : links;
 }
 
 function parseLink(entry: unknown): ImportedLink | null {

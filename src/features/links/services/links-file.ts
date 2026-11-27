@@ -1,4 +1,3 @@
-import { getDocumentAsync } from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
 
@@ -15,17 +14,18 @@ export async function shareExportFile(
   if (file.exists) file.delete();
   file.create();
   await file.write(contents);
-  await shareAsync(file.uri, { mimeType: 'application/json', dialogTitle });
+  // A generic type, not JSON: apps that save shared files may otherwise add `.json` to the name.
+  await shareAsync(file.uri, { mimeType: 'application/octet-stream', dialogTitle });
 }
 
 /**
  * Opens the system file picker for an export file and resolves with its text, or null if the
- * user cancels. Any file can be picked: Android doesn't always label JSON files as JSON, so the
- * contents are checked instead. Rejects if the file can't be read.
+ * user cancels. Any file can be picked: Android doesn't know the `.fav` extension (nor always
+ * labels JSON as JSON), so the contents are checked instead. Older `.json` exports still work. The file is read
+ * where it is (Storage Access Framework), with no copy. Rejects if it can't be read.
  */
 export async function pickImportFile(): Promise<string | null> {
-  const result = await getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
-  const asset = result.canceled ? undefined : result.assets[0];
-  if (!asset) return null;
-  return new File(asset.uri).text();
+  const picked = await File.pickFileAsync({ mimeTypes: '*/*' });
+  if (picked.canceled) return null;
+  return picked.result.text();
 }

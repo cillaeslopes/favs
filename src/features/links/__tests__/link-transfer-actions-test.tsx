@@ -105,7 +105,7 @@ describe('<LinkTransferActions />', () => {
       await fireEvent.press(sheetExportButton());
 
       await waitFor(() => expect(share).toHaveBeenCalled());
-      expect(share.mock.calls[0]?.[1]).toMatch(/^favs-links-\d{4}-\d{2}-\d{2}\.json$/);
+      expect(share.mock.calls[0]?.[1]).toMatch(/^favs-links-\d{4}-\d{2}-\d{2}\.fav$/);
       expect(exported().map(({ title }) => title)).toEqual(['Beach guide', 'Sourdough']);
       expect(exported()[1]?.collections).toEqual([
         { name: 'Recipes to try', icon: 'restaurant', color: 'red', group: 'Weekend' },

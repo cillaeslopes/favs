@@ -54,7 +54,7 @@ describe('buildExport', () => {
 
 describe('exportFileName', () => {
   it("is dated with the device's local date", () => {
-    expect(exportFileName(new Date(2026, 0, 5, 12))).toBe('favs-links-2026-01-05.json');
+    expect(exportFileName(new Date(2026, 0, 5, 12))).toBe('favs-links-2026-01-05.fav');
   });
 });
 
@@ -62,6 +62,17 @@ describe('parseImport', () => {
   it('rejects text that is not a JSON array', () => {
     expect(parseImport('not json')).toBeNull();
     expect(parseImport('{"links": []}')).toBeNull();
+  });
+
+  it('rejects a list with no links in it, but not an empty list', () => {
+    expect(parseImport('[{"title": "No URL"}, 3]')).toBeNull();
+    expect(parseImport('[]')).toEqual([]);
+  });
+
+  it('reads files saved with a byte order mark', () => {
+    expect(parseImport('\uFEFF[{"url": "https://example.com/a", "title": "A"}]')).toEqual([
+      { url: 'https://example.com/a', title: 'A', tags: [] },
+    ]);
   });
 
   it('reads its own exports back', () => {
