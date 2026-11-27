@@ -49,6 +49,8 @@ describe('<HomeScreen />', () => {
     expect(screen.getByText('Keep the good stuff.')).toBeTruthy();
     expect(screen.getByPlaceholderText('Search your saved links')).toBeTruthy();
     expect(screen.getByText('Recently saved')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Export' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Import' })).toBeTruthy();
     // Collections live in their own tab.
     expect(screen.queryByText('Collections')).toBeNull();
     expect(screen.queryByLabelText(/^Recipes to try/)).toBeNull();

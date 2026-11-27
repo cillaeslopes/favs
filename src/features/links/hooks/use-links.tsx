@@ -20,6 +20,8 @@ type LinksContextValue = {
   deleteLink: (id: string) => Promise<void>;
   /** Removes several links (and their stored images) in one write. Rejects if storage fails. */
   deleteLinks: (ids: readonly string[]) => Promise<void>;
+  /** Adds already-built links (e.g. imported ones) in one write. Rejects if storage fails. */
+  importLinks: (newLinks: readonly SavedLink[]) => Promise<void>;
   /** Removes these tags (case ignored, see `tagKey`) from every link, in one write. */
   deleteTags: (tags: readonly string[]) => Promise<void>;
   /** Takes every link out of these collections (e.g. they were deleted), in one write. */
@@ -105,6 +107,13 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
     for (const link of deleted) deleteStoredImage(link.imageUrl);
   }
 
+  async function importLinks(newLinks: readonly SavedLink[]) {
+    if (newLinks.length === 0) return;
+    const next = [...newLinks, ...links];
+    await saveLinks(next);
+    setLinks(next);
+  }
+
   async function deleteTags(tags: readonly string[]) {
     const removed = new Set(tags.map(tagKey));
     const next = links.map((link) =>
@@ -140,6 +149,7 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
         addToCollections,
         deleteLink,
         deleteLinks,
+        importLinks,
         deleteTags,
         removeFromCollections,
       }}>

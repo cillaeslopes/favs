@@ -40,5 +40,39 @@
   },
   "addLink": {
     "label": "Adicionar link"
+  },
+  "transfer": {
+    "export": {
+      "button": "Exportar",
+      "title": "Exportar links",
+      "close": "Fechar",
+      "selectAll": "Selecionar tudo",
+      "collections": "Coleções",
+      "links": "Links",
+      "selectedCount_zero": "Escolha o que exportar",
+      "selectedCount_one": "{{count, number}} link selecionado",
+      "selectedCount_many": "{{count, number}} links selecionados",
+      "selectedCount_other": "{{count, number}} links selecionados",
+      "collectionCount_one": "{{count, number}} link",
+      "collectionCount_many": "{{count, number}} links",
+      "collectionCount_other": "{{count, number}} links",
+      "confirm": "Exportar",
+      "dialogTitle": "Exportar links",
+      "failed": "Não foi possível exportar os links. Tente de novo."
+    },
+    "import": {
+      "button": "Importar",
+      "unreadable": "Não foi possível ler esse arquivo. Tente de novo.",
+      "invalid": "Este arquivo não parece uma exportação do Favs.",
+      "failed": "Não foi possível importar os links. Tente de novo.",
+      "doneTitle": "Importação concluída",
+      "added_one": "{{count, number}} link adicionado.",
+      "added_many": "{{count, number}} links adicionados.",
+      "added_other": "{{count, number}} links adicionados.",
+      "nothingNew": "Nenhum link novo para adicionar.",
+      "skipped_one": "{{count, number}} link já estava salvo.",
+      "skipped_many": "{{count, number}} links já estavam salvos.",
+      "skipped_other": "{{count, number}} links já estavam salvos."
+    }
   }
 }

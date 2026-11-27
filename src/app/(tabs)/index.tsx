@@ -12,7 +12,13 @@ import {
   SectionHeader,
   Text,
 } from '@/components/ui';
-import { getRecentLinks, LinkCard, LinkSearchResults, useLinks } from '@/features/links';
+import {
+  getRecentLinks,
+  LinkCard,
+  LinkSearchResults,
+  LinkTransferActions,
+  useLinks,
+} from '@/features/links';
 import { colors, radius, spacing } from '@/theme';
 
 const RECENT_LIMIT = 5;
@@ -66,6 +72,8 @@ export default function HomeScreen() {
             autoCapitalize="none"
             autoCorrect={false}
           />
+
+          <LinkTransferActions />
 
           {/* While searching, the results take the place of the recent links. */}
           {searching ? (

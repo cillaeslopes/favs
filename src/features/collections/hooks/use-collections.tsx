@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { createCollection, createGroup } from '../services/create-collection';
+import { mergeCollections, type CollectionSpec } from '../services/merge-collections';
 import { findByName } from '../services/names';
 import {
   loadCollections,
@@ -41,6 +42,14 @@ type CollectionsContextValue = {
    * collections; see `removeFromCollections` in the links feature). Rejects if storage fails.
    */
   deleteCollections: (ids: readonly string[]) => Promise<void>;
+  /**
+   * Makes sure these collections exist (e.g. from an imported file), creating the missing ones
+   * and their groups in one write (see `mergeCollections`). Resolves with the id for a name.
+   * Rejects if storage fails.
+   */
+  importCollections: (
+    specs: readonly CollectionSpec[],
+  ) => Promise<(name: string) => string | undefined>;
   /** Puts these collections in a group (undefined = no group). Rejects if storage fails. */
   moveToGroup: (ids: readonly string[], groupId: string | undefined) => Promise<void>;
   /**
@@ -135,6 +144,13 @@ export function CollectionsProvider({ children, initialData }: CollectionsProvid
     });
   }
 
+  async function importCollections(specs: readonly CollectionSpec[]) {
+    const current = latest.current;
+    const merged = mergeCollections(current, specs);
+    if (merged.data !== current) await commit(merged.data);
+    return merged.idFor;
+  }
+
   async function moveToGroup(ids: readonly string[], groupId: string | undefined) {
     const moved = new Set(ids);
     const current = latest.current;
@@ -166,6 +182,7 @@ export function CollectionsProvider({ children, initialData }: CollectionsProvid
         updateCollection,
         addGroup,
         deleteCollections,
+        importCollections,
         moveToGroup,
         whenNextCreated,
         cancelWhenNextCreated,
