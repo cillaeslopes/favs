@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import { Alert, Linking, type AlertButton } from 'react-native';
+import { Alert, Linking, Platform, ToastAndroid, type AlertButton } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
@@ -16,6 +17,8 @@ import { LinkCard } from '../components/link-card';
 import { LinksProvider, useLinks } from '../hooks/use-links';
 import { loadLinks } from '../services/links-storage';
 import type { SavedLink } from '../types';
+
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
 
 const sampleCollections = { collections: mockCollections, groups: mockGroups };
 
@@ -103,6 +106,7 @@ describe('<LinkCard />', () => {
     await openMenu();
 
     expect(screen.getByRole('menuitem', { name: 'Edit' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Copy link' })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: 'Add to collection' })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeTruthy();
     expect(openURL).not.toHaveBeenCalled();
@@ -125,6 +129,50 @@ describe('<LinkCard />', () => {
 
     expect(onEdit).toHaveBeenCalledWith(link);
     expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+  });
+
+  describe('copy link', () => {
+    const setString = jest.mocked(Clipboard.setStringAsync);
+
+    it('copies the URL and closes the menu', async () => {
+      setString.mockResolvedValue(true);
+      await renderCard();
+      await openMenu();
+
+      await fireEvent.press(screen.getByRole('menuitem', { name: 'Copy link' }));
+
+      expect(setString).toHaveBeenCalledWith(link.url);
+      expect(screen.queryByRole('menuitem', { name: 'Copy link' })).toBeNull();
+    });
+
+    it('confirms it only on Android versions that say nothing themselves', async () => {
+      setString.mockResolvedValue(true);
+      const toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});
+      jest.replaceProperty(Platform, 'OS', 'android');
+      const version = jest.spyOn(Platform, 'Version', 'get').mockReturnValue(32);
+      await renderCard();
+      await openMenu();
+      await fireEvent.press(screen.getByRole('menuitem', { name: 'Copy link' }));
+      await waitFor(() => expect(toast).toHaveBeenCalledWith('Link copied', ToastAndroid.SHORT));
+
+      toast.mockClear();
+      version.mockReturnValue(33);
+      await openMenu();
+      await fireEvent.press(screen.getByRole('menuitem', { name: 'Copy link' }));
+      await waitFor(() => expect(setString).toHaveBeenCalledTimes(2));
+      expect(toast).not.toHaveBeenCalled();
+    });
+
+    it('explains when copying fails', async () => {
+      setString.mockRejectedValue(new Error('no clipboard'));
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      await renderCard();
+      await openMenu();
+
+      await fireEvent.press(screen.getByRole('menuitem', { name: 'Copy link' }));
+
+      await waitFor(() => expect(alert).toHaveBeenCalledWith("Couldn't copy the link. Try again."));
+    });
   });
 
   describe('add to collection', () => {

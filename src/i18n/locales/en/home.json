@@ -16,6 +16,7 @@
     "moreActions": "More actions for {{title}}",
     "menu": {
       "edit": "Edit",
+      "copyLink": "Copy link",
       "addToCollection": "Add to collection",
       "delete": "Delete",
       "close": "Close menu"
@@ -26,7 +27,9 @@
       "confirm": "Delete",
       "failed": "Couldn't delete the link. Try again."
     },
-    "collectionsFailed": "Couldn't update the collections. Try again."
+    "collectionsFailed": "Couldn't update the collections. Try again.",
+    "copied": "Link copied",
+    "copyFailed": "Couldn't copy the link. Try again."
   },
   "addLink": {
     "label": "Add link"

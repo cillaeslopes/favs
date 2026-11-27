@@ -16,6 +16,7 @@
     "moreActions": "Mais ações para {{title}}",
     "menu": {
       "edit": "Editar",
+      "copyLink": "Copiar link",
       "addToCollection": "Adicionar a uma coleção",
       "delete": "Excluir",
       "close": "Fechar menu"
@@ -26,7 +27,9 @@
       "confirm": "Excluir",
       "failed": "Não foi possível excluir o link. Tente de novo."
     },
-    "collectionsFailed": "Não foi possível atualizar as coleções. Tente de novo."
+    "collectionsFailed": "Não foi possível atualizar as coleções. Tente de novo.",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar o link. Tente de novo."
   },
   "addLink": {
     "label": "Adicionar link"

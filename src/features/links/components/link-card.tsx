@@ -6,6 +6,7 @@ import { Icon, ImageWithFallback, Menu, Text, type MenuAnchor } from '@/componen
 import { CollectionPicker } from '@/features/collections';
 import { colors, radius, spacing } from '@/theme';
 
+import { useCopyLink } from '../hooks/use-copy-link';
 import { useLinks } from '../hooks/use-links';
 import { useOpenLink } from '../hooks/use-open-link';
 import { getDomain } from '../services/get-domain';
@@ -35,7 +36,8 @@ export type LinkCardSelection = {
 
 /**
  * Saved link card: preview, title (2 lines), domain, up to 3 tags and an actions menu
- * (edit, add to a collection, delete). Title, tags and URL are user content: shown as-is.
+ * (edit, copy the link, add to a collection, delete). Title, tags and URL are user content: shown
+ * as-is.
  * With `selection`, a long press starts selecting; while selecting, a checkbox takes the menu's
  * place and a tap toggles the card.
  */
@@ -44,6 +46,7 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
   const { deleteLink, setLinkCollections } = useLinks();
   const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
   const openLink = useOpenLink();
+  const copyLink = useCopyLink();
   const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null);
   const domain = getDomain(link.url);
   const tags = link.tags.slice(0, MAX_TAGS);
@@ -146,6 +149,12 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
             label: t('linkCard.menu.edit'),
             icon: 'edit',
             onPress: () => onEdit(link),
+          },
+          {
+            key: 'copy',
+            label: t('linkCard.menu.copyLink'),
+            icon: 'content_copy',
+            onPress: () => copyLink(link),
           },
           {
             key: 'collection',
