@@ -26,9 +26,9 @@ Arguments: `$ARGUMENTS`
 - **Never change the Expo SDK major version** (`expo` and the `~NN.x` SDK packages) without
   asking. SDK upgrades are their own change, with their own ADR.
 - **SDK-versioned packages go through Expo.** Use `npx expo install <pkg>` or
-  `npx expo install --fix`, never `npm install <pkg>@x`, for anything Expo pins (expo-_,
-  react, react-native, react-native-_, jest-expo…). `npm install` with no arguments is fine to
-  apply `overrides` or refresh the lockfile.
+  `npx expo install --fix`, never `npm install <pkg>@x`, for anything Expo pins (`expo-*`,
+  `react`, `react-native`, `react-native-*`, `jest-expo`…). `npm install` with no arguments is
+  fine to apply `overrides` or refresh the lockfile.
 - **No new native code.** A fix that needs a library with native code outside Expo Go needs a
   development build: stop and ask (AGENTS.md).
 - **Don't hide advisories.** No `--omit` tricks, `.npmrc` `audit=false`, audit-level changes in
