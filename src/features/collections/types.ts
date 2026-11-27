@@ -1,9 +1,28 @@
 import type { IconName } from '@/components/ui';
+import type { CollectionColor } from '@/theme';
 
 export type Collection = {
   id: string;
   name: string;
-  /** Placeholder icon until the project provides its own collection icons. */
+  /** One of `COLLECTION_ICONS`. */
   icon: IconName;
-  linkCount: number;
+  color: CollectionColor;
+  /** The group it belongs to, if any. */
+  groupId?: string;
+  /** ISO 8601 date. */
+  createdAt: string;
+};
+
+/** A named set of collections. Just a name for now. */
+export type CollectionGroup = {
+  id: string;
+  name: string;
+};
+
+/** What the new-collection form saves. Id and date are filled in by `createCollection`. */
+export type NewCollection = {
+  name: string;
+  icon: IconName;
+  color: CollectionColor;
+  groupId?: string;
 };

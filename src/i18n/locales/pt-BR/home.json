@@ -13,7 +13,8 @@
     "linkCount_zero": "Nenhum link",
     "linkCount_one": "{{count, number}} link",
     "linkCount_many": "{{count, number}} links",
-    "linkCount_other": "{{count, number}} links"
+    "linkCount_other": "{{count, number}} links",
+    "empty": "As coleções que você criar aparecem aqui."
   },
   "recent": {
     "title": "Salvos recentemente",

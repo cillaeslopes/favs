@@ -4,7 +4,60 @@
     "close": "Fechar",
     "done": "Concluir",
     "newCollection": "Nova coleção",
-    "newComingSoon": "Criar coleções está a caminho.",
     "empty": "Nenhuma coleção ainda."
+  },
+  "form": {
+    "nameLabel": "Nome",
+    "namePlaceholder": "Dê um nome à sua coleção",
+    "nameMissing": "Adicione um nome para criar a coleção",
+    "previewName": "Nova coleção",
+    "iconLabel": "Ícone",
+    "colorLabel": "Cor",
+    "addToGroup": "Adicionar a um grupo",
+    "inGroup": "Em {{name}}",
+    "save": "Criar coleção",
+    "saveFailed": "Não foi possível criar a coleção. Tente de novo.",
+    "nameTaken": "Já existe uma coleção chamada “{{name}}”."
+  },
+  "groups": {
+    "title": "Adicionar a um grupo",
+    "newTitle": "Novo grupo",
+    "none": "Sem grupo",
+    "new": "Novo grupo",
+    "nameLabel": "Nome do grupo",
+    "namePlaceholder": "Dê um nome ao grupo",
+    "nameMissing": "Adicione um nome para criar o grupo",
+    "create": "Criar grupo",
+    "createFailed": "Não foi possível criar o grupo. Tente de novo.",
+    "back": "Voltar"
+  },
+  "icons": {
+    "folder": "Pasta",
+    "favorite": "Coração",
+    "restaurant": "Comida",
+    "flight": "Viagem",
+    "menu_book": "Livro",
+    "palette": "Arte",
+    "code": "Código",
+    "music_note": "Música",
+    "movie": "Filmes",
+    "shopping_bag": "Compras",
+    "fitness_center": "Exercícios",
+    "school": "Estudos",
+    "work": "Trabalho",
+    "home": "Casa",
+    "pets": "Pets",
+    "sports_esports": "Jogos",
+    "photo_camera": "Fotografia",
+    "lightbulb": "Ideias"
+  },
+  "colors": {
+    "purple": "Roxo",
+    "red": "Vermelho",
+    "tangerine": "Laranja",
+    "pink": "Rosa",
+    "green": "Verde",
+    "teal": "Azul-petróleo",
+    "blue": "Azul"
   }
 }

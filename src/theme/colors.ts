@@ -58,3 +58,25 @@ export const PLACEHOLDER_COLORS = Object.keys(placeholderColors) as PlaceholderC
 export function isPlaceholderColor(value: unknown): value is PlaceholderColor {
   return typeof value === 'string' && value in placeholderColors;
 }
+
+/**
+ * Colors a user can give a collection. Shown as the background of the collection's icon, which is
+ * drawn in `onPrimary` (white) on top.
+ */
+export const collectionColors = {
+  purple: palette.purple,
+  red: palette.red,
+  tangerine: palette.tangerine,
+  pink: palette.pink,
+  green: palette.green,
+  teal: palette.teal,
+  blue: palette.blue,
+} as const;
+
+export type CollectionColor = keyof typeof collectionColors;
+
+export const COLLECTION_COLORS = Object.keys(collectionColors) as CollectionColor[];
+
+export function isCollectionColor(value: unknown): value is CollectionColor {
+  return typeof value === 'string' && value in collectionColors;
+}

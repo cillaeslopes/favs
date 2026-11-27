@@ -1,14 +1,23 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { Alert, BackHandler, Linking, type AlertButton } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import {
+  CollectionForm,
+  CollectionsProvider,
+  mockCollections,
+  mockGroups,
+} from '@/features/collections';
 import { i18n } from '@/i18n';
 
 import { AllLinks } from '../components/all-links';
 import { LinksProvider } from '../hooks/use-links';
 import { loadLinks } from '../services/links-storage';
 import type { SavedLink } from '../types';
+
+const sampleCollections = { collections: mockCollections, groups: mockGroups };
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -29,12 +38,20 @@ const links = [
   link('mid', 'Middle link', '2026-11-10T00:00:00Z'),
 ];
 
-async function renderAllLinks(initialLinks: SavedLink[] = links, onEdit = jest.fn()) {
+async function renderAllLinks(
+  initialLinks: SavedLink[] = links,
+  onEdit = jest.fn(),
+  { withNewCollectionScreen = false } = {},
+) {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <LinksProvider initialLinks={initialLinks}>
-        <AllLinks onEdit={onEdit} />
-      </LinksProvider>
+      <CollectionsProvider initialData={sampleCollections}>
+        <LinksProvider initialLinks={initialLinks}>
+          <AllLinks onEdit={onEdit} />
+          {/* Stands in for the screen "New collection" navigates to (the push is mocked). */}
+          {withNewCollectionScreen ? <CollectionForm onSaved={jest.fn()} /> : null}
+        </LinksProvider>
+      </CollectionsProvider>
     </SafeAreaProvider>,
   );
 }
@@ -224,6 +241,25 @@ describe('<AllLinks />', () => {
     const stored = await loadLinks();
     expect(stored.find((item) => item.id === 'old')?.collectionIds).toEqual(['c1', 'c2']);
     expect(stored.find((item) => item.id === 'new')?.collectionIds).toEqual(['c2']);
+    expect(stored.find((item) => item.id === 'mid')).not.toHaveProperty('collectionIds');
+  });
+
+  it('adds the selected links to a collection created from the picker', async () => {
+    jest.spyOn(router, 'push').mockImplementation(() => {});
+    await renderAllLinks(links, jest.fn(), { withNewCollectionScreen: true });
+    await fireEvent(row('Oldest link'), 'longPress');
+    await fireEvent.press(row('Newest link'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to collection' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'New collection' }));
+    await fireEvent.changeText(screen.getByLabelText('Name'), 'Podcasts');
+    await fireEvent.press(screen.getByRole('button', { name: 'Create collection' }));
+
+    await waitFor(() => expect(screen.getByText('3 links')).toBeTruthy());
+    const stored = await loadLinks();
+    const created = stored.find((item) => item.id === 'old')?.collectionIds;
+    expect(created).toHaveLength(1);
+    expect(stored.find((item) => item.id === 'new')?.collectionIds).toEqual(created);
     expect(stored.find((item) => item.id === 'mid')).not.toHaveProperty('collectionIds');
   });
 

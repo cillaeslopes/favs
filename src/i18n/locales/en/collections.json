@@ -4,7 +4,60 @@
     "close": "Close",
     "done": "Done",
     "newCollection": "New collection",
-    "newComingSoon": "Creating collections is on the way.",
     "empty": "No collections yet."
+  },
+  "form": {
+    "nameLabel": "Name",
+    "namePlaceholder": "Give your collection a name",
+    "nameMissing": "Add a name to create the collection",
+    "previewName": "New collection",
+    "iconLabel": "Icon",
+    "colorLabel": "Color",
+    "addToGroup": "Add to a group",
+    "inGroup": "In {{name}}",
+    "save": "Create collection",
+    "saveFailed": "Couldn't create the collection. Try again.",
+    "nameTaken": "There's already a collection called “{{name}}”."
+  },
+  "groups": {
+    "title": "Add to a group",
+    "newTitle": "New group",
+    "none": "No group",
+    "new": "New group",
+    "nameLabel": "Group name",
+    "namePlaceholder": "Give the group a name",
+    "nameMissing": "Add a name to create the group",
+    "create": "Create group",
+    "createFailed": "Couldn't create the group. Try again.",
+    "back": "Back"
+  },
+  "icons": {
+    "folder": "Folder",
+    "favorite": "Heart",
+    "restaurant": "Food",
+    "flight": "Travel",
+    "menu_book": "Book",
+    "palette": "Art",
+    "code": "Code",
+    "music_note": "Music",
+    "movie": "Movies",
+    "shopping_bag": "Shopping",
+    "fitness_center": "Fitness",
+    "school": "Study",
+    "work": "Work",
+    "home": "Home",
+    "pets": "Pets",
+    "sports_esports": "Games",
+    "photo_camera": "Photography",
+    "lightbulb": "Ideas"
+  },
+  "colors": {
+    "purple": "Purple",
+    "red": "Red",
+    "tangerine": "Orange",
+    "pink": "Pink",
+    "green": "Green",
+    "teal": "Teal",
+    "blue": "Blue"
   }
 }

@@ -6,11 +6,12 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState } from 'react-native';
 
+import { CollectionsProvider, useStoredCollections } from '@/features/collections';
 import { LinksProvider, useStoredLinks } from '@/features/links';
 import { loadLanguagePreference, syncWithDeviceLanguage } from '@/i18n';
 import { fontAssets, navigationTheme } from '@/theme';
 
-// Keep the splash screen visible until fonts, the language preference and saved links are ready.
+// Keep the splash screen visible until fonts, the language preference and saved data are ready.
 SplashScreen.preventAutoHideAsync();
 
 function useLanguageReady() {
@@ -33,8 +34,13 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const languageReady = useLanguageReady();
   const storedLinks = useStoredLinks();
+  const storedCollections = useStoredCollections();
   const { t } = useTranslation();
-  const ready = (fontsLoaded || !!fontError) && languageReady && storedLinks !== null;
+  const ready =
+    (fontsLoaded || !!fontError) &&
+    languageReady &&
+    storedLinks !== null &&
+    storedCollections !== null;
 
   useEffect(() => {
     if (ready) {
@@ -42,21 +48,24 @@ export default function RootLayout() {
     }
   }, [ready]);
 
-  if (!ready || storedLinks === null) {
+  if (!ready || storedLinks === null || storedCollections === null) {
     return null;
   }
 
   return (
     <ThemeProvider value={navigationTheme}>
-      <LinksProvider initialLinks={storedLinks}>
-        <StatusBar style="dark" />
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="add-link" options={{ title: t('screens.addLink') }} />
-          <Stack.Screen name="edit-link/[id]" options={{ title: t('screens.editLink') }} />
-          <Stack.Screen name="all-links" options={{ title: t('screens.allLinks') }} />
-        </Stack>
-      </LinksProvider>
+      <CollectionsProvider initialData={storedCollections}>
+        <LinksProvider initialLinks={storedLinks}>
+          <StatusBar style="dark" />
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="add-link" options={{ title: t('screens.addLink') }} />
+            <Stack.Screen name="edit-link/[id]" options={{ title: t('screens.editLink') }} />
+            <Stack.Screen name="all-links" options={{ title: t('screens.allLinks') }} />
+            <Stack.Screen name="new-collection" options={{ title: t('screens.newCollection') }} />
+          </Stack>
+        </LinksProvider>
+      </CollectionsProvider>
     </ThemeProvider>
   );
 }

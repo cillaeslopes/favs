@@ -4,7 +4,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import HomeScreen from '@/app/(tabs)/index';
 import { LinksProvider, type SavedLink } from '@/features/links';
+import { CollectionsProvider, mockCollections, mockGroups } from '@/features/collections';
 import { clearLanguagePreference, i18n, setLanguage } from '@/i18n';
+
+const sampleCollections = { collections: mockCollections, groups: mockGroups };
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -14,6 +17,7 @@ const metrics = {
 const savedLink: SavedLink = {
   id: 'l1',
   title: 'A slow morning playlist',
+  collectionIds: ['c1'],
   url: 'https://open.spotify.com',
   tags: [],
   createdAt: '2026-11-18T07:05:00Z',
@@ -22,9 +26,11 @@ const savedLink: SavedLink = {
 async function renderHome(links: SavedLink[] = [savedLink]) {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <LinksProvider initialLinks={links}>
-        <HomeScreen />
-      </LinksProvider>
+      <CollectionsProvider initialData={sampleCollections}>
+        <LinksProvider initialLinks={links}>
+          <HomeScreen />
+        </LinksProvider>
+      </CollectionsProvider>
     </SafeAreaProvider>,
   );
 }
@@ -72,6 +78,27 @@ describe('<HomeScreen />', () => {
     expect(push).toHaveBeenCalledWith({ pathname: '/edit-link/[id]', params: { id: 'l1' } });
   });
 
+  it('counts the links in each collection', async () => {
+    await renderHome();
+
+    expect(screen.getByLabelText('Recipes to try, 1 link')).toBeTruthy();
+    expect(screen.getByLabelText('Travel ideas, No links')).toBeTruthy();
+  });
+
+  it('shows an empty state before any collection is created', async () => {
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <CollectionsProvider initialData={{ collections: [], groups: [] }}>
+          <LinksProvider initialLinks={[]}>
+            <HomeScreen />
+          </LinksProvider>
+        </CollectionsProvider>
+      </SafeAreaProvider>,
+    );
+
+    expect(screen.getByText('Collections you create will show up here.')).toBeTruthy();
+  });
+
   it('navigates to the add-link route from the FAB', async () => {
     const push = jest.spyOn(router, 'push').mockImplementation(() => {});
     await renderHome();
@@ -103,6 +130,7 @@ describe('<HomeScreen />', () => {
     expect(screen.getByText('A slow morning playlist')).toBeTruthy();
     // User content stays untouched.
     expect(screen.getByText('Recipes to try')).toBeTruthy();
-    expect(screen.getByText('24 links')).toBeTruthy();
+    expect(screen.getByText('1 link')).toBeTruthy();
+    expect(screen.getAllByText('Nenhum link')).toHaveLength(4);
   });
 });

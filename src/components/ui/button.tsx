@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
 
@@ -14,6 +14,11 @@ export type ButtonProps = {
   variant?: ButtonVariant;
   icon?: IconName;
   disabled?: boolean;
+  /**
+   * Hides the keyboard before `onPress`. Use on buttons that submit a form: forms keep the
+   * keyboard open on taps (`keyboardShouldPersistTaps`) so buttons work on the first tap.
+   */
+  dismissesKeyboard?: boolean;
   /** Defaults to `label`. */
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -27,6 +32,7 @@ export function Button({
   variant = 'primary',
   icon,
   disabled = false,
+  dismissesKeyboard = false,
   accessibilityLabel,
   accessibilityHint,
   style,
@@ -35,7 +41,10 @@ export function Button({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        if (dismissesKeyboard) Keyboard.dismiss();
+        onPress();
+      }}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}

@@ -12,7 +12,8 @@
     "seeAllLabel": "See all collections",
     "linkCount_zero": "No links",
     "linkCount_one": "{{count, number}} link",
-    "linkCount_other": "{{count, number}} links"
+    "linkCount_other": "{{count, number}} links",
+    "empty": "Collections you create will show up here."
   },
   "recent": {
     "title": "Recently saved",

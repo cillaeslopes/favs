@@ -7,7 +7,8 @@
   "screens": {
     "addLink": "Add link",
     "allLinks": "All links",
-    "editLink": "Edit link"
+    "editLink": "Edit link",
+    "newCollection": "New collection"
   },
   "actions": {
     "seeAll": "See all",

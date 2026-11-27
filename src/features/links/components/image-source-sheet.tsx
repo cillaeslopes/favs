@@ -97,7 +97,7 @@ export function ImageSourceSheet({
             returnKeyType="done"
             autoFocus
           />
-          <Button label={t('image.useLink')} onPress={submitImageLink} />
+          <Button label={t('image.useLink')} onPress={submitImageLink} dismissesKeyboard />
           <Button variant="secondary" label={t('image.back')} onPress={() => setStep('choose')} />
         </View>
       )}

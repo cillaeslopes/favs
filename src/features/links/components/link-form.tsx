@@ -39,7 +39,7 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
   const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
   // Names are user content: listed as-is, inside a translated sentence.
   const collectionNames = useCollections()
-    .filter((collection) => form.collectionIds.includes(collection.id))
+    .collections.filter((collection) => form.collectionIds.includes(collection.id))
     .map((collection) => collection.name);
 
   const showComingSoon = (message: string) => Alert.alert(t('common:comingSoon.title'), message);
@@ -153,7 +153,12 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
               {t('actions.saveFailed')}
             </Text>
           ) : null}
-          <Button label={t('actions.save')} onPress={form.save} disabled={!form.canSave} />
+          <Button
+            label={t('actions.save')}
+            onPress={form.save}
+            disabled={!form.canSave}
+            dismissesKeyboard
+          />
         </View>
       </ScrollView>
 

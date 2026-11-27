@@ -1,14 +1,23 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { Alert, Linking, type AlertButton } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import {
+  CollectionForm,
+  CollectionsProvider,
+  mockCollections,
+  mockGroups,
+} from '@/features/collections';
 import { i18n } from '@/i18n';
 
 import { LinkCard } from '../components/link-card';
 import { LinksProvider, useLinks } from '../hooks/use-links';
 import { loadLinks } from '../services/links-storage';
 import type { SavedLink } from '../types';
+
+const sampleCollections = { collections: mockCollections, groups: mockGroups };
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -29,12 +38,20 @@ function Cards({ onEdit }: { onEdit: (link: SavedLink) => void }) {
   return links.map((item) => <LinkCard key={item.id} link={item} onEdit={onEdit} />);
 }
 
-async function renderCard(initialLinks: SavedLink[] = [link], onEdit = jest.fn()) {
+async function renderCard(
+  initialLinks: SavedLink[] = [link],
+  onEdit = jest.fn(),
+  { withNewCollectionScreen = false } = {},
+) {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <LinksProvider initialLinks={initialLinks}>
-        <Cards onEdit={onEdit} />
-      </LinksProvider>
+      <CollectionsProvider initialData={sampleCollections}>
+        <LinksProvider initialLinks={initialLinks}>
+          <Cards onEdit={onEdit} />
+          {/* Stands in for the screen "New collection" navigates to (the push is mocked). */}
+          {withNewCollectionScreen ? <CollectionForm onSaved={jest.fn()} /> : null}
+        </LinksProvider>
+      </CollectionsProvider>
     </SafeAreaProvider>,
   );
   return onEdit;
@@ -138,6 +155,23 @@ describe('<LinkCard />', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
 
       await waitFor(async () => expect((await loadLinks())[0]).not.toHaveProperty('collectionIds'));
+    });
+
+    it('adds the link to a collection created from the picker', async () => {
+      jest.spyOn(router, 'push').mockImplementation(() => {});
+      await renderCard([link], jest.fn(), { withNewCollectionScreen: true });
+      await openCollectionPicker();
+
+      await fireEvent.press(screen.getByRole('checkbox', { name: 'Reading list' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'New collection' }));
+      expect(router.push).toHaveBeenCalledWith('/new-collection');
+      await fireEvent.changeText(screen.getByLabelText('Name'), 'Podcasts');
+      await fireEvent.press(screen.getByRole('button', { name: 'Create collection' }));
+
+      await waitFor(async () => expect((await loadLinks())[0].collectionIds).toHaveLength(2));
+      const [checked, created] = (await loadLinks())[0].collectionIds ?? [];
+      expect(checked).toBe('c3');
+      expect(['c1', 'c2', 'c3', 'c4', 'c5']).not.toContain(created);
     });
 
     it('changes nothing when closed without Done', async () => {

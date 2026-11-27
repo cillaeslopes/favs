@@ -9,10 +9,14 @@
  */
 export { palette } from './palette';
 export {
+  COLLECTION_COLORS,
+  collectionColors,
   colors,
+  isCollectionColor,
   isPlaceholderColor,
   PLACEHOLDER_COLORS,
   placeholderColors,
+  type CollectionColor,
   type ColorToken,
   type PlaceholderColor,
 } from './colors';

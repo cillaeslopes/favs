@@ -12,7 +12,7 @@ import {
   Text,
 } from '@/components/ui';
 import { CollectionRow, useCollections } from '@/features/collections';
-import { getRecentLinks, LinkCard, useLinks } from '@/features/links';
+import { countLinksByCollection, getRecentLinks, LinkCard, useLinks } from '@/features/links';
 import { colors, radius, spacing } from '@/theme';
 
 const RECENT_LIMIT = 5;
@@ -25,7 +25,8 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation(['home', 'common']);
   const { links } = useLinks();
-  const collections = useCollections();
+  const { collections } = useCollections();
+  const linkCounts = countLinksByCollection(links);
   const recentLinks = getRecentLinks(links, RECENT_LIMIT);
 
   return (
@@ -65,13 +66,20 @@ export default function HomeScreen() {
                 onPress: () => router.navigate('/collections'),
               }}
             />
-            <View style={styles.list}>
-              {collections.map((collection, index) => (
-                <View key={collection.id} style={index > 0 && styles.divider}>
-                  <CollectionRow collection={collection} />
-                </View>
-              ))}
-            </View>
+            {collections.length > 0 ? (
+              <View style={styles.list}>
+                {collections.map((collection, index) => (
+                  <View key={collection.id} style={index > 0 && styles.divider}>
+                    <CollectionRow
+                      collection={collection}
+                      linkCount={linkCounts.get(collection.id) ?? 0}
+                    />
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text color="textSecondary">{t('collections.empty')}</Text>
+            )}
           </View>
 
           <View style={styles.section}>

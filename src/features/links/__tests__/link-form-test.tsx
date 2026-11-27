@@ -1,15 +1,24 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Alert } from 'react-native';
+import { router } from 'expo-router';
+import { Alert, Keyboard } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui';
+import {
+  CollectionForm,
+  CollectionsProvider,
+  mockCollections,
+  mockGroups,
+} from '@/features/collections';
 import { i18n } from '@/i18n';
 
 import { LinkForm } from '../components/link-form';
 import { LinksProvider, useLinks } from '../hooks/use-links';
 import { pickImageFromLibrary, storeLocalImage } from '../services/link-image';
 import type { SavedLink } from '../types';
+
+const sampleCollections = { collections: mockCollections, groups: mockGroups };
 
 jest.mock('../services/link-image', () => ({
   ...jest.requireActual('../services/link-image'),
@@ -46,14 +55,22 @@ function SavedTitles() {
 
 async function renderForm(
   onSaved: (link: SavedLink) => void = jest.fn(),
-  { link, links = [] }: { link?: SavedLink; links?: SavedLink[] } = {},
+  {
+    link,
+    links = [],
+    withNewCollectionScreen = false,
+  }: { link?: SavedLink; links?: SavedLink[]; withNewCollectionScreen?: boolean } = {},
 ) {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <LinksProvider initialLinks={links}>
-        <LinkForm link={link} onSaved={onSaved} />
-        <SavedTitles />
-      </LinksProvider>
+      <CollectionsProvider initialData={sampleCollections}>
+        <LinksProvider initialLinks={links}>
+          <LinkForm link={link} onSaved={onSaved} />
+          <SavedTitles />
+          {/* Stands in for the screen "New collection" navigates to (the push is mocked). */}
+          {withNewCollectionScreen ? <CollectionForm onSaved={jest.fn()} /> : null}
+        </LinksProvider>
+      </CollectionsProvider>
     </SafeAreaProvider>,
   );
 }
@@ -214,6 +231,15 @@ describe('<LinkForm />', () => {
     expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ title: 'Named by hand' }));
   });
 
+  it('hides the keyboard when Save is pressed', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+    await renderForm();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(dismiss).toHaveBeenCalled();
+  });
+
   it('rejects an invalid link without loading it', async () => {
     const fetch = mockPage();
     const onSaved = jest.fn();
@@ -299,6 +325,18 @@ describe('<LinkForm />', () => {
           expect.objectContaining({ imageUrl: 'https://images.example.com/mine.jpg' }),
         ),
       );
+    });
+
+    it('hides the keyboard when an image link is submitted', async () => {
+      const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+      await renderForm();
+      await loadPageWithoutImage();
+
+      await openImageSheet();
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a link image' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Use this image' }));
+
+      expect(dismiss).toHaveBeenCalled();
     });
 
     it('rejects an invalid image link and keeps the sheet open', async () => {
@@ -487,6 +525,25 @@ describe('<LinkForm />', () => {
       await waitFor(() => expect(onSaved).toHaveBeenCalled());
       expect(storeImage).not.toHaveBeenCalled();
     });
+  });
+
+  it('adds a collection created from the picker to the link before saving', async () => {
+    jest.spyOn(router, 'push').mockImplementation(() => {});
+    mockPage();
+    const onSaved = jest.fn();
+    await renderForm(onSaved, { withNewCollectionScreen: true });
+    await enterUrl('example.com/calm');
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to collection' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'New collection' }));
+    await fireEvent.changeText(screen.getByLabelText('Name'), 'Podcasts');
+    await fireEvent.press(screen.getByRole('button', { name: 'Create collection' }));
+
+    expect(await screen.findByText('In Podcasts')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(onSaved.mock.calls[0][0].collectionIds).toHaveLength(1);
   });
 
   it('chooses collections before saving, and saves them with the link', async () => {

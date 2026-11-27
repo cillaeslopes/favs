@@ -1,11 +1,13 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Icon, Sheet, Text } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
 import { useCollections } from '../hooks/use-collections';
+import { CollectionIcon } from './collection-icon';
 
 const LIST_MAX_HEIGHT = 360;
 
@@ -20,6 +22,9 @@ export type CollectionPickerProps = {
 
 /**
  * Sheet to choose collections: a checklist of the existing ones, "New collection" and "Done".
+ * "New collection" opens the new-collection screen; once that collection is created, `onDone`
+ * receives the checked collections plus the new one. Leaving that screen without creating
+ * applies nothing.
  * Mount it when it opens (`{open && <CollectionPicker visible … />}`) so it starts from
  * `initialSelected` each time.
  */
@@ -29,8 +34,8 @@ export function CollectionPicker({
   onClose,
   onDone,
 }: CollectionPickerProps) {
-  const { t } = useTranslation(['collections', 'common']);
-  const collections = useCollections();
+  const { t } = useTranslation('collections');
+  const { collections, whenNextCreated } = useCollections();
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(initialSelected));
 
   function toggle(id: string) {
@@ -42,10 +47,21 @@ export function CollectionPicker({
     });
   }
 
+  // Keep the list's order, not the order of the taps.
+  const checkedIds = () => collections.filter((c) => selected.has(c.id)).map((c) => c.id);
+
   function done() {
     onClose();
-    // Keep the list's order, not the order of the taps.
-    onDone(collections.filter((c) => selected.has(c.id)).map((c) => c.id));
+    onDone(checkedIds());
+  }
+
+  function createCollection() {
+    // Creating a collection from here counts as "Done" with it checked too, once it exists.
+    const checked = checkedIds();
+    whenNextCreated((collection) => onDone([...checked, collection.id]));
+    // The picker sits over another screen: close it, then open the form on top.
+    onClose();
+    router.push('/new-collection');
   }
 
   return (
@@ -68,9 +84,7 @@ export function CollectionPicker({
                 accessibilityState={{ checked }}
                 accessibilityLabel={collection.name}
                 style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-                <View style={styles.iconBox}>
-                  <Icon name={collection.icon} color="primary" size={22} />
-                </View>
+                <CollectionIcon icon={collection.icon} color={collection.color} size={40} />
                 <Text style={styles.name} numberOfLines={1}>
                   {collection.name}
                 </Text>
@@ -89,7 +103,7 @@ export function CollectionPicker({
           variant="secondary"
           icon="add"
           label={t('picker.newCollection')}
-          onPress={() => Alert.alert(t('common:comingSoon.title'), t('picker.newComingSoon'))}
+          onPress={createCollection}
         />
         <Button label={t('picker.done')} onPress={done} />
       </View>
@@ -110,14 +124,6 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: colors.background,
-  },
-  iconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primarySubtle,
   },
   name: {
     flex: 1,
