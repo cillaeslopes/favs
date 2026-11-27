@@ -10,14 +10,18 @@ import { useLinks } from './use-links';
 
 export type MetadataStatus = 'idle' | 'loading' | 'loaded' | 'failed';
 
+/** Follow the loaded page's image, or use the user's choice (`uri` undefined = no image). */
+type ImageChoice = { kind: 'page' } | { kind: 'chosen'; uri: string | undefined };
+
 /**
  * State and behavior of the add-link form.
  *
  * - Pasting a link, leaving the link field or submitting it loads the page's title and image.
  * - The title stays editable: a title the user changed is kept when the link changes, an
  *   untouched one follows the newly loaded page.
- * - The image area appears once a link has loaded. The image is the page's, unless the user picks one (a web image link or a photo from the
- *   device), which then wins over any page. Without an image, a star in a random color is shown.
+ * - The image area appears once a link has loaded. The image is the page's, unless the user
+ *   picks one (a web image link or a photo from the device) or removes it: their choice wins over
+ *   any page loaded later. Without an image, a star in a random color is shown.
  * - The title is required, but an empty title falls back to the page title.
  */
 export function useAddLinkForm({ onSaved }: { onSaved: (link: SavedLink) => void }) {
@@ -35,8 +39,9 @@ export function useAddLinkForm({ onSaved }: { onSaved: (link: SavedLink) => void
   const [linkLoaded, setLinkLoaded] = useState(false);
   const request = useRef<AbortController | null>(null);
 
-  /** Image chosen by the user; null = use the page's image. */
-  const [chosenImage, setChosenImage] = useState<string | null>(null);
+  /** The user's image choice. It wins over any page's image, including "no image". */
+  const [imageChoice, setImageChoice] = useState<ImageChoice>({ kind: 'page' });
+  const image = imageChoice.kind === 'page' ? metadata.imageUrl : imageChoice.uri;
   const [placeholderColor] = useState(() => pickPlaceholderColor());
 
   const [saving, setSaving] = useState(false);
@@ -101,13 +106,18 @@ export function useAddLinkForm({ onSaved }: { onSaved: (link: SavedLink) => void
   /** Uses a web image link typed by the user. Returns false if it isn't a valid link. */
   function chooseImageLink(value: string): boolean {
     const normalized = normalizeUrl(value);
-    if (normalized) setChosenImage(normalized);
+    if (normalized) setImageChoice({ kind: 'chosen', uri: normalized });
     return normalized !== null;
   }
 
   /** Uses an image picked on the device (a cache file, copied to the app on save). */
   function chooseDeviceImage(uri: string) {
-    setChosenImage(uri);
+    setImageChoice({ kind: 'chosen', uri });
+  }
+
+  /** Saves the link without an image: the star placeholder is shown instead. */
+  function removeImage() {
+    setImageChoice({ kind: 'chosen', uri: undefined });
   }
 
   /** An emptied title goes back to the page title. */
@@ -138,7 +148,6 @@ export function useAddLinkForm({ onSaved }: { onSaved: (link: SavedLink) => void
     setSaving(true);
     setSaveFailed(false);
     try {
-      const image = chosenImage ?? metadata.imageUrl;
       // Picked files live in a cache the system may clear: keep a copy with the app's data.
       const imageUrl = image && isLocalImage(image) ? await storeLocalImage(image) : image;
       const link = await addLink({
@@ -160,7 +169,7 @@ export function useAddLinkForm({ onSaved }: { onSaved: (link: SavedLink) => void
     url,
     title,
     /** Image previewed and saved with the link: the user's choice, else the page's. */
-    imageUrl: chosenImage ?? metadata.imageUrl,
+    imageUrl: image,
     /** Star color shown (and saved) for when the link has no image. */
     placeholderColor,
     /** What an empty title falls back to. */
@@ -178,6 +187,7 @@ export function useAddLinkForm({ onSaved }: { onSaved: (link: SavedLink) => void
     restoreTitleIfEmpty,
     chooseImageLink,
     chooseDeviceImage,
+    removeImage,
     save,
   };
 }

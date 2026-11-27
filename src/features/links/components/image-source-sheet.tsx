@@ -12,14 +12,17 @@ export type ImageSourceSheetProps = {
   onChooseLink: (url: string) => boolean;
   /** Opens the device's photo picker. The sheet closes first. */
   onChooseFromDevice: () => void;
+  /** Removes the current image. Omit when there's no image to remove. */
+  onRemove?: () => void;
 };
 
-/** Lets the user change a link's image: paste an image link, or upload one from the device. */
+/** Lets the user change a link's image: an image link, a photo from the device, or none. */
 export function ImageSourceSheet({
   visible,
   onClose,
   onChooseLink,
   onChooseFromDevice,
+  onRemove,
 }: ImageSourceSheetProps) {
   const { t } = useTranslation('addLink');
   const [step, setStep] = useState<'choose' | 'link'>('choose');
@@ -64,6 +67,17 @@ export function ImageSourceSheet({
               onChooseFromDevice();
             }}
           />
+          {onRemove ? (
+            <Button
+              variant="secondary"
+              icon="delete"
+              label={t('image.remove')}
+              onPress={() => {
+                onRemove();
+                close();
+              }}
+            />
+          ) : null}
         </View>
       ) : (
         <View style={styles.actions}>

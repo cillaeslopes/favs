@@ -35,6 +35,7 @@
     "linkInvalid": "Enter a valid image link",
     "useLink": "Use this image",
     "back": "Back",
-    "pickFailed": "Couldn't open your photos. Try again."
+    "pickFailed": "Couldn't open your photos. Try again.",
+    "remove": "Remove image"
   }
 }

@@ -361,6 +361,39 @@ describe('<AddLinkForm />', () => {
       );
     });
 
+    it('removes the image, even when a page with an image loads later', async () => {
+      mockPage();
+      const onSaved = jest.fn();
+      await renderForm(onSaved);
+      await enterUrl('example.com/calm');
+      await waitFor(() => expect(imagePreview()).toBeTruthy());
+
+      await openImageSheet();
+      await fireEvent.press(screen.getByRole('button', { name: 'Remove image' }));
+
+      expect(screen.queryByRole('button', { name: 'Remove image' })).toBeNull();
+      expect(imagePreview()).toBeNull();
+      expect(imagePlaceholder()).toBeTruthy();
+
+      await enterUrl('example.com/other');
+      await waitFor(() => expect(screen.queryByText('Loading the link details…')).toBeNull());
+      expect(imagePlaceholder()).toBeTruthy();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() => expect(onSaved).toHaveBeenCalled());
+      expect(onSaved.mock.calls[0][0].imageUrl).toBeUndefined();
+    });
+
+    it('offers to remove the image only when there is one', async () => {
+      await renderForm();
+      await loadPageWithoutImage();
+
+      await openImageSheet();
+
+      expect(screen.getByRole('button', { name: 'Upload an image' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Remove image' })).toBeNull();
+    });
+
     it('saves a star color when the link has no image', async () => {
       mockPage('<head><title>No image here</title></head>');
       const onSaved = jest.fn();

@@ -148,6 +148,7 @@ export function AddLinkForm({ onSaved, keyboardVerticalOffset = 0 }: AddLinkForm
         onClose={() => setImageSheetOpen(false)}
         onChooseLink={form.chooseImageLink}
         onChooseFromDevice={uploadImage}
+        onRemove={form.imageUrl ? form.removeImage : undefined}
       />
     </KeyboardAvoidingView>
   );
