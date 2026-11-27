@@ -111,4 +111,56 @@ describe('<HomeScreen />', () => {
     // User content stays untouched.
     expect(screen.getByText('A slow morning playlist')).toBeTruthy();
   });
+
+  describe('search', () => {
+    const bread: SavedLink = {
+      id: 'l2',
+      title: 'Pão de queijo',
+      url: 'https://www.example.com/bread',
+      tags: ['baking'],
+      createdAt: '2026-11-19T07:05:00Z',
+    };
+    const search = () => screen.getByPlaceholderText('Search your saved links');
+
+    it('shows the matching links in place of the recent ones', async () => {
+      await renderHome([savedLink, bread]);
+
+      await fireEvent.changeText(search(), 'pao');
+
+      expect(screen.getByRole('header', { name: 'Results' })).toBeTruthy();
+      expect(screen.getByText('1 link')).toBeTruthy();
+      expect(screen.getByText('Pão de queijo')).toBeTruthy();
+      expect(screen.queryByText('A slow morning playlist')).toBeNull();
+      expect(screen.queryByText('Recently saved')).toBeNull();
+    });
+
+    it("finds links by their collections' names", async () => {
+      await renderHome([savedLink, bread]);
+
+      await fireEvent.changeText(search(), 'recipes');
+
+      expect(screen.getByText('A slow morning playlist')).toBeTruthy();
+      expect(screen.queryByText('Pão de queijo')).toBeNull();
+    });
+
+    it('says so when nothing matches', async () => {
+      await renderHome([savedLink, bread]);
+
+      await fireEvent.changeText(search(), '  zz   top ');
+
+      expect(screen.getByText('No links match “zz top”.')).toBeTruthy();
+    });
+
+    it('goes back to the recent links when cleared', async () => {
+      await renderHome([savedLink, bread]);
+      expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+      await fireEvent.changeText(search(), 'pao');
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Clear search' }));
+
+      expect(search().props.value).toBe('');
+      expect(screen.getByText('Recently saved')).toBeTruthy();
+      expect(screen.getByText('A slow morning playlist')).toBeTruthy();
+    });
+  });
 });

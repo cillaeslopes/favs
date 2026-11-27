@@ -5,7 +5,12 @@
     "logoLabel": "Favs logo"
   },
   "search": {
-    "placeholder": "Search your saved links"
+    "placeholder": "Search your saved links",
+    "clear": "Clear search",
+    "resultsTitle": "Results",
+    "resultCount_one": "{{count, number}} link",
+    "resultCount_other": "{{count, number}} links",
+    "noMatches": "No links match “{{query}}”."
   },
   "recent": {
     "title": "Recently saved",

@@ -5,7 +5,13 @@
     "logoLabel": "Logo do Favs"
   },
   "search": {
-    "placeholder": "Pesquise seus links salvos"
+    "placeholder": "Pesquise seus links salvos",
+    "clear": "Limpar pesquisa",
+    "resultsTitle": "Resultados",
+    "resultCount_one": "{{count, number}} link",
+    "resultCount_many": "{{count, number}} links",
+    "resultCount_other": "{{count, number}} links",
+    "noMatches": "Nenhum link corresponde a “{{query}}”."
   },
   "recent": {
     "title": "Salvos recentemente",

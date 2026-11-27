@@ -1,4 +1,5 @@
 import type { SavedLink } from '../types';
+import { searchKey } from './search-key';
 
 export const TAG_MAX_LENGTH = 30;
 
@@ -28,12 +29,6 @@ export function normalizeTag(input: string): string | null {
 /** Identity of a tag: case doesn't count, accents do ("Café" = "café" ≠ "cafe"). */
 export function tagKey(tag: string): string {
   return compose(tag).toLowerCase();
-}
-
-/** Key for searching: case and accents don't count, so "cafe" finds "Café". */
-function searchKey(text: string): string {
-  const decomposed = typeof text.normalize === 'function' ? text.normalize('NFD') : text;
-  return decomposed.replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 /**

@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +12,7 @@ import {
   SectionHeader,
   Text,
 } from '@/components/ui';
-import { getRecentLinks, LinkCard, useLinks } from '@/features/links';
+import { getRecentLinks, LinkCard, LinkSearchResults, useLinks } from '@/features/links';
 import { colors, radius, spacing } from '@/theme';
 
 const RECENT_LIMIT = 5;
@@ -25,6 +26,10 @@ export default function HomeScreen() {
   const { t } = useTranslation(['home', 'common']);
   const { links } = useLinks();
   const recentLinks = getRecentLinks(links, RECENT_LIMIT);
+  const [query, setQuery] = useState('');
+  const searching = query.trim().length > 0;
+  const editLink = ({ id }: { id: string }) =>
+    router.push({ pathname: '/edit-link/[id]', params: { id } });
 
   return (
     <View style={styles.screen}>
@@ -52,37 +57,44 @@ export default function HomeScreen() {
             />
           </View>
 
-          <SearchField placeholder={t('search.placeholder')} />
+          <SearchField
+            placeholder={t('search.placeholder')}
+            value={query}
+            onChangeText={setQuery}
+            onClear={() => setQuery('')}
+            clearLabel={t('search.clear')}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
 
-          <View style={styles.section}>
-            <SectionHeader
-              title={t('recent.title')}
-              action={
-                recentLinks.length > 0
-                  ? {
-                      label: t('common:actions.seeAll'),
-                      accessibilityLabel: t('recent.seeAllLabel'),
-                      onPress: () => router.push('/all-links'),
-                    }
-                  : undefined
-              }
-            />
-            {recentLinks.length > 0 ? (
-              <View style={styles.cards}>
-                {recentLinks.map((link) => (
-                  <LinkCard
-                    key={link.id}
-                    link={link}
-                    onEdit={({ id }) =>
-                      router.push({ pathname: '/edit-link/[id]', params: { id } })
-                    }
-                  />
-                ))}
-              </View>
-            ) : (
-              <Text color="textSecondary">{t('recent.empty')}</Text>
-            )}
-          </View>
+          {/* While searching, the results take the place of the recent links. */}
+          {searching ? (
+            <LinkSearchResults query={query} onEdit={editLink} />
+          ) : (
+            <View style={styles.section}>
+              <SectionHeader
+                title={t('recent.title')}
+                action={
+                  recentLinks.length > 0
+                    ? {
+                        label: t('common:actions.seeAll'),
+                        accessibilityLabel: t('recent.seeAllLabel'),
+                        onPress: () => router.push('/all-links'),
+                      }
+                    : undefined
+                }
+              />
+              {recentLinks.length > 0 ? (
+                <View style={styles.cards}>
+                  {recentLinks.map((link) => (
+                    <LinkCard key={link.id} link={link} onEdit={editLink} />
+                  ))}
+                </View>
+              ) : (
+                <Text color="textSecondary">{t('recent.empty')}</Text>
+              )}
+            </View>
+          )}
         </View>
       </ScrollView>
 
