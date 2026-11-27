@@ -489,18 +489,33 @@ describe('<LinkForm />', () => {
     });
   });
 
-  it('shows "coming soon" for collections and tags', async () => {
+  it('chooses collections before saving, and saves them with the link', async () => {
+    mockPage();
+    const onSaved = jest.fn();
+    await renderForm(onSaved);
+    await enterUrl('example.com/calm');
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to collection' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Reading list' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Recipes to try' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+    expect(screen.getByText('In Recipes to try, Reading list')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(onSaved).toHaveBeenCalledWith(
+        expect.objectContaining({ collectionIds: ['c1', 'c3'] }),
+      ),
+    );
+  });
+
+  it('shows "coming soon" for tags', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await renderForm();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Add to collection' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Add tags' }));
 
-    expect(alert).toHaveBeenNthCalledWith(
-      1,
-      'Coming soon',
-      'Adding links to collections is on the way.',
-    );
-    expect(alert).toHaveBeenNthCalledWith(2, 'Coming soon', 'Tagging links is on the way.');
+    expect(alert).toHaveBeenCalledWith('Coming soon', 'Tagging links is on the way.');
   });
 });

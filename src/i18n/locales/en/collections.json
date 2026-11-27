@@ -1,0 +1,10 @@
+{
+  "picker": {
+    "title": "Add to collection",
+    "close": "Close",
+    "done": "Done",
+    "newCollection": "New collection",
+    "newComingSoon": "Creating collections is on the way.",
+    "empty": "No collections yet."
+  }
+}

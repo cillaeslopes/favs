@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, ImageWithFallback, Menu, Text, type MenuAnchor } from '@/components/ui';
+import { CollectionPicker } from '@/features/collections';
 import { colors, radius, spacing } from '@/theme';
 
 import { useLinks } from '../hooks/use-links';
@@ -39,13 +40,22 @@ export type LinkCardSelection = {
  */
 export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
   const { t } = useTranslation(['home', 'common']);
-  const { deleteLink } = useLinks();
+  const { deleteLink, setLinkCollections } = useLinks();
+  const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
   const openLink = useOpenLink();
   const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null);
   const domain = getDomain(link.url);
   const tags = link.tags.slice(0, MAX_TAGS);
   const selecting = selection?.active ?? false;
   const selected = selecting && (selection?.selected ?? false);
+
+  async function saveCollections(collectionIds: string[]) {
+    try {
+      await setLinkCollections(link.id, collectionIds);
+    } catch {
+      Alert.alert(t('linkCard.collectionsFailed'));
+    }
+  }
 
   function confirmDelete() {
     Alert.alert(t('linkCard.delete.title'), t('linkCard.delete.message'), [
@@ -144,8 +154,7 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
             key: 'collection',
             label: t('linkCard.menu.addToCollection'),
             icon: 'create_new_folder',
-            onPress: () =>
-              Alert.alert(t('common:comingSoon.title'), t('linkCard.menu.collectionsComingSoon')),
+            onPress: () => setCollectionPickerOpen(true),
           },
           {
             key: 'delete',
@@ -156,6 +165,15 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
           },
         ]}
       />
+
+      {collectionPickerOpen ? (
+        <CollectionPicker
+          visible
+          initialSelected={link.collectionIds ?? []}
+          onClose={() => setCollectionPickerOpen(false)}
+          onDone={saveCollections}
+        />
+      ) : null}
     </Pressable>
   );
 }

@@ -29,10 +29,10 @@ function Cards({ onEdit }: { onEdit: (link: SavedLink) => void }) {
   return links.map((item) => <LinkCard key={item.id} link={item} onEdit={onEdit} />);
 }
 
-async function renderCard(onEdit = jest.fn()) {
+async function renderCard(initialLinks: SavedLink[] = [link], onEdit = jest.fn()) {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <LinksProvider initialLinks={[link]}>
+      <LinksProvider initialLinks={initialLinks}>
         <Cards onEdit={onEdit} />
       </LinksProvider>
     </SafeAreaProvider>,
@@ -101,7 +101,7 @@ describe('<LinkCard />', () => {
   });
 
   it('hands the link to onEdit and closes the menu', async () => {
-    const onEdit = await renderCard();
+    const onEdit = await renderCard(undefined, jest.fn());
     await openMenu();
 
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit' }));
@@ -110,14 +110,63 @@ describe('<LinkCard />', () => {
     expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
   });
 
-  it('shows "coming soon" for collections', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    await renderCard();
-    await openMenu();
+  describe('add to collection', () => {
+    async function openCollectionPicker() {
+      await openMenu();
+      await fireEvent.press(screen.getByRole('menuitem', { name: 'Add to collection' }));
+    }
 
-    await fireEvent.press(screen.getByRole('menuitem', { name: 'Add to collection' }));
+    it('saves the collections checked in the picker', async () => {
+      await renderCard();
+      await openCollectionPicker();
 
-    expect(alert).toHaveBeenCalledWith('Coming soon', 'Adding links to collections is on the way.');
+      expect(screen.getByRole('checkbox', { name: 'Reading list' })).not.toBeChecked();
+      await fireEvent.press(screen.getByRole('checkbox', { name: 'Reading list' }));
+      await fireEvent.press(screen.getByRole('checkbox', { name: 'Recipes to try' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+      expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+      await waitFor(async () => expect((await loadLinks())[0].collectionIds).toEqual(['c1', 'c3']));
+    });
+
+    it('starts from the collections the link is in, and can remove it from one', async () => {
+      await renderCard([{ ...link, collectionIds: ['c3'] }]);
+      await openCollectionPicker();
+
+      expect(screen.getByRole('checkbox', { name: 'Reading list' })).toBeChecked();
+      await fireEvent.press(screen.getByRole('checkbox', { name: 'Reading list' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+      await waitFor(async () => expect((await loadLinks())[0]).not.toHaveProperty('collectionIds'));
+    });
+
+    it('changes nothing when closed without Done', async () => {
+      await renderCard();
+      await openCollectionPicker();
+
+      await fireEvent.press(screen.getByRole('checkbox', { name: 'Reading list' }));
+      // The backdrop is hidden from screen readers (the panel is modal); a tap still closes it.
+      await fireEvent.press(
+        screen.getByRole('button', { name: 'Close', includeHiddenElements: true }),
+      );
+
+      expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+      expect(await loadLinks()).toEqual([]);
+    });
+
+    it('explains when saving the collections fails', async () => {
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('disk full'));
+      await renderCard();
+      await openCollectionPicker();
+
+      await fireEvent.press(screen.getByRole('checkbox', { name: 'Reading list' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+      await waitFor(() =>
+        expect(alert).toHaveBeenCalledWith("Couldn't update the collections. Try again."),
+      );
+    });
   });
 
   it('deletes the link after confirmation', async () => {

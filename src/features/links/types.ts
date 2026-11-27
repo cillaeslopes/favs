@@ -8,6 +8,8 @@ export type SavedLink = {
   imageUrl?: string;
   /** Color of the star shown instead of a missing image. Older links derive one from the id. */
   placeholderColor?: PlaceholderColor;
+  /** Ids of the collections the link belongs to. Missing = none (older links). */
+  collectionIds?: string[];
   tags: string[];
   /** ISO 8601 date. */
   createdAt: string;
@@ -25,4 +27,6 @@ export type NewLink = {
   title: string;
   imageUrl?: string;
   placeholderColor: PlaceholderColor;
+  /** Omit to keep the link's current collections when updating (none for a new link). */
+  collectionIds?: string[];
 };

@@ -209,13 +209,33 @@ describe('<AllLinks />', () => {
     expect(screen.getByText('1 selected')).toBeTruthy();
   });
 
-  it('shows "coming soon" for adding the selection to a collection', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  it('adds the selected links to the chosen collections, keeping their current ones', async () => {
+    const withCollection = { ...links[0], collectionIds: ['c1'] };
+    await renderAllLinks([withCollection, links[1], links[2]]);
+    await fireEvent(row('Oldest link'), 'longPress');
+    await fireEvent.press(row('Newest link'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to collection' }));
+    expect(screen.getByRole('checkbox', { name: 'Recipes to try' })).not.toBeChecked();
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Travel ideas' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+    await waitFor(() => expect(screen.getByText('3 links')).toBeTruthy());
+    const stored = await loadLinks();
+    expect(stored.find((item) => item.id === 'old')?.collectionIds).toEqual(['c1', 'c2']);
+    expect(stored.find((item) => item.id === 'new')?.collectionIds).toEqual(['c2']);
+    expect(stored.find((item) => item.id === 'mid')).not.toHaveProperty('collectionIds');
+  });
+
+  it('keeps the selection when Done is pressed with no collection checked', async () => {
+    const setItem = jest.spyOn(AsyncStorage, 'setItem');
     await renderAllLinks();
     await fireEvent(row('Newest link'), 'longPress');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Add to collection' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
 
-    expect(alert).toHaveBeenCalledWith('Coming soon', 'Adding links to collections is on the way.');
+    expect(setItem).not.toHaveBeenCalled();
+    expect(screen.getByText('1 selected')).toBeTruthy();
   });
 });

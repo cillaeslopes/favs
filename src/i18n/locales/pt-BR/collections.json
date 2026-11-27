@@ -1,0 +1,10 @@
+{
+  "picker": {
+    "title": "Adicionar à coleção",
+    "close": "Fechar",
+    "done": "Concluir",
+    "newCollection": "Nova coleção",
+    "newComingSoon": "Criar coleções está a caminho.",
+    "empty": "Nenhuma coleção ainda."
+  }
+}

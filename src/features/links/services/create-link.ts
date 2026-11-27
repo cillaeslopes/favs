@@ -8,6 +8,7 @@ export function createLink(draft: NewLink, now: Date = new Date()): SavedLink {
     url: draft.url,
     ...(draft.imageUrl ? { imageUrl: draft.imageUrl } : {}),
     placeholderColor: draft.placeholderColor,
+    ...(draft.collectionIds?.length ? { collectionIds: draft.collectionIds } : {}),
     tags: [],
     createdAt: now.toISOString(),
   };

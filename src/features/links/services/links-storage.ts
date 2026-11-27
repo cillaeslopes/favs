@@ -34,7 +34,7 @@ export async function loadLinks(): Promise<SavedLink[]> {
   if (!isRecord(stored) || stored.version !== STORAGE_VERSION || !Array.isArray(stored.links)) {
     return [];
   }
-  return stored.links.filter(isSavedLink).map(withoutUnknownColor);
+  return stored.links.filter(isSavedLink).map(withoutUnknownColor).map(withValidCollections);
 }
 
 /** Replaces the saved links. Rejects when storage fails, so callers can tell the user. */
@@ -47,6 +47,15 @@ export async function saveLinks(links: SavedLink[]): Promise<void> {
 function withoutUnknownColor(link: SavedLink): SavedLink {
   if (link.placeholderColor === undefined || isPlaceholderColor(link.placeholderColor)) return link;
   const { placeholderColor: _unknown, ...rest } = link;
+  return rest;
+}
+
+/** Collection ids must be a list of strings; anything else is dropped (the link stays). */
+function withValidCollections(link: SavedLink): SavedLink {
+  const ids: unknown = link.collectionIds;
+  if (ids === undefined) return link;
+  if (Array.isArray(ids) && ids.every((id) => typeof id === 'string')) return link;
+  const { collectionIds: _invalid, ...rest } = link;
   return rest;
 }
 

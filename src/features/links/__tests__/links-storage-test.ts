@@ -50,6 +50,24 @@ describe('links storage', () => {
     expect(await loadLinks()).toEqual([link]);
   });
 
+  it('keeps valid collections and drops invalid ones', async () => {
+    const stored = {
+      version: 1,
+      links: [
+        { ...link, collectionIds: ['c1', 'c2'] },
+        { ...link, id: 'l2', collectionIds: 'c1' },
+        { ...link, id: 'l3', collectionIds: [1] },
+      ],
+    };
+    await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored));
+
+    expect(await loadLinks()).toEqual([
+      { ...link, collectionIds: ['c1', 'c2'] },
+      { ...link, id: 'l2' },
+      { ...link, id: 'l3' },
+    ]);
+  });
+
   it('is empty when storage cannot be read', async () => {
     jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('disk'));
 

@@ -171,6 +171,40 @@ describe('updating and deleting', () => {
     expect(deleteStoredImage).not.toHaveBeenCalled();
   });
 
+  it("sets one link's collections, and removes the field when there are none", async () => {
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([stored]) });
+
+    await act(() => result.current.setLinkCollections('pic', ['c2', 'c1']));
+    expect(result.current.links[0].collectionIds).toEqual(['c2', 'c1']);
+
+    await act(() => result.current.setLinkCollections('pic', []));
+    expect(result.current.links[0]).not.toHaveProperty('collectionIds');
+    expect(await loadLinks()).toEqual([stored]);
+  });
+
+  it('adds several links to collections without duplicates, in one write', async () => {
+    const inOne = { ...existing, collectionIds: ['c1'] };
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([inOne, stored]) });
+    const setItem = jest.spyOn(AsyncStorage, 'setItem');
+
+    await act(() => result.current.addToCollections(['old', 'pic'], ['c1', 'c3']));
+
+    expect(setItem).toHaveBeenCalledTimes(1);
+    expect(result.current.links.map((link) => link.collectionIds)).toEqual([
+      ['c1', 'c3'],
+      ['c1', 'c3'],
+    ]);
+  });
+
+  it('keeps collections when an update leaves them out', async () => {
+    const inOne = { ...stored, collectionIds: ['c4'] };
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([inOne]) });
+
+    const updated = await act(() => result.current.updateLink('pic', { ...draft, title: 'New' }));
+
+    expect(updated.collectionIds).toEqual(['c4']);
+  });
+
   it('finds a link by id', async () => {
     const { result } = await renderHook(() => [useLink('pic'), useLink('gone')], {
       wrapper: withLinks([stored]),

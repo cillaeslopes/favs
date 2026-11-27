@@ -12,7 +12,9 @@
   "actions": {
     "delete": "Excluir",
     "addToCollection": "Adicionar à coleção",
-    "collectionsComingSoon": "Adicionar links a coleções está a caminho."
+    "addToCollectionFailed_one": "Não foi possível adicionar o link às coleções. Tente de novo.",
+    "addToCollectionFailed_many": "Não foi possível adicionar os links às coleções. Tente de novo.",
+    "addToCollectionFailed_other": "Não foi possível adicionar os links às coleções. Tente de novo."
   },
   "delete": {
     "title_one": "Excluir {{count, number}} link?",

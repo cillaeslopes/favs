@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, ImageWithFallback, Text, TextField } from '@/components/ui';
+import { CollectionPicker, useCollections } from '@/features/collections';
 import { colors, radius, spacing } from '@/theme';
 
 import { useLinkForm } from '../hooks/use-link-form';
@@ -35,6 +36,11 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
   const insets = useSafeAreaInsets();
   const form = useLinkForm({ link, onSaved });
   const [imageSheetOpen, setImageSheetOpen] = useState(false);
+  const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
+  // Names are user content: listed as-is, inside a translated sentence.
+  const collectionNames = useCollections()
+    .filter((collection) => form.collectionIds.includes(collection.id))
+    .map((collection) => collection.name);
 
   const showComingSoon = (message: string) => Alert.alert(t('common:comingSoon.title'), message);
 
@@ -126,8 +132,13 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
             variant="secondary"
             icon="create_new_folder"
             label={t('actions.addToCollection')}
-            onPress={() => showComingSoon(t('actions.collectionsComingSoon'))}
+            onPress={() => setCollectionPickerOpen(true)}
           />
+          {collectionNames.length > 0 ? (
+            <Text variant="meta" color="textSecondary">
+              {t('collections.selected', { names: collectionNames.join(', ') })}
+            </Text>
+          ) : null}
           <Button
             variant="secondary"
             icon="sell"
@@ -153,6 +164,15 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
         onChooseFromDevice={uploadImage}
         onRemove={form.imageUrl ? form.removeImage : undefined}
       />
+
+      {collectionPickerOpen ? (
+        <CollectionPicker
+          visible
+          initialSelected={form.collectionIds}
+          onClose={() => setCollectionPickerOpen(false)}
+          onDone={form.chooseCollections}
+        />
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

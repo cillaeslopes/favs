@@ -10,7 +10,8 @@
   "actions": {
     "delete": "Delete",
     "addToCollection": "Add to collection",
-    "collectionsComingSoon": "Adding links to collections is on the way."
+    "addToCollectionFailed_one": "Couldn't add the link to the collections. Try again.",
+    "addToCollectionFailed_other": "Couldn't add the links to the collections. Try again."
   },
   "delete": {
     "title_one": "Delete {{count, number}} link?",

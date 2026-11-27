@@ -19,7 +19,6 @@
     "addToCollection": "Adicionar a uma coleção",
     "addTags": "Adicionar tags",
     "save": "Salvar",
-    "collectionsComingSoon": "Adicionar links a coleções está a caminho.",
     "tagsComingSoon": "Adicionar tags aos links está a caminho.",
     "saveFailed": "Não foi possível salvar o link. Tente de novo."
   },
@@ -37,5 +36,8 @@
     "back": "Voltar",
     "pickFailed": "Não foi possível abrir suas fotos. Tente de novo.",
     "remove": "Remover imagem"
+  },
+  "collections": {
+    "selected": "Em {{names}}"
   }
 }

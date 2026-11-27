@@ -11,6 +11,10 @@ type LinksContextValue = {
   addLink: (draft: NewLink) => Promise<SavedLink>;
   /** Replaces a link's url, title, image and color, keeping its place. Rejects if storage fails. */
   updateLink: (id: string, draft: NewLink) => Promise<SavedLink>;
+  /** Replaces the collections one link belongs to. Rejects if storage fails. */
+  setLinkCollections: (id: string, collectionIds: readonly string[]) => Promise<void>;
+  /** Adds several links to collections, keeping the ones they're already in. Rejects on failure. */
+  addToCollections: (ids: readonly string[], collectionIds: readonly string[]) => Promise<void>;
   /** Removes a link and its stored image. Rejects if storage fails. */
   deleteLink: (id: string) => Promise<void>;
   /** Removes several links (and their stored images) in one write. Rejects if storage fails. */
@@ -41,19 +45,42 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
   async function updateLink(id: string, draft: NewLink) {
     const previous = findLink(links, id);
     const { imageUrl: _previousImage, ...unchanged } = previous;
-    const link: SavedLink = {
-      ...unchanged,
-      url: draft.url,
-      title: draft.title,
-      placeholderColor: draft.placeholderColor,
-      ...(draft.imageUrl ? { imageUrl: draft.imageUrl } : {}),
-    };
+    const link = withCollections(
+      {
+        ...unchanged,
+        url: draft.url,
+        title: draft.title,
+        placeholderColor: draft.placeholderColor,
+        ...(draft.imageUrl ? { imageUrl: draft.imageUrl } : {}),
+      },
+      draft.collectionIds ?? previous.collectionIds ?? [],
+    );
     const next = links.map((item) => (item.id === id ? link : item));
     await saveLinks(next);
     setLinks(next);
     // The replaced image's file (if the app stored one) is no longer used.
     if (previous.imageUrl !== link.imageUrl) deleteStoredImage(previous.imageUrl);
     return link;
+  }
+
+  async function setLinkCollections(id: string, collectionIds: readonly string[]) {
+    findLink(links, id);
+    const next = links.map((link) =>
+      link.id === id ? withCollections(link, collectionIds) : link,
+    );
+    await saveLinks(next);
+    setLinks(next);
+  }
+
+  async function addToCollections(ids: readonly string[], collectionIds: readonly string[]) {
+    const targets = new Set(ids);
+    const next = links.map((link) =>
+      targets.has(link.id)
+        ? withCollections(link, [...new Set([...(link.collectionIds ?? []), ...collectionIds])])
+        : link,
+    );
+    await saveLinks(next);
+    setLinks(next);
   }
 
   async function deleteLink(id: string) {
@@ -73,10 +100,25 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
   }
 
   return (
-    <LinksContext value={{ links, addLink, updateLink, deleteLink, deleteLinks }}>
+    <LinksContext
+      value={{
+        links,
+        addLink,
+        updateLink,
+        setLinkCollections,
+        addToCollections,
+        deleteLink,
+        deleteLinks,
+      }}>
       {children}
     </LinksContext>
   );
+}
+
+/** The link in these collections. No collections = no field, like links saved before them. */
+function withCollections(link: SavedLink, collectionIds: readonly string[]): SavedLink {
+  const { collectionIds: _previous, ...rest } = link;
+  return collectionIds.length > 0 ? { ...rest, collectionIds: [...collectionIds] } : rest;
 }
 
 function findLink(links: SavedLink[], id: string): SavedLink {

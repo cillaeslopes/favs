@@ -52,6 +52,7 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
   /** The user's image choice. It wins over any page's image, including "no image". */
   const [imageChoice, setImageChoice] = useState<ImageChoice>({ kind: 'page' });
   const image = imageChoice.kind === 'page' ? metadata.imageUrl : imageChoice.uri;
+  const [collectionIds, setCollectionIds] = useState<string[]>(link?.collectionIds ?? []);
   const [placeholderColor] = useState(() =>
     link ? placeholderColorOf(link) : pickPlaceholderColor(),
   );
@@ -166,7 +167,13 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
         image && image !== link?.imageUrl && isLocalImage(image)
           ? await storeLocalImage(image)
           : image;
-      const draft = { url: normalized, title: finalTitle, imageUrl, placeholderColor };
+      const draft = {
+        url: normalized,
+        title: finalTitle,
+        imageUrl,
+        placeholderColor,
+        collectionIds,
+      };
       onSaved(link ? await updateLink(link.id, draft) : await addLink(draft));
     } catch {
       setSaveFailed(true);
@@ -181,6 +188,9 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
     title,
     /** Image previewed and saved with the link: the user's choice, else the page's. */
     imageUrl: image,
+    /** Collections the link is (or will be, on save) in. */
+    collectionIds,
+    chooseCollections: setCollectionIds,
     /** Star color shown (and saved) for when the link has no image. */
     placeholderColor,
     /** What an empty title falls back to. */

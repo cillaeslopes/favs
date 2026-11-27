@@ -26,15 +26,15 @@
       "edit": "Editar",
       "addToCollection": "Adicionar a uma coleção",
       "delete": "Excluir",
-      "close": "Fechar menu",
-      "collectionsComingSoon": "Adicionar links a coleções está a caminho."
+      "close": "Fechar menu"
     },
     "delete": {
       "title": "Excluir link?",
       "message": "Este link será removido do Favs.",
       "confirm": "Excluir",
       "failed": "Não foi possível excluir o link. Tente de novo."
-    }
+    },
+    "collectionsFailed": "Não foi possível atualizar as coleções. Tente de novo."
   },
   "addLink": {
     "label": "Adicionar link"

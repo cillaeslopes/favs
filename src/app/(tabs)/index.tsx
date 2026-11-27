@@ -11,7 +11,7 @@ import {
   SectionHeader,
   Text,
 } from '@/components/ui';
-import { CollectionRow, mockCollections } from '@/features/collections';
+import { CollectionRow, useCollections } from '@/features/collections';
 import { getRecentLinks, LinkCard, useLinks } from '@/features/links';
 import { colors, radius, spacing } from '@/theme';
 
@@ -25,6 +25,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation(['home', 'common']);
   const { links } = useLinks();
+  const collections = useCollections();
   const recentLinks = getRecentLinks(links, RECENT_LIMIT);
 
   return (
@@ -65,7 +66,7 @@ export default function HomeScreen() {
               }}
             />
             <View style={styles.list}>
-              {mockCollections.map((collection, index) => (
+              {collections.map((collection, index) => (
                 <View key={collection.id} style={index > 0 && styles.divider}>
                   <CollectionRow collection={collection} />
                 </View>

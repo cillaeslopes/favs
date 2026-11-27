@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, BackHandler, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Text } from '@/components/ui';
+import { CollectionPicker } from '@/features/collections';
 import { useSelection } from '@/hooks/use-selection';
 import { colors, spacing } from '@/theme';
 
@@ -24,7 +25,8 @@ export type AllLinksProps = {
 export function AllLinks({ onEdit }: AllLinksProps) {
   const { t } = useTranslation(['allLinks', 'common']);
   const insets = useSafeAreaInsets();
-  const { links, deleteLinks } = useLinks();
+  const { links, deleteLinks, addToCollections } = useLinks();
+  const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
   const selection = useSelection();
   const sorted = getRecentLinks(links);
 
@@ -41,6 +43,17 @@ export function AllLinks({ onEdit }: AllLinksProps) {
   function longPressCard(link: SavedLink) {
     if (selection.active) selection.toggle(link.id);
     else selection.start(link.id);
+  }
+
+  async function addSelectionToCollections(collectionIds: string[]) {
+    if (collectionIds.length === 0) return;
+    const ids = [...selection.selected];
+    try {
+      await addToCollections(ids, collectionIds);
+      selection.clear();
+    } catch {
+      Alert.alert(t('actions.addToCollectionFailed', { count: ids.length }));
+    }
   }
 
   function confirmDelete() {
@@ -130,9 +143,7 @@ export function AllLinks({ onEdit }: AllLinksProps) {
             icon="create_new_folder"
             label={t('actions.addToCollection')}
             disabled={selection.count === 0}
-            onPress={() =>
-              Alert.alert(t('common:comingSoon.title'), t('actions.collectionsComingSoon'))
-            }
+            onPress={() => setCollectionPickerOpen(true)}
             style={styles.action}
           />
           <Button
@@ -143,6 +154,15 @@ export function AllLinks({ onEdit }: AllLinksProps) {
             style={styles.action}
           />
         </View>
+      ) : null}
+
+      {collectionPickerOpen ? (
+        <CollectionPicker
+          visible
+          initialSelected={[]}
+          onClose={() => setCollectionPickerOpen(false)}
+          onDone={addSelectionToCollections}
+        />
       ) : null}
     </View>
   );

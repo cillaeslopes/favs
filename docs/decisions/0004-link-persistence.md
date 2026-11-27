@@ -42,3 +42,7 @@ for Home, and has no queries beyond "newest first".
   the link is saved, because the picker returns a cache file the system may delete. The link stores
   the copy's `file://` URI. `deleteLink` and `updateLink` (when the image changes) delete the
   app's copy (`deleteStoredImage`) after the list is stored; a failed delete only leaves a file.
+- `SavedLink.collectionIds` (optional, list of collection ids) records collection membership on
+  the link. Also additive (version 1): missing or invalid means "no collections", and an empty
+  list is stored as no field. Collections themselves are still mock data, so ids of collections
+  that don't exist are kept but not shown.

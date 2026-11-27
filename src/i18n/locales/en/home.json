@@ -25,15 +25,15 @@
       "edit": "Edit",
       "addToCollection": "Add to collection",
       "delete": "Delete",
-      "close": "Close menu",
-      "collectionsComingSoon": "Adding links to collections is on the way."
+      "close": "Close menu"
     },
     "delete": {
       "title": "Delete link?",
       "message": "This link will be removed from Favs.",
       "confirm": "Delete",
       "failed": "Couldn't delete the link. Try again."
-    }
+    },
+    "collectionsFailed": "Couldn't update the collections. Try again."
   },
   "addLink": {
     "label": "Add link"
