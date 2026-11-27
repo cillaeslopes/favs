@@ -1,0 +1,32 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+The project rules, commands, architecture and conventions are in AGENTS.md (shared with other agents) and apply in full:
+
+@AGENTS.md
+
+## Running a subset
+
+```bash
+npx jest src/components/ui/__tests__/text-test.tsx   # one test file
+npx jest -t "applies the given variant"              # tests whose name matches
+npx eslint src/theme                                 # lint a path (same config as npm run lint)
+npx expo export --platform android --output-dir <tmp> # bundle check without a device
+```
+
+Use a scratch directory for `--output-dir`, not the repo. Bundling is the only way to check that Metro resolves modules and assets, because no emulator or adb is installed.
+
+## How the pieces fit
+
+- **Startup** (`src/app/_layout.tsx`): `SplashScreen.preventAutoHideAsync()` at module scope → `useFonts(fontAssets)` → hide the splash once fonts load or fail → `ThemeProvider value={navigationTheme}` wraps the `Stack`. Any new startup work, such as loading persisted data, belongs in this gate.
+- **Theme layers** (`src/theme`): `palette.ts` holds the raw values. `colors.ts` maps them to semantic roles, which is what code uses. `typography.ts` holds the font family, font files and type scale. `navigation.ts` derives the Expo Router theme from those. `index.ts` is the public surface (`@/theme`). The `Text` primitive in `src/components/ui` is what applies typography and colors to content.
+- **Static config outside the theme**: `app.json` can't import TS. The splash background (`#5E17EB`), the adaptive-icon background (`#FFFFFF`) and `userInterfaceStyle: "light"` are duplicated there. Update them by hand when the palette changes.
+- **Architecture rules are enforced by lint**, not just documented (`eslint.config.js`): layer boundaries, feature public APIs, the ban on importing `Text` from `react-native`, and the ban on color literals outside `src/theme`. If lint blocks a change, fix the design instead of disabling the rule.
+
+## Gotchas
+
+- In `require()` calls for assets, use **relative paths** (e.g. `require('../../assets/fonts/…')`), not `@/assets/*`. Jest's `jest-expo` mapper resolves `@/` to `src/`, so `@/assets/...` breaks tests even though Metro and tsc accept it.
+- The icon and splash PNGs in `assets/images/` were generated from `assets/favs-ico.png` and `assets/logo-revert.svg`. Margins were sized for Android's adaptive-icon safe zone, and the splash `imageWidth` (170) is sized to fit the 192dp circle shown on Android 12+. Keep these constraints if the images change.
+- The app icon and splash don't show in Expo Go. They only appear in a development or production build.
+- `npx expo lint` installs ESLint on first run if no config exists. The config exists, so it's safe to run.
