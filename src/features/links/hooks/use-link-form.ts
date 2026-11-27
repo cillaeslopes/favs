@@ -53,6 +53,7 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
   const [imageChoice, setImageChoice] = useState<ImageChoice>({ kind: 'page' });
   const image = imageChoice.kind === 'page' ? metadata.imageUrl : imageChoice.uri;
   const [collectionIds, setCollectionIds] = useState<string[]>(link?.collectionIds ?? []);
+  const [tags, setTags] = useState<string[]>(link?.tags ?? []);
   const [placeholderColor] = useState(() =>
     link ? placeholderColorOf(link) : pickPlaceholderColor(),
   );
@@ -173,6 +174,7 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
         imageUrl,
         placeholderColor,
         collectionIds,
+        tags,
       };
       onSaved(link ? await updateLink(link.id, draft) : await addLink(draft));
     } catch {
@@ -191,6 +193,9 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
     /** Collections the link is (or will be, on save) in. */
     collectionIds,
     chooseCollections: setCollectionIds,
+    /** Tags the link has (or will have, on save). */
+    tags,
+    chooseTags: setTags,
     /** Star color shown (and saved) for when the link has no image. */
     placeholderColor,
     /** What an empty title falls back to. */

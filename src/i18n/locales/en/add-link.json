@@ -19,7 +19,6 @@
     "addToCollection": "Add to collection",
     "addTags": "Add tags",
     "save": "Save",
-    "tagsComingSoon": "Tagging links is on the way.",
     "saveFailed": "Couldn't save the link. Try again."
   },
   "image": {
@@ -39,5 +38,16 @@
   },
   "collections": {
     "selected": "In {{names}}"
+  },
+  "tags": {
+    "title": "Tags",
+    "close": "Close",
+    "none": "No tags yet.",
+    "inputLabel": "Add a tag",
+    "inputPlaceholder": "Type a tag and press Enter",
+    "suggestions": "Suggested tags",
+    "create": "Add “{{tag}}”",
+    "remove": "Remove {{tag}}",
+    "done": "Done"
   }
 }

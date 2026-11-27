@@ -567,12 +567,114 @@ describe('<LinkForm />', () => {
     );
   });
 
-  it('shows "coming soon" for tags', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    await renderForm();
+  describe('tags', () => {
+    const tagged = (id: string, tags: string[]): SavedLink => ({
+      id,
+      title: id,
+      url: `https://example.com/${id}`,
+      tags,
+      createdAt: '2026-11-01T00:00:00Z',
+    });
+    const existing = [
+      tagged('a', ['recipes', 'baking']),
+      tagged('b', ['recipes', 'reading']),
+      tagged('c', ['travel']),
+    ];
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Add tags' }));
+    async function openTags(onSaved = jest.fn()) {
+      mockPage();
+      await renderForm(onSaved, { links: existing });
+      await enterUrl('example.com/calm');
+      await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+      await fireEvent.press(screen.getByRole('button', { name: 'Add tags' }));
+      return onSaved;
+    }
 
-    expect(alert).toHaveBeenCalledWith('Coming soon', 'Tagging links is on the way.');
+    const tagField = () => screen.getByLabelText('Add a tag');
+
+    it('suggests the most used tags before anything is typed', async () => {
+      await openTags();
+
+      expect(screen.getByText('No tags yet.')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'recipes' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'travel' })).toBeTruthy();
+    });
+
+    it('autocompletes from the tags already in use', async () => {
+      await openTags();
+
+      await fireEvent.changeText(tagField(), 'Re');
+      expect(screen.getByRole('button', { name: 'recipes' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'reading' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'travel' })).toBeNull();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'recipes' }));
+
+      expect(screen.getByRole('button', { name: 'Remove recipes' })).toBeTruthy();
+      expect(tagField().props.value).toBe('');
+      expect(screen.queryByRole('button', { name: 'recipes' })).toBeNull();
+    });
+
+    it('adds new tags with Enter, a comma or the "Add" suggestion', async () => {
+      await openTags();
+
+      await fireEvent.changeText(tagField(), 'calm');
+      await fireEvent(tagField(), 'submitEditing');
+      await fireEvent.changeText(tagField(), 'ux, ');
+      await fireEvent.changeText(tagField(), '#ideas');
+      await fireEvent.press(screen.getByRole('button', { name: 'Add “ideas”' }));
+
+      for (const tag of ['calm', 'ux', 'ideas']) {
+        expect(screen.getByRole('button', { name: `Remove ${tag}` })).toBeTruthy();
+      }
+    });
+
+    it('reuses the spelling of a tag in use', async () => {
+      await openTags();
+
+      await fireEvent.changeText(tagField(), 'RECIPES');
+      expect(screen.queryByRole('button', { name: 'Add “RECIPES”' })).toBeNull();
+      await fireEvent(tagField(), 'submitEditing');
+
+      expect(screen.getByRole('button', { name: 'Remove recipes' })).toBeTruthy();
+    });
+
+    it('saves the tags with the link, including one still being typed', async () => {
+      const onSaved = await openTags();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'travel' }));
+      await fireEvent.changeText(tagField(), 'beach');
+      await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+      expect(screen.getByText('travel')).toBeTruthy();
+      expect(screen.getByText('beach')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() =>
+        expect(onSaved).toHaveBeenCalledWith(
+          expect.objectContaining({ tags: ['travel', 'beach'] }),
+        ),
+      );
+    });
+
+    it('removes a tag', async () => {
+      await openTags();
+      await fireEvent.press(screen.getByRole('button', { name: 'recipes' }));
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Remove recipes' }));
+
+      expect(screen.queryByRole('button', { name: 'Remove recipes' })).toBeNull();
+      expect(screen.getByText('No tags yet.')).toBeTruthy();
+    });
+
+    it('changes nothing when closed without Done', async () => {
+      await openTags();
+      await fireEvent.press(screen.getByRole('button', { name: 'recipes' }));
+
+      await fireEvent.press(
+        screen.getByRole('button', { name: 'Close', includeHiddenElements: true }),
+      );
+
+      expect(screen.queryByText('recipes')).toBeNull();
+    });
   });
 });

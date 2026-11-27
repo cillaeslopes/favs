@@ -19,6 +19,8 @@ import { useLinkForm } from '../hooks/use-link-form';
 import { pickImageFromLibrary } from '../services/link-image';
 import type { SavedLink } from '../types';
 import { ImageSourceSheet } from './image-source-sheet';
+import { TagChip } from './tag-chip';
+import { TagsSheet } from './tags-sheet';
 
 const PREVIEW_ASPECT_RATIO = 1.91;
 
@@ -37,12 +39,11 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
   const form = useLinkForm({ link, onSaved });
   const [imageSheetOpen, setImageSheetOpen] = useState(false);
   const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
+  const [tagsSheetOpen, setTagsSheetOpen] = useState(false);
   // Names are user content: listed as-is, inside a translated sentence.
   const collectionNames = useCollections()
     .collections.filter((collection) => form.collectionIds.includes(collection.id))
     .map((collection) => collection.name);
-
-  const showComingSoon = (message: string) => Alert.alert(t('common:comingSoon.title'), message);
 
   async function uploadImage() {
     try {
@@ -143,8 +144,15 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
             variant="secondary"
             icon="sell"
             label={t('actions.addTags')}
-            onPress={() => showComingSoon(t('actions.tagsComingSoon'))}
+            onPress={() => setTagsSheetOpen(true)}
           />
+          {form.tags.length > 0 ? (
+            <View style={styles.tags}>
+              {form.tags.map((tag) => (
+                <TagChip key={tag} tag={tag} />
+              ))}
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.group}>
@@ -170,6 +178,15 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
         onRemove={form.imageUrl ? form.removeImage : undefined}
       />
 
+      {tagsSheetOpen ? (
+        <TagsSheet
+          visible
+          initialTags={form.tags}
+          onClose={() => setTagsSheetOpen(false)}
+          onDone={form.chooseTags}
+        />
+      ) : null}
+
       {collectionPickerOpen ? (
         <CollectionPicker
           visible
@@ -189,6 +206,11 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.xl,
     padding: spacing.xl,
+  },
+  tags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
   },
   group: {
     gap: spacing.md,

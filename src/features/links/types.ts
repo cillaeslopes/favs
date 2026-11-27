@@ -21,7 +21,7 @@ export type LinkMetadata = {
   imageUrl?: string;
 };
 
-/** What the add-link form saves. Id, tags and creation date are filled in by `createLink`. */
+/** What the link form saves. Id and creation date are filled in by `createLink`. */
 export type NewLink = {
   url: string;
   title: string;
@@ -29,4 +29,6 @@ export type NewLink = {
   placeholderColor: PlaceholderColor;
   /** Omit to keep the link's current collections when updating (none for a new link). */
   collectionIds?: string[];
+  /** Omit to keep the link's current tags when updating (none for a new link). */
+  tags?: string[];
 };

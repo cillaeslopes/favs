@@ -19,7 +19,6 @@
     "addToCollection": "Adicionar a uma coleção",
     "addTags": "Adicionar tags",
     "save": "Salvar",
-    "tagsComingSoon": "Adicionar tags aos links está a caminho.",
     "saveFailed": "Não foi possível salvar o link. Tente de novo."
   },
   "image": {
@@ -39,5 +38,16 @@
   },
   "collections": {
     "selected": "Em {{names}}"
+  },
+  "tags": {
+    "title": "Tags",
+    "close": "Fechar",
+    "none": "Nenhuma tag ainda.",
+    "inputLabel": "Adicionar uma tag",
+    "inputPlaceholder": "Digite uma tag e toque em Enter",
+    "suggestions": "Tags sugeridas",
+    "create": "Adicionar “{{tag}}”",
+    "remove": "Remover {{tag}}",
+    "done": "Concluir"
   }
 }

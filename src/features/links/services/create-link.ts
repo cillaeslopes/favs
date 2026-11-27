@@ -9,7 +9,7 @@ export function createLink(draft: NewLink, now: Date = new Date()): SavedLink {
     ...(draft.imageUrl ? { imageUrl: draft.imageUrl } : {}),
     placeholderColor: draft.placeholderColor,
     ...(draft.collectionIds?.length ? { collectionIds: draft.collectionIds } : {}),
-    tags: [],
+    tags: draft.tags ?? [],
     createdAt: now.toISOString(),
   };
 }

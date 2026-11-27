@@ -196,6 +196,26 @@ describe('updating and deleting', () => {
     ]);
   });
 
+  it('replaces tags when an update has them, and keeps them otherwise', async () => {
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([stored]) });
+
+    const kept = await act(() => result.current.updateLink('pic', { ...draft, title: 'New' }));
+    expect(kept.tags).toEqual(['keep']);
+
+    const replaced = await act(() =>
+      result.current.updateLink('pic', { ...draft, tags: ['fresh', 'new'] }),
+    );
+    expect(replaced.tags).toEqual(['fresh', 'new']);
+  });
+
+  it('creates a link with its tags', async () => {
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([]) });
+
+    const added = await act(() => result.current.addLink({ ...draft, tags: ['one'] }));
+
+    expect(added.tags).toEqual(['one']);
+  });
+
   it('keeps collections when an update leaves them out', async () => {
     const inOne = { ...stored, collectionIds: ['c4'] };
     const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([inOne]) });

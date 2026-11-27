@@ -51,6 +51,7 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
         url: draft.url,
         title: draft.title,
         placeholderColor: draft.placeholderColor,
+        tags: draft.tags ?? previous.tags,
         ...(draft.imageUrl ? { imageUrl: draft.imageUrl } : {}),
       },
       draft.collectionIds ?? previous.collectionIds ?? [],

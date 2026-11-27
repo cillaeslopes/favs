@@ -11,6 +11,7 @@ import { useOpenLink } from '../hooks/use-open-link';
 import { getDomain } from '../services/get-domain';
 import { placeholderColorOf } from '../services/placeholder-color';
 import type { SavedLink } from '../types';
+import { TagChip } from './tag-chip';
 
 const MAX_TAGS = 3;
 const PREVIEW_SIZE = 88;
@@ -106,11 +107,7 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
         {tags.length > 0 ? (
           <View style={styles.tags}>
             {tags.map((tag) => (
-              <View key={tag} style={styles.tag}>
-                <Text variant="label" color="onAccent">
-                  {tag}
-                </Text>
-              </View>
+              <TagChip key={tag} tag={tag} />
             ))}
           </View>
         ) : null}
@@ -210,12 +207,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.xs,
     marginTop: spacing.xs,
-  },
-  tag: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs / 2,
-    borderRadius: radius.full,
-    backgroundColor: colors.accentSubtle,
   },
   menu: {
     padding: spacing.xs,
