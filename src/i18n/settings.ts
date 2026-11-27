@@ -5,7 +5,7 @@ export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const FALLBACK_LANGUAGE: Language = 'en';
 
-export const NAMESPACES = ['common', 'home', 'addLink'] as const;
+export const NAMESPACES = ['common', 'home', 'addLink', 'allLinks'] as const;
 export const DEFAULT_NAMESPACE = 'common';
 
 /** AsyncStorage key of the manual language choice. Absent = follow the device. */

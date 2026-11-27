@@ -1,0 +1,24 @@
+{
+  "count_one": "{{count, number}} link",
+  "count_other": "{{count, number}} links",
+  "selectedCount_one": "{{count, number}} selected",
+  "selectedCount_other": "{{count, number}} selected",
+  "select": "Select",
+  "selectAll": "Select all",
+  "selectNone": "Select none",
+  "empty": "No saved links yet.",
+  "actions": {
+    "delete": "Delete",
+    "addToCollection": "Add to collection",
+    "collectionsComingSoon": "Adding links to collections is on the way."
+  },
+  "delete": {
+    "title_one": "Delete {{count, number}} link?",
+    "title_other": "Delete {{count, number}} links?",
+    "message_one": "It will be removed from Favs.",
+    "message_other": "They will be removed from Favs.",
+    "confirm": "Delete",
+    "failed_one": "Couldn't delete the link. Try again.",
+    "failed_other": "Couldn't delete the links. Try again."
+  }
+}

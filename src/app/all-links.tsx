@@ -1,6 +1,9 @@
-import { ComingSoon } from '@/components/coming-soon';
+import { router } from 'expo-router';
 
-/** Placeholder: the full list of saved links will be designed later. */
+import { AllLinks } from '@/features/links';
+
 export default function AllLinksScreen() {
-  return <ComingSoon />;
+  return (
+    <AllLinks onEdit={({ id }) => router.push({ pathname: '/edit-link/[id]', params: { id } })} />
+  );
 }

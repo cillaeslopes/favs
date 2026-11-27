@@ -139,6 +139,26 @@ describe('updating and deleting', () => {
     expect(deleteStoredImage).toHaveBeenCalledWith('file:///documents/link-images/pic.jpg');
   });
 
+  it('deletes several links in one write, with their stored images', async () => {
+    const other: SavedLink = {
+      ...stored,
+      id: 'pic2',
+      imageUrl: 'file:///documents/link-images/2.jpg',
+    };
+    const { result } = await renderHook(() => useLinks(), {
+      wrapper: withLinks([existing, stored, other]),
+    });
+    const setItem = jest.spyOn(AsyncStorage, 'setItem');
+
+    await act(() => result.current.deleteLinks(['pic', 'pic2']));
+
+    expect(setItem).toHaveBeenCalledTimes(1);
+    expect(result.current.links).toEqual([existing]);
+    expect(await loadLinks()).toEqual([existing]);
+    expect(deleteStoredImage).toHaveBeenCalledWith('file:///documents/link-images/pic.jpg');
+    expect(deleteStoredImage).toHaveBeenCalledWith('file:///documents/link-images/2.jpg');
+  });
+
   it('keeps everything when storing the deletion fails', async () => {
     jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('disk full'));
     const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([stored]) });

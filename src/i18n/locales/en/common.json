@@ -17,5 +17,10 @@
     "title": "Coming soon",
     "body": "Coming soon."
   },
-  "linkNotFound": "This link no longer exists."
+  "linkNotFound": "This link no longer exists.",
+  "link": {
+    "openHint": "Opens the link",
+    "openError": "Couldn't open the link",
+    "openOrSelectHint": "Opens the link. Long press to select."
+  }
 }

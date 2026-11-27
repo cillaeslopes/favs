@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, ImageWithFallback, Menu, Text, type MenuAnchor } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
 import { useLinks } from '../hooks/use-links';
+import { useOpenLink } from '../hooks/use-open-link';
 import { getDomain } from '../services/get-domain';
 import { placeholderColorOf } from '../services/placeholder-color';
 import type { SavedLink } from '../types';
@@ -17,26 +18,34 @@ export type LinkCardProps = {
   link: SavedLink;
   /** "Edit" in the actions menu. Navigation is up to the screen. */
   onEdit: (link: SavedLink) => void;
+  /** Optional multi-selection, for lists that support it. */
+  selection?: LinkCardSelection;
+};
+
+export type LinkCardSelection = {
+  /** Selection mode: a tap toggles the card instead of opening the link. */
+  active: boolean;
+  selected: boolean;
+  onToggle: (link: SavedLink) => void;
+  /** Long press, e.g. to start selecting with this card. */
+  onLongPress: (link: SavedLink) => void;
 };
 
 /**
  * Saved link card: preview, title (2 lines), domain, up to 3 tags and an actions menu
  * (edit, add to a collection, delete). Title, tags and URL are user content: shown as-is.
+ * With `selection`, a long press starts selecting; while selecting, a checkbox takes the menu's
+ * place and a tap toggles the card.
  */
-export function LinkCard({ link, onEdit }: LinkCardProps) {
+export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
   const { t } = useTranslation(['home', 'common']);
   const { deleteLink } = useLinks();
+  const openLink = useOpenLink();
   const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null);
   const domain = getDomain(link.url);
   const tags = link.tags.slice(0, MAX_TAGS);
-
-  async function openLink() {
-    try {
-      await Linking.openURL(link.url);
-    } catch {
-      Alert.alert(t('linkCard.openError'), link.url);
-    }
-  }
+  const selecting = selection?.active ?? false;
+  const selected = selecting && (selection?.selected ?? false);
 
   function confirmDelete() {
     Alert.alert(t('linkCard.delete.title'), t('linkCard.delete.message'), [
@@ -57,11 +66,21 @@ export function LinkCard({ link, onEdit }: LinkCardProps) {
 
   return (
     <Pressable
-      onPress={openLink}
-      accessibilityRole="link"
+      onPress={() => (selecting ? selection?.onToggle(link) : openLink(link))}
+      onLongPress={selection ? () => selection.onLongPress(link) : undefined}
+      accessibilityRole={selecting ? 'checkbox' : 'link'}
+      accessibilityState={selecting ? { checked: selected } : undefined}
       accessibilityLabel={`${link.title}, ${domain}`}
-      accessibilityHint={t('linkCard.openHint')}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+      accessibilityHint={
+        selecting
+          ? undefined
+          : t(selection ? 'common:link.openOrSelectHint' : 'common:link.openHint')
+      }
+      style={({ pressed }) => [
+        styles.card,
+        pressed && !selected && styles.pressed,
+        selected && styles.selected,
+      ]}>
       <ImageWithFallback
         source={link.imageUrl}
         placeholderColor={placeholderColorOf(link)}
@@ -87,17 +106,27 @@ export function LinkCard({ link, onEdit }: LinkCardProps) {
         ) : null}
       </View>
 
-      <Pressable
-        // Anchor the menu where the user tapped (window coordinates, no async measuring).
-        onPress={({ nativeEvent }) =>
-          setMenuAnchor({ x: nativeEvent.pageX ?? 0, y: nativeEvent.pageY ?? 0 })
-        }
-        accessibilityRole="button"
-        accessibilityLabel={t('linkCard.moreActions', { title: link.title })}
-        hitSlop={spacing.sm}
-        style={({ pressed }) => [styles.menu, pressed && styles.menuPressed]}>
-        <Icon name="more_vert" color="textSecondary" size={22} />
-      </Pressable>
+      {selecting ? (
+        <View style={styles.menu}>
+          <Icon
+            name={selected ? 'check_box' : 'check_box_outline_blank'}
+            color={selected ? 'primary' : 'textSecondary'}
+            size={22}
+          />
+        </View>
+      ) : (
+        <Pressable
+          // Anchor the menu where the user tapped (window coordinates, no async measuring).
+          onPress={({ nativeEvent }) =>
+            setMenuAnchor({ x: nativeEvent.pageX ?? 0, y: nativeEvent.pageY ?? 0 })
+          }
+          accessibilityRole="button"
+          accessibilityLabel={t('linkCard.moreActions', { title: link.title })}
+          hitSlop={spacing.sm}
+          style={({ pressed }) => [styles.menu, pressed && styles.menuPressed]}>
+          <Icon name="more_vert" color="textSecondary" size={22} />
+        </Pressable>
+      )}
 
       <Menu
         visible={menuAnchor !== null}
@@ -144,6 +173,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: colors.background,
+  },
+  selected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySubtle,
   },
   preview: {
     width: PREVIEW_SIZE,

@@ -17,5 +17,10 @@
     "title": "Em breve",
     "body": "Em breve."
   },
-  "linkNotFound": "Este link não existe mais."
+  "linkNotFound": "Este link não existe mais.",
+  "link": {
+    "openHint": "Abre o link",
+    "openError": "Não foi possível abrir o link",
+    "openOrSelectHint": "Abre o link. Toque e segure para selecionar."
+  }
 }

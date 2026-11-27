@@ -13,6 +13,8 @@ type LinksContextValue = {
   updateLink: (id: string, draft: NewLink) => Promise<SavedLink>;
   /** Removes a link and its stored image. Rejects if storage fails. */
   deleteLink: (id: string) => Promise<void>;
+  /** Removes several links (and their stored images) in one write. Rejects if storage fails. */
+  deleteLinks: (ids: readonly string[]) => Promise<void>;
 };
 
 const LinksContext = createContext<LinksContextValue | null>(null);
@@ -55,14 +57,26 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
   }
 
   async function deleteLink(id: string) {
-    const previous = findLink(links, id);
-    const next = links.filter((link) => link.id !== id);
-    await saveLinks(next);
-    setLinks(next);
-    deleteStoredImage(previous.imageUrl);
+    findLink(links, id);
+    await deleteLinks([id]);
   }
 
-  return <LinksContext value={{ links, addLink, updateLink, deleteLink }}>{children}</LinksContext>;
+  // One write for the whole batch: deleting one by one would compute each list from the same
+  // render's snapshot, so later writes would bring earlier deletions back.
+  async function deleteLinks(ids: readonly string[]) {
+    const removed = new Set(ids);
+    const deleted = links.filter((link) => removed.has(link.id));
+    const next = links.filter((link) => !removed.has(link.id));
+    await saveLinks(next);
+    setLinks(next);
+    for (const link of deleted) deleteStoredImage(link.imageUrl);
+  }
+
+  return (
+    <LinksContext value={{ links, addLink, updateLink, deleteLink, deleteLinks }}>
+      {children}
+    </LinksContext>
+  );
 }
 
 function findLink(links: SavedLink[], id: string): SavedLink {

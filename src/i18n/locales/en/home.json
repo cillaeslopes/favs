@@ -20,8 +20,6 @@
     "empty": "Links you save will show up here."
   },
   "linkCard": {
-    "openHint": "Opens the link",
-    "openError": "Couldn't open the link",
     "moreActions": "More actions for {{title}}",
     "menu": {
       "edit": "Edit",

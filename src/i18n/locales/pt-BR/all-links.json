@@ -1,0 +1,29 @@
+{
+  "count_one": "{{count, number}} link",
+  "count_many": "{{count, number}} links",
+  "count_other": "{{count, number}} links",
+  "selectedCount_one": "{{count, number}} selecionado",
+  "selectedCount_many": "{{count, number}} selecionados",
+  "selectedCount_other": "{{count, number}} selecionados",
+  "select": "Selecionar",
+  "selectAll": "Selecionar tudo",
+  "selectNone": "Limpar seleção",
+  "empty": "Nenhum link salvo ainda.",
+  "actions": {
+    "delete": "Excluir",
+    "addToCollection": "Adicionar à coleção",
+    "collectionsComingSoon": "Adicionar links a coleções está a caminho."
+  },
+  "delete": {
+    "title_one": "Excluir {{count, number}} link?",
+    "title_many": "Excluir {{count, number}} links?",
+    "title_other": "Excluir {{count, number}} links?",
+    "message_one": "Ele será removido do Favs.",
+    "message_many": "Eles serão removidos do Favs.",
+    "message_other": "Eles serão removidos do Favs.",
+    "confirm": "Excluir",
+    "failed_one": "Não foi possível excluir o link. Tente de novo.",
+    "failed_many": "Não foi possível excluir os links. Tente de novo.",
+    "failed_other": "Não foi possível excluir os links. Tente de novo."
+  }
+}

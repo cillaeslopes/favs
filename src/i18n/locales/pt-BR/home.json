@@ -21,8 +21,6 @@
     "empty": "Os links que você salvar aparecem aqui."
   },
   "linkCard": {
-    "openHint": "Abre o link",
-    "openError": "Não foi possível abrir o link",
     "moreActions": "Mais ações para {{title}}",
     "menu": {
       "edit": "Editar",

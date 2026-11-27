@@ -1,0 +1,221 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Alert, BackHandler, Linking, type AlertButton } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { i18n } from '@/i18n';
+
+import { AllLinks } from '../components/all-links';
+import { LinksProvider } from '../hooks/use-links';
+import { loadLinks } from '../services/links-storage';
+import type { SavedLink } from '../types';
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 24, left: 0, right: 0, bottom: 16 },
+};
+
+const link = (id: string, title: string, createdAt: string): SavedLink => ({
+  id,
+  title,
+  url: `https://www.example.com/${id}`,
+  tags: [],
+  createdAt,
+});
+
+const links = [
+  link('old', 'Oldest link', '2026-11-01T00:00:00Z'),
+  link('new', 'Newest link', '2026-11-25T00:00:00Z'),
+  link('mid', 'Middle link', '2026-11-10T00:00:00Z'),
+];
+
+async function renderAllLinks(initialLinks: SavedLink[] = links, onEdit = jest.fn()) {
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <LinksProvider initialLinks={initialLinks}>
+        <AllLinks onEdit={onEdit} />
+      </LinksProvider>
+    </SafeAreaProvider>,
+  );
+}
+
+const row = (title: string) => screen.getByLabelText(`${title}, example.com`);
+
+async function pressAlertButton(alert: jest.SpyInstance, text: string) {
+  const buttons: AlertButton[] = alert.mock.calls.at(-1)[2];
+  await buttons.find((button) => button.text === text)?.onPress?.();
+}
+
+describe('<AllLinks />', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    await i18n.changeLanguage('en');
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('lists every link, newest first, with the count', async () => {
+    await renderAllLinks();
+
+    expect(screen.getByText('3 links')).toBeTruthy();
+    const titles = screen.getAllByRole('link').map((item) => item.props.accessibilityLabel);
+    expect(titles).toEqual([
+      'Newest link, example.com',
+      'Middle link, example.com',
+      'Oldest link, example.com',
+    ]);
+  });
+
+  it('uses the same cards as Home, with their actions menu', async () => {
+    const onEdit = jest.fn();
+    await renderAllLinks(links, onEdit);
+
+    expect(screen.getByTestId('preview-new-fallback')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'More actions for Middle link' }), {
+      nativeEvent: { pageX: 360, pageY: 300 },
+    });
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit' }));
+
+    expect(onEdit).toHaveBeenCalledWith(links[2]);
+  });
+
+  it('swaps the menu for a checkbox while selecting', async () => {
+    await renderAllLinks();
+
+    await fireEvent(row('Newest link'), 'longPress');
+
+    expect(screen.queryByRole('button', { name: /More actions for/ })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getAllByRole('button', { name: /More actions for/ })).toHaveLength(3);
+  });
+
+  it('shows an empty state', async () => {
+    await renderAllLinks([]);
+
+    expect(screen.getByText('No saved links yet.')).toBeTruthy();
+  });
+
+  it('opens a link when a row is pressed', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+    await renderAllLinks();
+
+    await fireEvent.press(row('Middle link'));
+
+    expect(openURL).toHaveBeenCalledWith('https://www.example.com/mid');
+  });
+
+  it('starts selecting with a long press, then toggles rows instead of opening them', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+    await renderAllLinks();
+
+    await fireEvent(row('Middle link'), 'longPress');
+    expect(screen.getByText('1 selected')).toBeTruthy();
+    expect(row('Middle link')).toBeChecked();
+
+    await fireEvent.press(row('Oldest link'));
+    await fireEvent.press(row('Middle link'));
+
+    expect(screen.getByText('1 selected')).toBeTruthy();
+    expect(row('Oldest link')).toBeChecked();
+    expect(row('Middle link')).not.toBeChecked();
+    expect(openURL).not.toHaveBeenCalled();
+  });
+
+  it('selects from the toolbar: Select, Select all, Select none and Cancel', async () => {
+    await renderAllLinks();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Select' }));
+    expect(screen.getByText('0 selected')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Select all' }));
+    expect(screen.getByText('3 selected')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Select none' }));
+    expect(screen.getByText('0 selected')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText('3 links')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+  });
+
+  it('leaves selection mode, not the screen, on the Android back button', async () => {
+    const handlers: Parameters<typeof BackHandler.addEventListener>[1][] = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+      handlers.push(handler);
+      return { remove: () => handlers.splice(handlers.indexOf(handler), 1) };
+    });
+    await renderAllLinks();
+    expect(handlers).toHaveLength(0);
+
+    await fireEvent(row('Newest link'), 'longPress');
+    let handled: boolean | null | undefined;
+    await act(async () => {
+      handled = handlers.at(-1)?.({ type: 'hardwareBackPress', timeStamp: Date.now() });
+    });
+
+    expect(handled).toBe(true);
+    expect(screen.getByText('3 links')).toBeTruthy();
+    expect(handlers).toHaveLength(0);
+  });
+
+  it('deletes the selected links after confirmation, in one go', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderAllLinks();
+    await fireEvent(row('Newest link'), 'longPress');
+    await fireEvent.press(row('Oldest link'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+    expect(alert).toHaveBeenCalledWith(
+      'Delete 2 links?',
+      'They will be removed from Favs.',
+      expect.any(Array),
+    );
+    await pressAlertButton(alert, 'Delete');
+
+    await waitFor(() => expect(screen.getByText('1 link')).toBeTruthy());
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect((await loadLinks()).map((item) => item.id)).toEqual(['mid']);
+  });
+
+  it('keeps the links and the selection when deletion is cancelled', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderAllLinks();
+    await fireEvent(row('Newest link'), 'longPress');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+    expect(alert).toHaveBeenCalledWith(
+      'Delete 1 link?',
+      'It will be removed from Favs.',
+      expect.any(Array),
+    );
+    await pressAlertButton(alert, 'Cancel');
+
+    expect(screen.getByText('1 selected')).toBeTruthy();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+  });
+
+  it('explains when deleting fails and keeps the selection', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('disk full'));
+    await renderAllLinks();
+    await fireEvent(row('Newest link'), 'longPress');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+    await pressAlertButton(alert, 'Delete');
+
+    await waitFor(() =>
+      expect(alert).toHaveBeenLastCalledWith("Couldn't delete the link. Try again."),
+    );
+    expect(screen.getByText('1 selected')).toBeTruthy();
+  });
+
+  it('shows "coming soon" for adding the selection to a collection', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderAllLinks();
+    await fireEvent(row('Newest link'), 'longPress');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to collection' }));
+
+    expect(alert).toHaveBeenCalledWith('Coming soon', 'Adding links to collections is on the way.');
+  });
+});

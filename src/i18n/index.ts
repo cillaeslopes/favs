@@ -8,9 +8,11 @@ import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import enAddLink from './locales/en/add-link.json';
+import enAllLinks from './locales/en/all-links.json';
 import enCommon from './locales/en/common.json';
 import enHome from './locales/en/home.json';
 import ptBRAddLink from './locales/pt-BR/add-link.json';
+import ptBRAllLinks from './locales/pt-BR/all-links.json';
 import ptBRCommon from './locales/pt-BR/common.json';
 import ptBRHome from './locales/pt-BR/home.json';
 import {
@@ -25,8 +27,8 @@ import {
 } from './settings';
 
 export const resources = {
-  en: { common: enCommon, home: enHome, addLink: enAddLink },
-  'pt-BR': { common: ptBRCommon, home: ptBRHome, addLink: ptBRAddLink },
+  en: { common: enCommon, home: enHome, addLink: enAddLink, allLinks: enAllLinks },
+  'pt-BR': { common: ptBRCommon, home: ptBRHome, addLink: ptBRAddLink, allLinks: ptBRAllLinks },
 } as const;
 
 export function getDeviceLanguage(): Language {
