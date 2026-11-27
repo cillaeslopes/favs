@@ -126,6 +126,62 @@ describe('useCollections', () => {
     expect(setItem).not.toHaveBeenCalled();
   });
 
+  it('deletes collections and stores the rest', async () => {
+    const { result } = await renderHook(() => useCollections(), { wrapper: Wrapper });
+    const one = await act(() =>
+      result.current.addCollection({ name: 'One', icon: 'folder', color: 'blue' }),
+    );
+    const two = await act(() =>
+      result.current.addCollection({ name: 'Two', icon: 'folder', color: 'blue' }),
+    );
+
+    await act(() => result.current.deleteCollections([one.id]));
+
+    expect(result.current.collections).toEqual([two]);
+    expect(await loadCollections()).toEqual({ collections: [two], groups: [group] });
+  });
+
+  it('moves collections into a group and out of any group', async () => {
+    const { result } = await renderHook(() => useCollections(), { wrapper: Wrapper });
+    const one = await act(() =>
+      result.current.addCollection({ name: 'One', icon: 'folder', color: 'blue' }),
+    );
+    const two = await act(() =>
+      result.current.addCollection({ name: 'Two', icon: 'folder', color: 'blue', groupId: 'g1' }),
+    );
+
+    await act(() => result.current.moveToGroup([one.id], 'g1'));
+    expect(result.current.collections.map(({ groupId }) => groupId)).toEqual(['g1', 'g1']);
+
+    await act(() => result.current.moveToGroup([one.id, two.id], undefined));
+    expect(result.current.collections).toEqual([
+      { ...one },
+      { id: two.id, name: 'Two', icon: 'folder', color: 'blue', createdAt: two.createdAt },
+    ]);
+    expect((await loadCollections()).collections).toEqual(result.current.collections);
+  });
+
+  it('keeps a group created just before moving collections into it', async () => {
+    const { result } = await renderHook(() => useCollections(), { wrapper: Wrapper });
+    const one = await act(() =>
+      result.current.addCollection({ name: 'One', icon: 'folder', color: 'blue' }),
+    );
+
+    // Both in one callback, as the group picker does: the second must see the first.
+    const { addGroup, moveToGroup } = result.current;
+    const work = await act(async () => {
+      const created = await addGroup('Work');
+      await moveToGroup([one.id], created.id);
+      return created;
+    });
+
+    expect(result.current.groups).toEqual([group, work]);
+    expect(await loadCollections()).toEqual({
+      collections: [{ ...one, groupId: work.id }],
+      groups: [group, work],
+    });
+  });
+
   it('changes nothing when storing fails', async () => {
     jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('disk full'));
     const { result } = await renderHook(() => useCollections(), { wrapper: Wrapper });

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { BackHandler } from 'react-native';
 
 /**
  * Multi-selection of items by id, with a selection mode that can be on with nothing selected
@@ -43,4 +44,17 @@ export function useSelection() {
     toggle,
     selectAll,
   };
+}
+
+/** While selecting, the Android back button leaves selection mode instead of the screen. */
+export function useLeaveSelectionOnBack(selection: { active: boolean; clear: () => void }) {
+  const { active, clear } = selection;
+  useEffect(() => {
+    if (!active) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      clear();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [active, clear]);
 }

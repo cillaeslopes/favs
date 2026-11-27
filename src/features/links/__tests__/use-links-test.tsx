@@ -234,6 +234,60 @@ describe('updating and deleting', () => {
   });
 });
 
+describe('deleting tags and leaving collections', () => {
+  beforeEach(() => AsyncStorage.clear());
+  afterEach(() => jest.restoreAllMocks());
+
+  const tagged = (id: string, tags: string[], collectionIds?: string[]): SavedLink => ({
+    ...existing,
+    id,
+    tags,
+    ...(collectionIds ? { collectionIds } : {}),
+  });
+
+  it('removes tags from every link, ignoring case, in one write', async () => {
+    const links = [
+      tagged('a', ['Recipes', 'travel']),
+      tagged('b', ['recipes']),
+      tagged('c', ['work']),
+    ];
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks(links) });
+    const setItem = jest.spyOn(AsyncStorage, 'setItem');
+
+    await act(() => result.current.deleteTags(['recipes', 'WORK']));
+
+    expect(result.current.links.map(({ tags }) => tags)).toEqual([['travel'], [], []]);
+    expect(setItem).toHaveBeenCalledTimes(1);
+    expect(await loadLinks()).toEqual(result.current.links);
+  });
+
+  it('keeps the tags when storing fails', async () => {
+    const links = [tagged('a', ['recipes'])];
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks(links) });
+    jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('disk full'));
+
+    await act(async () => {
+      await expect(result.current.deleteTags(['recipes'])).rejects.toThrow('disk full');
+    });
+
+    expect(result.current.links).toEqual(links);
+  });
+
+  it('takes links out of collections, dropping the field when none are left', async () => {
+    const links = [tagged('a', [], ['c1', 'c2']), tagged('b', [], ['c1']), tagged('c', [])];
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks(links) });
+
+    await act(() => result.current.removeFromCollections(['c1']));
+
+    expect(result.current.links).toEqual([
+      tagged('a', [], ['c2']),
+      tagged('b', []),
+      tagged('c', []),
+    ]);
+    expect(await loadLinks()).toEqual(result.current.links);
+  });
+});
+
 describe('useStoredLinks', () => {
   beforeEach(() => AsyncStorage.clear());
 

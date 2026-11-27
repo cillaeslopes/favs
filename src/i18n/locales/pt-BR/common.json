@@ -24,5 +24,13 @@
     "openError": "Não foi possível abrir o link",
     "openOrSelectHint": "Abre o link. Toque e segure para selecionar."
   },
-  "collectionNotFound": "Esta coleção não existe mais."
+  "collectionNotFound": "Esta coleção não existe mais.",
+  "selection": {
+    "select": "Selecionar",
+    "selectAll": "Selecionar tudo",
+    "selectNone": "Limpar seleção",
+    "selectedCount_one": "{{count, number}} selecionado",
+    "selectedCount_many": "{{count, number}} selecionados",
+    "selectedCount_other": "{{count, number}} selecionados"
+  }
 }

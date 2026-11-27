@@ -103,9 +103,27 @@
   "list": {
     "ungrouped": "Other collections",
     "empty": "No collections yet. Create one to organize your links.",
-    "create": "New collection"
+    "create": "New collection",
+    "count_one": "{{count, number}} collection",
+    "count_other": "{{count, number}} collections"
   },
   "row": {
-    "hint": "Opens the collection"
+    "hint": "Opens the collection",
+    "openOrSelectHint": "Opens the collection. Long press to select."
+  },
+  "actions": {
+    "moveToGroup": "Move to group",
+    "delete": "Delete",
+    "moveFailed_one": "Couldn't move the collection. Try again.",
+    "moveFailed_other": "Couldn't move the collections. Try again."
+  },
+  "delete": {
+    "title_one": "Delete {{count, number}} collection?",
+    "title_other": "Delete {{count, number}} collections?",
+    "message_one": "Its links stay in Favs.",
+    "message_other": "Their links stay in Favs.",
+    "confirm": "Delete",
+    "failed_one": "Couldn't delete the collection. Try again.",
+    "failed_other": "Couldn't delete the collections. Try again."
   }
 }

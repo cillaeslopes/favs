@@ -11,8 +11,8 @@ const LIST_MAX_HEIGHT = 320;
 
 export type GroupPickerProps = {
   visible: boolean;
-  /** The current group; undefined = no group. */
-  selectedGroupId: string | undefined;
+  /** The current group; undefined = no group; null = none checked (e.g. several, mixed). */
+  selectedGroupId: string | undefined | null;
   onClose: () => void;
   /** A group was picked or created (undefined = "No group"). The picker closes itself. */
   onSelect: (groupId: string | undefined) => void;

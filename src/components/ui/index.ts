@@ -9,3 +9,10 @@ export { SectionHeader } from './section-header';
 export { Sheet } from './sheet';
 export { Text } from './text';
 export { TextField } from './text-field';
+export {
+  ActionBar,
+  actionBarButtonStyle,
+  SelectionToolbar,
+  type ToolbarAction,
+} from './selection-bars';
+export { TabPage } from './tab-page';

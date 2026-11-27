@@ -3,6 +3,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { createLink } from '../services/create-link';
 import { deleteStoredImage } from '../services/link-image';
 import { loadLinks, saveLinks } from '../services/links-storage';
+import { tagKey } from '../services/tags';
 import type { NewLink, SavedLink } from '../types';
 
 type LinksContextValue = {
@@ -19,6 +20,10 @@ type LinksContextValue = {
   deleteLink: (id: string) => Promise<void>;
   /** Removes several links (and their stored images) in one write. Rejects if storage fails. */
   deleteLinks: (ids: readonly string[]) => Promise<void>;
+  /** Removes these tags (case ignored, see `tagKey`) from every link, in one write. */
+  deleteTags: (tags: readonly string[]) => Promise<void>;
+  /** Takes every link out of these collections (e.g. they were deleted), in one write. */
+  removeFromCollections: (collectionIds: readonly string[]) => Promise<void>;
 };
 
 const LinksContext = createContext<LinksContextValue | null>(null);
@@ -100,6 +105,31 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
     for (const link of deleted) deleteStoredImage(link.imageUrl);
   }
 
+  async function deleteTags(tags: readonly string[]) {
+    const removed = new Set(tags.map(tagKey));
+    const next = links.map((link) =>
+      link.tags.some((tag) => removed.has(tagKey(tag)))
+        ? { ...link, tags: link.tags.filter((tag) => !removed.has(tagKey(tag))) }
+        : link,
+    );
+    await saveLinks(next);
+    setLinks(next);
+  }
+
+  async function removeFromCollections(collectionIds: readonly string[]) {
+    const removed = new Set(collectionIds);
+    const next = links.map((link) =>
+      link.collectionIds?.some((id) => removed.has(id))
+        ? withCollections(
+            link,
+            link.collectionIds.filter((id) => !removed.has(id)),
+          )
+        : link,
+    );
+    await saveLinks(next);
+    setLinks(next);
+  }
+
   return (
     <LinksContext
       value={{
@@ -110,6 +140,8 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
         addToCollections,
         deleteLink,
         deleteLinks,
+        deleteTags,
+        removeFromCollections,
       }}>
       {children}
     </LinksContext>

@@ -1,5 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { Alert, type AlertButton } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import CollectionsScreen from '@/app/(tabs)/collections';
@@ -44,7 +46,10 @@ async function renderScreen() {
 }
 
 describe('<CollectionsScreen />', () => {
-  beforeEach(() => i18n.changeLanguage('en'));
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    await i18n.changeLanguage('en');
+  });
   afterEach(() => jest.restoreAllMocks());
 
   it('shows the title and every collection with its link count', async () => {
@@ -72,5 +77,24 @@ describe('<CollectionsScreen />', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'New collection' }));
 
     expect(push).toHaveBeenCalledWith('/new-collection');
+  });
+
+  it('takes the links out of deleted collections', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderScreen();
+
+    await fireEvent(screen.getByLabelText('Recipes to try, 2 links'), 'longPress');
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+    const buttons: AlertButton[] = alert.mock.calls.at(-1)?.[2] ?? [];
+    await buttons.find((button) => button.text === 'Delete')?.onPress?.();
+
+    await waitFor(async () => {
+      const stored = await AsyncStorage.getItem('favs.links');
+      expect(JSON.parse(stored ?? '{}').links.map((link: SavedLink) => link.collectionIds)).toEqual(
+        [['c3'], undefined],
+      );
+    });
+    expect(screen.queryByLabelText(/^Recipes to try/)).toBeNull();
+    expect(screen.getByLabelText('Reading list, 1 link')).toBeTruthy();
   });
 });

@@ -24,5 +24,12 @@
     "openError": "Couldn't open the link",
     "openOrSelectHint": "Opens the link. Long press to select."
   },
-  "collectionNotFound": "This collection no longer exists."
+  "collectionNotFound": "This collection no longer exists.",
+  "selection": {
+    "select": "Select",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "selectedCount_one": "{{count, number}} selected",
+    "selectedCount_other": "{{count, number}} selected"
+  }
 }

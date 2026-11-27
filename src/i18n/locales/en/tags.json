@@ -7,6 +7,20 @@
   "linkCount_one": "{{count, number}} link",
   "linkCount_other": "{{count, number}} links",
   "row": {
-    "hint": "Shows the links with this tag"
+    "openOrSelectHint": "Shows the links with this tag. Long press to select."
+  },
+  "count_one": "{{count, number}} tag",
+  "count_other": "{{count, number}} tags",
+  "actions": {
+    "delete": "Delete"
+  },
+  "delete": {
+    "title_one": "Delete {{count, number}} tag?",
+    "title_other": "Delete {{count, number}} tags?",
+    "message_one": "It will be removed from every link that has it. The links stay in Favs.",
+    "message_other": "They will be removed from every link that has them. The links stay in Favs.",
+    "confirm": "Delete",
+    "failed_one": "Couldn't delete the tag. Try again.",
+    "failed_other": "Couldn't delete the tags. Try again."
   }
 }

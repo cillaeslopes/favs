@@ -1,11 +1,6 @@
 {
   "count_one": "{{count, number}} link",
   "count_other": "{{count, number}} links",
-  "selectedCount_one": "{{count, number}} selected",
-  "selectedCount_other": "{{count, number}} selected",
-  "select": "Select",
-  "selectAll": "Select all",
-  "selectNone": "Select none",
   "empty": "No saved links yet.",
   "actions": {
     "delete": "Delete",

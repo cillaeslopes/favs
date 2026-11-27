@@ -31,6 +31,13 @@ type CollectionsContextValue = {
    */
   addGroup: (name: string) => Promise<CollectionGroup>;
   /**
+   * Removes these collections. Links still list them until told otherwise (links know their
+   * collections; see `removeFromCollections` in the links feature). Rejects if storage fails.
+   */
+  deleteCollections: (ids: readonly string[]) => Promise<void>;
+  /** Puts these collections in a group (undefined = no group). Rejects if storage fails. */
+  moveToGroup: (ids: readonly string[], groupId: string | undefined) => Promise<void>;
+  /**
    * Runs `callback` once, with the next collection created (e.g. on another screen), so the
    * screen that asked for it can use it. Replaces any earlier request.
    */
@@ -58,19 +65,24 @@ export type CollectionsProviderProps = {
 /** Collections and their groups, shared by every screen and persisted with AsyncStorage. */
 export function CollectionsProvider({ children, initialData }: CollectionsProviderProps) {
   const [data, setData] = useState(initialData);
+  // The latest data, also for actions that follow each other before a re-render (e.g. creating a
+  // group, then moving collections into it from the same callback).
+  const latest = useRef(initialData);
   const afterNextCreate = useRef<((collection: Collection) => void) | null>(null);
 
   // Store first: the lists only change once the data is safe.
   async function commit(next: StoredCollections) {
     await saveCollections(next);
+    latest.current = next;
     setData(next);
   }
 
   async function addCollection(draft: NewCollection) {
-    const existing = findByName(data.collections, draft.name);
+    const current = latest.current;
+    const existing = findByName(current.collections, draft.name);
     if (existing) throw new DuplicateCollectionNameError(existing);
     const collection = createCollection(draft);
-    await commit({ ...data, collections: [...data.collections, collection] });
+    await commit({ ...current, collections: [...current.collections, collection] });
     const callback = afterNextCreate.current;
     afterNextCreate.current = null;
     callback?.(collection);
@@ -78,11 +90,34 @@ export function CollectionsProvider({ children, initialData }: CollectionsProvid
   }
 
   async function addGroup(name: string) {
-    const existing = findByName(data.groups, name);
+    const current = latest.current;
+    const existing = findByName(current.groups, name);
     if (existing) return existing;
     const group = createGroup(name);
-    await commit({ ...data, groups: [...data.groups, group] });
+    await commit({ ...current, groups: [...current.groups, group] });
     return group;
+  }
+
+  async function deleteCollections(ids: readonly string[]) {
+    const removed = new Set(ids);
+    const current = latest.current;
+    await commit({
+      ...current,
+      collections: current.collections.filter((c) => !removed.has(c.id)),
+    });
+  }
+
+  async function moveToGroup(ids: readonly string[], groupId: string | undefined) {
+    const moved = new Set(ids);
+    const current = latest.current;
+    await commit({
+      ...current,
+      collections: current.collections.map((collection) => {
+        if (!moved.has(collection.id)) return collection;
+        const { groupId: _previous, ...rest } = collection;
+        return groupId === undefined ? rest : { ...rest, groupId };
+      }),
+    });
   }
 
   // Stable identities on purpose: the new-collection form cancels in an effect cleanup, which
@@ -97,7 +132,15 @@ export function CollectionsProvider({ children, initialData }: CollectionsProvid
 
   return (
     <CollectionsContext
-      value={{ ...data, addCollection, addGroup, whenNextCreated, cancelWhenNextCreated }}>
+      value={{
+        ...data,
+        addCollection,
+        addGroup,
+        deleteCollections,
+        moveToGroup,
+        whenNextCreated,
+        cancelWhenNextCreated,
+      }}>
       {children}
     </CollectionsContext>
   );

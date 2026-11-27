@@ -36,10 +36,16 @@ were mock data until now.
 
 ## Consequences
 
-- Deleting a collection (not built yet) must also remove its id from links, or links keep a
-  dangling id (harmless: unknown ids aren't shown, but they'd count again if an id were reused).
+- Deleting collections (multi-select on the Collections tab) is two writes: `deleteCollections`
+  in the collections store, then the screen's `onDeleted` calls `removeFromCollections` in the
+  links store (collections can't import links). If the second write fails, links keep a dangling
+  id: harmless, since unknown ids aren't shown and ids are never reused. Groups are kept even
+  when their last collection goes (they're hidden from the list, still offered in the picker).
+- Collection actions read the latest stored data (a ref updated on every write), not the
+  render's snapshot, so actions run back to back in one callback (e.g. create a group, then move
+  the selection into it) don't undo each other.
 - Groups are created immediately when the user creates one in the group picker, even if they then
   leave the new-collection form without saving.
 - The Collections tab lists collections by group (groups A→Z, then the ungrouped; names A→Z);
   `/collection/[id]` shows a collection's links with the All links list (`collectionId` filter).
-- Not done yet: editing, deleting and reordering collections and groups.
+- Not done yet: editing and reordering collections; renaming and deleting groups.

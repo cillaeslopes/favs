@@ -103,9 +103,32 @@
   "list": {
     "ungrouped": "Outras coleções",
     "empty": "Nenhuma coleção ainda. Crie uma para organizar seus links.",
-    "create": "Nova coleção"
+    "create": "Nova coleção",
+    "count_one": "{{count, number}} coleção",
+    "count_many": "{{count, number}} coleções",
+    "count_other": "{{count, number}} coleções"
   },
   "row": {
-    "hint": "Abre a coleção"
+    "hint": "Abre a coleção",
+    "openOrSelectHint": "Abre a coleção. Toque e segure para selecionar."
+  },
+  "actions": {
+    "moveToGroup": "Mover para grupo",
+    "delete": "Excluir",
+    "moveFailed_one": "Não foi possível mover a coleção. Tente de novo.",
+    "moveFailed_many": "Não foi possível mover as coleções. Tente de novo.",
+    "moveFailed_other": "Não foi possível mover as coleções. Tente de novo."
+  },
+  "delete": {
+    "title_one": "Excluir {{count, number}} coleção?",
+    "title_many": "Excluir {{count, number}} coleções?",
+    "title_other": "Excluir {{count, number}} coleções?",
+    "message_one": "Os links dela continuam no Favs.",
+    "message_many": "Os links delas continuam no Favs.",
+    "message_other": "Os links delas continuam no Favs.",
+    "confirm": "Excluir",
+    "failed_one": "Não foi possível excluir a coleção. Tente de novo.",
+    "failed_many": "Não foi possível excluir as coleções. Tente de novo.",
+    "failed_other": "Não foi possível excluir as coleções. Tente de novo."
   }
 }

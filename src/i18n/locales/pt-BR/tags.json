@@ -8,6 +8,24 @@
   "linkCount_many": "{{count, number}} links",
   "linkCount_other": "{{count, number}} links",
   "row": {
-    "hint": "Mostra os links com esta tag"
+    "openOrSelectHint": "Mostra os links com esta tag. Toque e segure para selecionar."
+  },
+  "count_one": "{{count, number}} tag",
+  "count_many": "{{count, number}} tags",
+  "count_other": "{{count, number}} tags",
+  "actions": {
+    "delete": "Excluir"
+  },
+  "delete": {
+    "title_one": "Excluir {{count, number}} tag?",
+    "title_many": "Excluir {{count, number}} tags?",
+    "title_other": "Excluir {{count, number}} tags?",
+    "message_one": "Ela será removida de todos os links que a têm. Os links continuam no Favs.",
+    "message_many": "Elas serão removidas de todos os links que as têm. Os links continuam no Favs.",
+    "message_other": "Elas serão removidas de todos os links que as têm. Os links continuam no Favs.",
+    "confirm": "Excluir",
+    "failed_one": "Não foi possível excluir a tag. Tente de novo.",
+    "failed_many": "Não foi possível excluir as tags. Tente de novo.",
+    "failed_other": "Não foi possível excluir as tags. Tente de novo."
   }
 }

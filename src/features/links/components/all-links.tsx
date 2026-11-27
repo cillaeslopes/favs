@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, BackHandler, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Text } from '@/components/ui';
+import { ActionBar, actionBarButtonStyle, Button, SelectionToolbar, Text } from '@/components/ui';
 import { CollectionPicker } from '@/features/collections';
-import { useSelection } from '@/hooks/use-selection';
-import { colors, spacing } from '@/theme';
+import { useLeaveSelectionOnBack, useSelection } from '@/hooks/use-selection';
+import { spacing } from '@/theme';
 
 import { useLinks } from '../hooks/use-links';
 import { getRecentLinks } from '../services/get-recent-links';
@@ -42,15 +42,7 @@ export function AllLinks({ onEdit, collectionId, tag }: AllLinksProps) {
     ),
   );
 
-  // While selecting, the Android back button leaves selection mode instead of the screen.
-  useEffect(() => {
-    if (!selection.active) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      selection.clear();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [selection]);
+  useLeaveSelectionOnBack(selection);
 
   function longPressCard(link: SavedLink) {
     if (selection.active) selection.toggle(link.id);
@@ -106,30 +98,34 @@ export function AllLinks({ onEdit, collectionId, tag }: AllLinksProps) {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.toolbar}>
-        <Text variant="meta" color="textSecondary" accessibilityLiveRegion="polite">
-          {selection.active
-            ? t('selectedCount', { count: selection.count })
-            : t('count', { count: sorted.length })}
-        </Text>
-        <View style={styles.toolbarActions}>
-          {selection.active ? (
-            <>
-              <ToolbarAction
-                label={allSelected ? t('selectNone') : t('selectAll')}
-                onPress={() =>
-                  allSelected
-                    ? selection.selectAll([])
-                    : selection.selectAll(sorted.map((l) => l.id))
-                }
-              />
-              <ToolbarAction label={t('common:actions.cancel')} onPress={selection.clear} />
-            </>
-          ) : (
-            <ToolbarAction label={t('select')} onPress={() => selection.start()} />
-          )}
-        </View>
-      </View>
+      <SelectionToolbar
+        style={styles.toolbar}
+        summary={
+          selection.active
+            ? t('common:selection.selectedCount', { count: selection.count })
+            : t('count', { count: sorted.length })
+        }
+        actions={
+          selection.active
+            ? [
+                {
+                  key: 'all',
+                  label: allSelected
+                    ? t('common:selection.selectNone')
+                    : t('common:selection.selectAll'),
+                  onPress: () => selection.selectAll(allSelected ? [] : sorted.map((l) => l.id)),
+                },
+                { key: 'cancel', label: t('common:actions.cancel'), onPress: selection.clear },
+              ]
+            : [
+                {
+                  key: 'select',
+                  label: t('common:selection.select'),
+                  onPress: () => selection.start(),
+                },
+              ]
+        }
+      />
 
       <FlatList
         data={sorted}
@@ -155,23 +151,23 @@ export function AllLinks({ onEdit, collectionId, tag }: AllLinksProps) {
       />
 
       {selection.active ? (
-        <View style={[styles.actionBar, { paddingBottom: insets.bottom + spacing.lg }]}>
+        <ActionBar style={{ paddingBottom: insets.bottom + spacing.lg }}>
           <Button
             variant="secondary"
             icon="create_new_folder"
             label={t('actions.addToCollection')}
             disabled={selection.count === 0}
             onPress={() => setCollectionPickerOpen(true)}
-            style={styles.action}
+            style={actionBarButtonStyle}
           />
           <Button
             icon="delete"
             label={t('actions.delete')}
             disabled={selection.count === 0}
             onPress={confirmDelete}
-            style={styles.action}
+            style={actionBarButtonStyle}
           />
-        </View>
+        </ActionBar>
       ) : null}
 
       {collectionPickerOpen ? (
@@ -183,20 +179,6 @@ export function AllLinks({ onEdit, collectionId, tag }: AllLinksProps) {
         />
       ) : null}
     </View>
-  );
-}
-
-function ToolbarAction({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      hitSlop={spacing.md}
-      style={({ pressed }) => pressed && styles.pressed}>
-      <Text variant="meta" color="primary">
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 
@@ -212,19 +194,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   toolbar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.lg,
-    minHeight: 48,
     paddingHorizontal: spacing.xl,
-  },
-  toolbarActions: {
-    flexDirection: 'row',
-    gap: spacing.xl,
-  },
-  pressed: {
-    opacity: 0.6,
   },
   list: {
     paddingHorizontal: spacing.xl,
@@ -232,18 +202,5 @@ const styles = StyleSheet.create({
   // Same gap as the cards on Home.
   separator: {
     height: spacing.md,
-  },
-  actionBar: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    paddingTop: spacing.lg,
-    paddingHorizontal: spacing.xl,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  action: {
-    flex: 1,
-    paddingHorizontal: spacing.md,
   },
 });
