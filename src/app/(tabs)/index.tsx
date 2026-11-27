@@ -17,6 +17,7 @@ import { colors, radius, spacing } from '@/theme';
 
 const RECENT_LIMIT = 5;
 const CONTENT_MAX_WIDTH = 640;
+const LOGO_SIZE = 72;
 
 const logo = require('../../../assets/logo.svg');
 
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'flex-end', // the logo's bottom lines up with the title's bottom
     gap: spacing.lg,
   },
   headerText: {
@@ -125,8 +126,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   logo: {
-    width: 56,
-    height: 56,
+    width: LOGO_SIZE,
+    height: LOGO_SIZE,
     borderRadius: radius.md,
   },
   section: {
