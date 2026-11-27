@@ -30,3 +30,5 @@ Use a scratch directory for `--output-dir`, not the repo. Bundling is the only w
 - The icon and splash PNGs in `assets/images/` were generated from `assets/favs-ico.png` and `assets/logo-revert.svg`. Margins were sized for Android's adaptive-icon safe zone, and the splash `imageWidth` (170) is sized to fit the 192dp circle shown on Android 12+. Keep these constraints if the images change.
 - The app icon and splash don't show in Expo Go. They only appear in a development or production build.
 - `npx expo lint` installs ESLint on first run if no config exists. The config exists, so it's safe to run.
+- **Typed routes go stale** when routes are added, renamed or removed: `tsc` rejects the new hrefs until `.expo/types/router.d.ts` is regenerated, which only the dev server does. Start `CI=1 npx expo start` until it prints "Waiting on", stop it, then re-run the typecheck.
+- Tabs are built with the headless `expo-router/ui` components (`src/app/(tabs)/_layout.tsx` and `src/components/app-tab-bar.tsx`), not `NativeTabs`. Don't spread `TabTriggerSlotProps` onto `Pressable`: its `ref` type doesn't match on RN 0.88. Pick `isFocused`, `onPress` and `onLongPress` instead.

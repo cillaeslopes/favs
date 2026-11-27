@@ -29,3 +29,17 @@ describe('<Text />', () => {
     expect(styleOf('Centered')).toMatchObject({ ...typography.body, textAlign: 'center' });
   });
 });
+
+describe('<Text /> fonts', () => {
+  it('uses Kedebideri for metadata variants and Chilanka for titles', async () => {
+    await render(
+      <>
+        <Text variant="meta">example.com</Text>
+        <Text variant="title">Title</Text>
+      </>,
+    );
+
+    expect(styleOf('example.com').fontFamily).toBe('Kedebideri-Regular');
+    expect(styleOf('Title').fontFamily).toBe('Chilanka-Regular');
+  });
+});

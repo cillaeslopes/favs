@@ -25,7 +25,11 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style="dark" />
-      <Stack />
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="add-link" options={{ title: 'Add link' }} />
+        <Stack.Screen name="all-links" options={{ title: 'All links' }} />
+      </Stack>
     </ThemeProvider>
   );
 }

@@ -3,7 +3,7 @@ import { DefaultTheme, type Theme } from 'expo-router';
 import { colors } from './colors';
 import { FontFamily } from './typography';
 
-const font = { fontFamily: FontFamily.regular, fontWeight: 'normal' } as const;
+const font = { fontFamily: FontFamily.display, fontWeight: 'normal' } as const;
 
 /** Navigation (headers, tab bars, screen background) styled from the app theme. */
 export const navigationTheme: Theme = {

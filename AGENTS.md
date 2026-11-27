@@ -46,7 +46,7 @@ src/
     types.ts
     index.ts      # public API — the only entry point other code may import
   components/ui/  # reusable, domain-agnostic primitives (Text, Button, Screen…)
-  theme/          # design tokens: colors, spacing, typography
+  theme/          # design tokens: palette, colors, typography, spacing/radius
   lib/            # infrastructure and pure utils (storage, http, formatting)
   hooks/          # cross-cutting hooks (not tied to a feature)
 __tests__/        # tests for routes (tests must never live inside src/app/)
@@ -69,9 +69,11 @@ State and data:
 
 - File names: `kebab-case` (`favorite-card.tsx`, `use-favorites.ts`). Components: `PascalCase` named exports. Route files use default exports (Expo Router requirement).
 - TypeScript is `strict`. Don't use `any`, `@ts-ignore` or non-null assertions to silence errors: fix the types.
-- Theme: all colors and fonts live in `src/theme` (import from `@/theme`). Use semantic tokens (`colors.primary`, `colors.textSecondary`…), never `palette` values or literals: hard-coded hex/rgb/hsl colors outside `src/theme` are a lint error. To change a color, edit `palette.ts`; to change what a role uses, edit `colors.ts`. Never use `accent` (yellow) for text or icons on light backgrounds (contrast 1.6:1). The app is light-mode only (`userInterfaceStyle: "light"`). Styles: `StyleSheet.create`.
-- Text: always use `Text` from `@/components/ui` with `variant` (`title`, `subtitle`, `body`, `caption`) and `color` (a color token) props. Importing `Text` from `react-native` is a lint error. Fonts are loaded at runtime with `useFonts` in `src/app/_layout.tsx` (Expo Go compatible); font names, files and the type scale live in `src/theme/typography.ts`. Chilanka has a single weight: create hierarchy with size, not `fontWeight`.
-- Tests: Jest + `@testing-library/react-native` (no `react-test-renderer`, it's deprecated). Name files `*-test.ts(x)`, inside a `__tests__/` folder next to the code. `render` is async: `await render(...)`. Test behavior, not implementation. Prefer tests for services and hooks.
+- Theme: all colors, fonts and spacing live in `src/theme` (import from `@/theme`). Use semantic tokens (`colors.primary`, `colors.textSecondary`…), never `palette` values or literals: hard-coded hex/rgb/hsl colors outside `src/theme` are a lint error. To change a color, edit `palette.ts`; to change what a role uses, edit `colors.ts`. Never use `accent` (yellow) for text or icons on light backgrounds (contrast 1.6:1). Use `spacing.*` and `radius.*` for gaps, padding and corners, and keep layouts generous. The app is light-mode only (`userInterfaceStyle: "light"`). Styles: `StyleSheet.create`.
+- Text: always use `Text` from `@/components/ui` with `variant` and `color` (a color token) props. Chilanka variants (`title`, `subtitle`, `body`) are for titles, calls to action and collection names. Kedebideri variants (`eyebrow`, `meta`, `label`) are for metadata, domains, counters and secondary info. Importing `Text` from `react-native` is a lint error. Fonts, including the Material Symbols icon font, are loaded with `useFonts` in `src/app/_layout.tsx` before the splash hides. Names, files and the type scale live in `src/theme/typography.ts`. Both fonts have a single weight: create hierarchy with size, not `fontWeight`. `TextInput` doesn't go through `Text`: set `fontFamily` from `typography` explicitly (see `SearchField`).
+- Icons: use `Icon` from `@/components/ui` (typed Material Symbols names). It wraps `expo-symbols`, which on Android is pure JS and works in Expo Go. Never pass a plain string name to `SymbolView` directly: it renders only on iOS. Icons are decorative: put the `accessibilityLabel` on the pressable around them.
+- Images: render every image with `ImageWithFallback` from `@/components/ui`, with explicit dimensions, so a failed or missing image keeps the layout.
+- Tests: Jest + `@testing-library/react-native` 14 (no `react-test-renderer`, it's deprecated). Name files `*-test.ts(x)`, inside a `__tests__/` folder (Jest only finds tests there). `render` and `fireEvent` are async: always `await` them, or events leak into the next test. Mocks are cleared before each test (`clearMocks`), and the RN preset already mocks `Linking`. Screens that read safe-area insets need a `SafeAreaProvider` with `initialMetrics` in the test. Test behavior, not implementation. Prefer tests for services and hooks.
 - Keep changes small and focused; one concern per change.
 
 ## Commits

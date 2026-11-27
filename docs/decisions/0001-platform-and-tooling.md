@@ -22,6 +22,16 @@ lint, formatting or test setup.
   and must pass before any change is considered done — by humans or agents.
 - The original template was kept in `example/` (git-ignored) for reference.
 
+### Update 2026-11-27 — `expo-symbols` reinstated
+
+`expo-symbols` was removed above as iOS-only, which was wrong for SDK 58. On Android it renders
+Material Symbols in plain JavaScript: its native module is Apple-only, and on Android it loads the
+Material Symbols font with `expo-font`. It's included in Expo Go. The SDK 58 docs also say
+`@expo/vector-icons` is being deprecated. `expo-symbols` is therefore the icon library, wrapped by
+`Icon` in `src/components/ui`. Its font is preloaded with the app fonts, through the public
+`expo-symbols/androidWeights/regular` export. Rendering was confirmed on a physical Android device
+in Expo Go.
+
 ## Consequences
 
 - Agents get fast, objective feedback on every change instead of relying on review alone.
