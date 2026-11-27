@@ -59,6 +59,19 @@ describe('<HomeScreen />', () => {
     expect(screen.queryByRole('button', { name: 'See all saved links' })).toBeNull();
   });
 
+  it('opens the edit route from a link card menu', async () => {
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await renderHome();
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'More actions for A slow morning playlist' }),
+      { nativeEvent: { pageX: 360, pageY: 400 } },
+    );
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit' }));
+
+    expect(push).toHaveBeenCalledWith({ pathname: '/edit-link/[id]', params: { id: 'l1' } });
+  });
+
   it('navigates to the add-link route from the FAB', async () => {
     const push = jest.spyOn(router, 'push').mockImplementation(() => {});
     await renderHome();

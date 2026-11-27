@@ -6,13 +6,16 @@
   },
   "screens": {
     "addLink": "Add link",
-    "allLinks": "All links"
+    "allLinks": "All links",
+    "editLink": "Edit link"
   },
   "actions": {
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "cancel": "Cancel"
   },
   "comingSoon": {
     "title": "Coming soon",
     "body": "Coming soon."
-  }
+  },
+  "linkNotFound": "This link no longer exists."
 }

@@ -1,6 +1,7 @@
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 import { createLink } from '../services/create-link';
+import { deleteStoredImage } from '../services/link-image';
 import { loadLinks, saveLinks } from '../services/links-storage';
 import type { NewLink, SavedLink } from '../types';
 
@@ -8,6 +9,10 @@ type LinksContextValue = {
   links: SavedLink[];
   /** Saves a new link at the top of the list and returns it. Rejects if storage fails. */
   addLink: (draft: NewLink) => Promise<SavedLink>;
+  /** Replaces a link's url, title, image and color, keeping its place. Rejects if storage fails. */
+  updateLink: (id: string, draft: NewLink) => Promise<SavedLink>;
+  /** Removes a link and its stored image. Rejects if storage fails. */
+  deleteLink: (id: string) => Promise<void>;
 };
 
 const LinksContext = createContext<LinksContextValue | null>(null);
@@ -31,7 +36,44 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
     return link;
   }
 
-  return <LinksContext value={{ links, addLink }}>{children}</LinksContext>;
+  async function updateLink(id: string, draft: NewLink) {
+    const previous = findLink(links, id);
+    const { imageUrl: _previousImage, ...unchanged } = previous;
+    const link: SavedLink = {
+      ...unchanged,
+      url: draft.url,
+      title: draft.title,
+      placeholderColor: draft.placeholderColor,
+      ...(draft.imageUrl ? { imageUrl: draft.imageUrl } : {}),
+    };
+    const next = links.map((item) => (item.id === id ? link : item));
+    await saveLinks(next);
+    setLinks(next);
+    // The replaced image's file (if the app stored one) is no longer used.
+    if (previous.imageUrl !== link.imageUrl) deleteStoredImage(previous.imageUrl);
+    return link;
+  }
+
+  async function deleteLink(id: string) {
+    const previous = findLink(links, id);
+    const next = links.filter((link) => link.id !== id);
+    await saveLinks(next);
+    setLinks(next);
+    deleteStoredImage(previous.imageUrl);
+  }
+
+  return <LinksContext value={{ links, addLink, updateLink, deleteLink }}>{children}</LinksContext>;
+}
+
+function findLink(links: SavedLink[], id: string): SavedLink {
+  const link = links.find((item) => item.id === id);
+  if (!link) throw new Error(`No saved link with id ${id}.`);
+  return link;
+}
+
+/** The saved link with this id, or undefined (e.g. it was deleted). */
+export function useLink(id: string | undefined): SavedLink | undefined {
+  return useLinks().links.find((link) => link.id === id);
 }
 
 export function useLinks(): LinksContextValue {

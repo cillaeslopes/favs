@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -26,9 +26,6 @@ export default function HomeScreen() {
   const { t } = useTranslation(['home', 'common']);
   const { links } = useLinks();
   const recentLinks = getRecentLinks(links, RECENT_LIMIT);
-
-  const showLinkActionsSoon = () =>
-    Alert.alert(t('common:comingSoon.title'), t('linkCard.actionsComingSoon'));
 
   return (
     <View style={styles.screen}>
@@ -92,7 +89,13 @@ export default function HomeScreen() {
             {recentLinks.length > 0 ? (
               <View style={styles.cards}>
                 {recentLinks.map((link) => (
-                  <LinkCard key={link.id} link={link} onPressMenu={showLinkActionsSoon} />
+                  <LinkCard
+                    key={link.id}
+                    link={link}
+                    onEdit={({ id }) =>
+                      router.push({ pathname: '/edit-link/[id]', params: { id } })
+                    }
+                  />
                 ))}
               </View>
             ) : (

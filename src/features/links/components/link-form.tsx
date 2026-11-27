@@ -14,24 +14,26 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Icon, ImageWithFallback, Text, TextField } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
-import { useAddLinkForm } from '../hooks/use-add-link-form';
+import { useLinkForm } from '../hooks/use-link-form';
 import { pickImageFromLibrary } from '../services/link-image';
 import type { SavedLink } from '../types';
 import { ImageSourceSheet } from './image-source-sheet';
 
 const PREVIEW_ASPECT_RATIO = 1.91;
 
-export type AddLinkFormProps = {
+export type LinkFormProps = {
+  /** The link to edit. Omit to add a new one. */
+  link?: SavedLink;
   onSaved: (link: SavedLink) => void;
   /** Height of anything above the form (e.g. the navigation header), for keyboard avoidance. */
   keyboardVerticalOffset?: number;
 };
 
-/** Form to save a new link: the link, its title and image (prefilled from the page), and Save. */
-export function AddLinkForm({ onSaved, keyboardVerticalOffset = 0 }: AddLinkFormProps) {
+/** Form to add or edit a link: the link, its title and image (prefilled from the page), Save. */
+export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkFormProps) {
   const { t } = useTranslation(['addLink', 'common']);
   const insets = useSafeAreaInsets();
-  const form = useAddLinkForm({ onSaved });
+  const form = useLinkForm({ link, onSaved });
   const [imageSheetOpen, setImageSheetOpen] = useState(false);
 
   const showComingSoon = (message: string) => Alert.alert(t('common:comingSoon.title'), message);
@@ -69,7 +71,8 @@ export function AddLinkForm({ onSaved, keyboardVerticalOffset = 0 }: AddLinkForm
             autoCorrect={false}
             autoComplete="url"
             returnKeyType="done"
-            autoFocus
+            // Adding starts with the link; editing usually changes something else.
+            autoFocus={!link}
           />
           {form.status === 'loading' ? (
             <View style={styles.status} accessibilityLiveRegion="polite">

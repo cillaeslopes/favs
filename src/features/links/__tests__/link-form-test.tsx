@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui';
 import { i18n } from '@/i18n';
 
-import { AddLinkForm } from '../components/add-link-form';
+import { LinkForm } from '../components/link-form';
 import { LinksProvider, useLinks } from '../hooks/use-links';
 import { pickImageFromLibrary, storeLocalImage } from '../services/link-image';
 import type { SavedLink } from '../types';
@@ -44,11 +44,14 @@ function SavedTitles() {
   return <Text testID="saved-titles">{links.map((link) => link.title).join('|')}</Text>;
 }
 
-async function renderForm(onSaved: (link: SavedLink) => void = jest.fn()) {
+async function renderForm(
+  onSaved: (link: SavedLink) => void = jest.fn(),
+  { link, links = [] }: { link?: SavedLink; links?: SavedLink[] } = {},
+) {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <LinksProvider initialLinks={[]}>
-        <AddLinkForm onSaved={onSaved} />
+      <LinksProvider initialLinks={links}>
+        <LinkForm link={link} onSaved={onSaved} />
         <SavedTitles />
       </LinksProvider>
     </SafeAreaProvider>,
@@ -78,7 +81,7 @@ async function enterUrl(value: string, leaveWith: 'blur' | 'submitEditing' = 'bl
   await fireEvent(urlField(), leaveWith);
 }
 
-describe('<AddLinkForm />', () => {
+describe('<LinkForm />', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
     await i18n.changeLanguage('en');
@@ -409,6 +412,80 @@ describe('<AddLinkForm />', () => {
       expect(['red', 'tangerine', 'pink', 'green', 'teal', 'blue']).toContain(
         saved.placeholderColor,
       );
+    });
+  });
+
+  describe('editing a saved link', () => {
+    const saved: SavedLink = {
+      id: 'l1',
+      title: 'My calm notes',
+      url: 'https://example.com/calm',
+      imageUrl: 'https://example.com/saved.png',
+      placeholderColor: 'teal',
+      tags: ['design'],
+      createdAt: '2026-11-20T09:00:00Z',
+    };
+
+    async function renderEdit(onSaved = jest.fn()) {
+      await renderForm(onSaved, { link: saved, links: [saved] });
+      return onSaved;
+    }
+
+    it('starts with the saved values and image, without loading the page', async () => {
+      const fetch = mockPage();
+      await renderEdit();
+
+      expect(urlField().props.value).toBe('https://example.com/calm');
+      expect(titleField().props.value).toBe('My calm notes');
+      expectPreviewOf('https://example.com/saved.png');
+      await fireEvent(urlField(), 'blur');
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('saves changes in place, keeping id, tags and date', async () => {
+      const onSaved = await renderEdit();
+
+      await fireEvent.changeText(titleField(), 'Renamed');
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+      await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ ...saved, title: 'Renamed' }));
+      expect(screen.getByTestId('saved-titles')).toHaveTextContent('Renamed', { exact: true });
+    });
+
+    it('falls back to the saved title when the title is emptied', async () => {
+      await renderEdit();
+
+      await fireEvent.changeText(titleField(), '');
+      await fireEvent(titleField(), 'blur');
+
+      expect(titleField().props.value).toBe('My calm notes');
+    });
+
+    it('follows a new page when the link changes and the title was untouched', async () => {
+      mockPage();
+      const onSaved = await renderEdit();
+
+      await enterUrl('example.com/other');
+      await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+      expectPreviewOf('https://example.com/cover.png');
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() =>
+        expect(onSaved).toHaveBeenCalledWith(
+          expect.objectContaining({ id: 'l1', url: 'https://example.com/other' }),
+        ),
+      );
+    });
+
+    it('does not copy the saved image again', async () => {
+      const local = { ...saved, imageUrl: 'file:///documents/link-images/kept.jpg' };
+      const onSaved = jest.fn();
+      await renderForm(onSaved, { link: local, links: [local] });
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+      await waitFor(() => expect(onSaved).toHaveBeenCalled());
+      expect(storeImage).not.toHaveBeenCalled();
     });
   });
 

@@ -23,7 +23,19 @@
     "openHint": "Opens the link",
     "openError": "Couldn't open the link",
     "moreActions": "More actions for {{title}}",
-    "actionsComingSoon": "Link actions are on the way."
+    "menu": {
+      "edit": "Edit",
+      "addToCollection": "Add to collection",
+      "delete": "Delete",
+      "close": "Close menu",
+      "collectionsComingSoon": "Adding links to collections is on the way."
+    },
+    "delete": {
+      "title": "Delete link?",
+      "message": "This link will be removed from Favs.",
+      "confirm": "Delete",
+      "failed": "Couldn't delete the link. Try again."
+    }
   },
   "addLink": {
     "label": "Add link"

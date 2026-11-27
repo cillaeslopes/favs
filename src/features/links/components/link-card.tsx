@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon, ImageWithFallback, Text } from '@/components/ui';
+import { Icon, ImageWithFallback, Menu, Text, type MenuAnchor } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
+import { useLinks } from '../hooks/use-links';
 import { getDomain } from '../services/get-domain';
 import { placeholderColorOf } from '../services/placeholder-color';
 import type { SavedLink } from '../types';
@@ -13,15 +15,18 @@ const PREVIEW_SIZE = 88;
 
 export type LinkCardProps = {
   link: SavedLink;
-  onPressMenu: (link: SavedLink) => void;
+  /** "Edit" in the actions menu. Navigation is up to the screen. */
+  onEdit: (link: SavedLink) => void;
 };
 
 /**
- * Saved link card: preview, title (2 lines), domain, up to 3 tags and an actions menu.
- * Title, tags and URL are user content: shown as-is, never translated.
+ * Saved link card: preview, title (2 lines), domain, up to 3 tags and an actions menu
+ * (edit, add to a collection, delete). Title, tags and URL are user content: shown as-is.
  */
-export function LinkCard({ link, onPressMenu }: LinkCardProps) {
-  const { t } = useTranslation('home');
+export function LinkCard({ link, onEdit }: LinkCardProps) {
+  const { t } = useTranslation(['home', 'common']);
+  const { deleteLink } = useLinks();
+  const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null);
   const domain = getDomain(link.url);
   const tags = link.tags.slice(0, MAX_TAGS);
 
@@ -31,6 +36,23 @@ export function LinkCard({ link, onPressMenu }: LinkCardProps) {
     } catch {
       Alert.alert(t('linkCard.openError'), link.url);
     }
+  }
+
+  function confirmDelete() {
+    Alert.alert(t('linkCard.delete.title'), t('linkCard.delete.message'), [
+      { text: t('common:actions.cancel'), style: 'cancel' },
+      {
+        text: t('linkCard.delete.confirm'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteLink(link.id);
+          } catch {
+            Alert.alert(t('linkCard.delete.failed'));
+          }
+        },
+      },
+    ]);
   }
 
   return (
@@ -66,13 +88,45 @@ export function LinkCard({ link, onPressMenu }: LinkCardProps) {
       </View>
 
       <Pressable
-        onPress={() => onPressMenu(link)}
+        // Anchor the menu where the user tapped (window coordinates, no async measuring).
+        onPress={({ nativeEvent }) =>
+          setMenuAnchor({ x: nativeEvent.pageX ?? 0, y: nativeEvent.pageY ?? 0 })
+        }
         accessibilityRole="button"
         accessibilityLabel={t('linkCard.moreActions', { title: link.title })}
         hitSlop={spacing.sm}
         style={({ pressed }) => [styles.menu, pressed && styles.menuPressed]}>
         <Icon name="more_vert" color="textSecondary" size={22} />
       </Pressable>
+
+      <Menu
+        visible={menuAnchor !== null}
+        anchor={menuAnchor ?? { x: 0, y: 0 }}
+        onClose={() => setMenuAnchor(null)}
+        closeLabel={t('linkCard.menu.close')}
+        items={[
+          {
+            key: 'edit',
+            label: t('linkCard.menu.edit'),
+            icon: 'edit',
+            onPress: () => onEdit(link),
+          },
+          {
+            key: 'collection',
+            label: t('linkCard.menu.addToCollection'),
+            icon: 'create_new_folder',
+            onPress: () =>
+              Alert.alert(t('common:comingSoon.title'), t('linkCard.menu.collectionsComingSoon')),
+          },
+          {
+            key: 'delete',
+            label: t('linkCard.menu.delete'),
+            icon: 'delete',
+            destructive: true,
+            onPress: confirmDelete,
+          },
+        ]}
+      />
     </Pressable>
   );
 }

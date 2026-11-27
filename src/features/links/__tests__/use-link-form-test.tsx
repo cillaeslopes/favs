@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { useAddLinkForm } from '../hooks/use-add-link-form';
+import { useLinkForm } from '../hooks/use-link-form';
 import { LinksProvider } from '../hooks/use-links';
 import { loadLinks } from '../services/links-storage';
 
@@ -10,7 +10,7 @@ function Wrapper({ children }: { children: ReactNode }) {
   return <LinksProvider initialLinks={[]}>{children}</LinksProvider>;
 }
 
-describe('useAddLinkForm', () => {
+describe('useLinkForm', () => {
   beforeEach(() => AsyncStorage.clear());
   afterEach(() => jest.restoreAllMocks());
 
@@ -22,7 +22,7 @@ describe('useAddLinkForm', () => {
           new Response('<title>Calm</title>', { headers: { 'content-type': 'text/html' } }),
       );
     const onSaved = jest.fn();
-    const { result } = await renderHook(() => useAddLinkForm({ onSaved }), { wrapper: Wrapper });
+    const { result } = await renderHook(() => useLinkForm({ onSaved }), { wrapper: Wrapper });
 
     await act(async () => result.current.changeUrl('https://example.com/calm'));
     await waitFor(() => expect(result.current.status).toBe('loaded'));

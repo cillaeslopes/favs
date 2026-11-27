@@ -4,7 +4,7 @@ import { fetchLinkMetadata } from '../services/fetch-link-metadata';
 import { insertedText } from '../services/inserted-text';
 import { isLocalImage, storeLocalImage } from '../services/link-image';
 import { normalizeUrl } from '../services/normalize-url';
-import { pickPlaceholderColor } from '../services/placeholder-color';
+import { pickPlaceholderColor, placeholderColorOf } from '../services/placeholder-color';
 import type { LinkMetadata, SavedLink } from '../types';
 import { useLinks } from './use-links';
 
@@ -13,8 +13,14 @@ export type MetadataStatus = 'idle' | 'loading' | 'loaded' | 'failed';
 /** Follow the loaded page's image, or use the user's choice (`uri` undefined = no image). */
 type ImageChoice = { kind: 'page' } | { kind: 'chosen'; uri: string | undefined };
 
+export type UseLinkFormOptions = {
+  /** The link to edit. Omit to add a new one. */
+  link?: SavedLink;
+  onSaved: (link: SavedLink) => void;
+};
+
 /**
- * State and behavior of the add-link form.
+ * State and behavior of the link form, to add a link or edit one.
  *
  * - Pasting a link, leaving the link field or submitting it loads the page's title and image.
  * - The title stays editable: a title the user changed is kept when the link changes, an
@@ -23,26 +29,32 @@ type ImageChoice = { kind: 'page' } | { kind: 'chosen'; uri: string | undefined 
  *   picks one (a web image link or a photo from the device) or removes it: their choice wins over
  *   any page loaded later. Without an image, a star in a random color is shown.
  * - The title is required, but an empty title falls back to the page title.
+ * - Editing starts from the saved link as if its page had just loaded: its title and image are
+ *   what an empty title falls back to and what a newly loaded page replaces.
  */
-export function useAddLinkForm({ onSaved }: { onSaved: (link: SavedLink) => void }) {
-  const { addLink } = useLinks();
+export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
+  const { addLink, updateLink } = useLinks();
 
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(link?.url ?? '');
   const [urlInvalid, setUrlInvalid] = useState(false);
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(link?.title ?? '');
   const [titleMissing, setTitleMissing] = useState(false);
 
-  const [status, setStatus] = useState<MetadataStatus>('idle');
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
-  const [metadata, setMetadata] = useState<LinkMetadata>({});
+  const [status, setStatus] = useState<MetadataStatus>(link ? 'loaded' : 'idle');
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(link?.url ?? null);
+  const [metadata, setMetadata] = useState<LinkMetadata>(
+    link ? { title: link.title, imageUrl: link.imageUrl } : {},
+  );
   /** A link finished loading at least once (even without details): the image area can show. */
-  const [linkLoaded, setLinkLoaded] = useState(false);
+  const [linkLoaded, setLinkLoaded] = useState(link !== undefined);
   const request = useRef<AbortController | null>(null);
 
   /** The user's image choice. It wins over any page's image, including "no image". */
   const [imageChoice, setImageChoice] = useState<ImageChoice>({ kind: 'page' });
   const image = imageChoice.kind === 'page' ? metadata.imageUrl : imageChoice.uri;
-  const [placeholderColor] = useState(() => pickPlaceholderColor());
+  const [placeholderColor] = useState(() =>
+    link ? placeholderColorOf(link) : pickPlaceholderColor(),
+  );
 
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -148,15 +160,14 @@ export function useAddLinkForm({ onSaved }: { onSaved: (link: SavedLink) => void
     setSaving(true);
     setSaveFailed(false);
     try {
-      // Picked files live in a cache the system may clear: keep a copy with the app's data.
-      const imageUrl = image && isLocalImage(image) ? await storeLocalImage(image) : image;
-      const link = await addLink({
-        url: normalized,
-        title: finalTitle,
-        imageUrl,
-        placeholderColor,
-      });
-      onSaved(link);
+      // A newly picked file lives in a cache the system may clear: keep a copy with the app's data.
+      // The saved link's own image is already stored.
+      const imageUrl =
+        image && image !== link?.imageUrl && isLocalImage(image)
+          ? await storeLocalImage(image)
+          : image;
+      const draft = { url: normalized, title: finalTitle, imageUrl, placeholderColor };
+      onSaved(link ? await updateLink(link.id, draft) : await addLink(draft));
     } catch {
       setSaveFailed(true);
     } finally {

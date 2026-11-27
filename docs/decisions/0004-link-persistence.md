@@ -40,4 +40,5 @@ for Home, and has no queries beyond "newest first".
   older links derive a stable color from their id, and unknown colors are dropped on load.
 - Photos picked on the device are copied (`expo-file-system`) into `documents/link-images/` when
   the link is saved, because the picker returns a cache file the system may delete. The link stores
-  the copy's `file://` URI. Deleting a link must also delete its file, or it stays on disk.
+  the copy's `file://` URI. `deleteLink` and `updateLink` (when the image changes) delete the
+  app's copy (`deleteStoredImage`) after the list is stored; a failed delete only leaves a file.

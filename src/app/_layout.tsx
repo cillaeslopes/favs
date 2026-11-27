@@ -53,6 +53,7 @@ export default function RootLayout() {
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="add-link" options={{ title: t('screens.addLink') }} />
+          <Stack.Screen name="edit-link/[id]" options={{ title: t('screens.editLink') }} />
           <Stack.Screen name="all-links" options={{ title: t('screens.allLinks') }} />
         </Stack>
       </LinksProvider>

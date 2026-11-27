@@ -24,7 +24,19 @@
     "openHint": "Abre o link",
     "openError": "Não foi possível abrir o link",
     "moreActions": "Mais ações para {{title}}",
-    "actionsComingSoon": "As ações de link estão a caminho."
+    "menu": {
+      "edit": "Editar",
+      "addToCollection": "Adicionar a uma coleção",
+      "delete": "Excluir",
+      "close": "Fechar menu",
+      "collectionsComingSoon": "Adicionar links a coleções está a caminho."
+    },
+    "delete": {
+      "title": "Excluir link?",
+      "message": "Este link será removido do Favs.",
+      "confirm": "Excluir",
+      "failed": "Não foi possível excluir o link. Tente de novo."
+    }
   },
   "addLink": {
     "label": "Adicionar link"

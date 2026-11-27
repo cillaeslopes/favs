@@ -2,9 +2,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { LinksProvider, useLinks, useStoredLinks } from '../hooks/use-links';
+import { LinksProvider, useLink, useLinks, useStoredLinks } from '../hooks/use-links';
+import { deleteStoredImage } from '../services/link-image';
 import { loadLinks, saveLinks } from '../services/links-storage';
-import type { SavedLink } from '../types';
+import type { NewLink, SavedLink } from '../types';
+
+jest.mock('../services/link-image', () => ({
+  ...jest.requireActual('../services/link-image'),
+  deleteStoredImage: jest.fn(),
+}));
 
 const existing: SavedLink = {
   id: 'old',
@@ -54,6 +60,103 @@ describe('useLinks', () => {
     });
 
     expect(result.current.links).toEqual([existing]);
+  });
+});
+
+describe('updating and deleting', () => {
+  const stored: SavedLink = {
+    id: 'pic',
+    title: 'With a photo',
+    url: 'https://example.com/pic',
+    imageUrl: 'file:///documents/link-images/pic.jpg',
+    placeholderColor: 'pink',
+    tags: ['keep'],
+    createdAt: '2026-11-21T09:00:00Z',
+  };
+
+  const draft: NewLink = {
+    url: stored.url,
+    title: stored.title,
+    imageUrl: stored.imageUrl,
+    placeholderColor: 'pink',
+  };
+
+  beforeEach(() => AsyncStorage.clear());
+
+  it('replaces a link in place, keeping id, tags and date', async () => {
+    const { result } = await renderHook(() => useLinks(), {
+      wrapper: withLinks([existing, stored]),
+    });
+
+    const updated = await act(() =>
+      result.current.updateLink('pic', {
+        url: 'https://example.com/new',
+        title: 'Renamed',
+        imageUrl: 'https://example.com/new.png',
+        placeholderColor: 'blue',
+      }),
+    );
+
+    expect(updated).toEqual({
+      ...stored,
+      url: 'https://example.com/new',
+      title: 'Renamed',
+      imageUrl: 'https://example.com/new.png',
+      placeholderColor: 'blue',
+    });
+    expect(result.current.links).toEqual([existing, updated]);
+    expect(await loadLinks()).toEqual([existing, updated]);
+    expect(deleteStoredImage).toHaveBeenCalledWith('file:///documents/link-images/pic.jpg');
+  });
+
+  it('removes the image field when the image is removed', async () => {
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([stored]) });
+
+    const updated = await act(() =>
+      result.current.updateLink('pic', { ...draft, imageUrl: undefined }),
+    );
+
+    expect(updated).not.toHaveProperty('imageUrl');
+  });
+
+  it('keeps the stored file when the image is unchanged', async () => {
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([stored]) });
+
+    await act(() => result.current.updateLink('pic', { ...draft, title: 'Renamed' }));
+
+    expect(deleteStoredImage).not.toHaveBeenCalled();
+  });
+
+  it('deletes a link and its stored image', async () => {
+    const { result } = await renderHook(() => useLinks(), {
+      wrapper: withLinks([existing, stored]),
+    });
+
+    await act(() => result.current.deleteLink('pic'));
+
+    expect(result.current.links).toEqual([existing]);
+    expect(await loadLinks()).toEqual([existing]);
+    expect(deleteStoredImage).toHaveBeenCalledWith('file:///documents/link-images/pic.jpg');
+  });
+
+  it('keeps everything when storing the deletion fails', async () => {
+    jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('disk full'));
+    const { result } = await renderHook(() => useLinks(), { wrapper: withLinks([stored]) });
+
+    await act(async () => {
+      await expect(result.current.deleteLink('pic')).rejects.toThrow('disk full');
+    });
+
+    expect(result.current.links).toEqual([stored]);
+    expect(deleteStoredImage).not.toHaveBeenCalled();
+  });
+
+  it('finds a link by id', async () => {
+    const { result } = await renderHook(() => [useLink('pic'), useLink('gone')], {
+      wrapper: withLinks([stored]),
+    });
+
+    expect(result.current).toEqual([stored, undefined]);
   });
 });
 
