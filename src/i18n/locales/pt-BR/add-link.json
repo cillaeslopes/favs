@@ -37,7 +37,7 @@
     "remove": "Remover imagem"
   },
   "collections": {
-    "selected": "Em {{names}}"
+    "remove": "Remover de {{name}}"
   },
   "tags": {
     "title": "Tags",

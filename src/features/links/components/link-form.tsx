@@ -135,15 +135,15 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
             onPress={() => setCollectionPickerOpen(true)}
           />
           {selectedCollections.length > 0 ? (
-            <View
-              style={styles.chips}
-              accessible
-              // Names are user content: listed as-is, inside a translated sentence.
-              accessibilityLabel={t('collections.selected', {
-                names: selectedCollections.map((collection) => collection.name).join(', '),
-              })}>
+            <View style={styles.chips}>
               {selectedCollections.map((collection) => (
-                <CollectionChip key={collection.id} collection={collection} />
+                <CollectionChip
+                  key={collection.id}
+                  collection={collection}
+                  onRemove={() => form.removeCollection(collection.id)}
+                  // Names are user content: inserted as-is into a translated sentence.
+                  removeLabel={t('collections.remove', { name: collection.name })}
+                />
               ))}
             </View>
           ) : null}
@@ -156,7 +156,12 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
           {form.tags.length > 0 ? (
             <View style={styles.tags}>
               {form.tags.map((tag) => (
-                <TagChip key={tag} tag={tag} />
+                <TagChip
+                  key={tag}
+                  tag={tag}
+                  onRemove={() => form.removeTag(tag)}
+                  removeLabel={t('tags.remove', { tag })}
+                />
               ))}
             </View>
           ) : null}

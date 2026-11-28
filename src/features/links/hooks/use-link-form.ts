@@ -134,6 +134,16 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
     setImageChoice({ kind: 'chosen', uri: undefined });
   }
 
+  /** Takes the link out of a collection (applied on save). */
+  function removeCollection(id: string) {
+    setCollectionIds((current) => current.filter((item) => item !== id));
+  }
+
+  /** Takes a tag off the link (applied on save). */
+  function removeTag(tag: string) {
+    setTags((current) => current.filter((item) => item !== tag));
+  }
+
   /** An emptied title goes back to the page title. */
   function restoreTitleIfEmpty() {
     if (!title.trim()) setTitle(metadata.title ?? '');
@@ -193,9 +203,11 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
     /** Collections the link is (or will be, on save) in. */
     collectionIds,
     chooseCollections: setCollectionIds,
+    removeCollection,
     /** Tags the link has (or will have, on save). */
     tags,
     chooseTags: setTags,
+    removeTag,
     /** Star color shown (and saved) for when the link has no image. */
     placeholderColor,
     /** What an empty title falls back to. */

@@ -520,8 +520,6 @@ describe('<LinkForm />', () => {
       const onSaved = jest.fn();
       await renderForm(onSaved, { link: filed, links: [filed] });
 
-      // In the collections' order, not the link's.
-      expect(screen.getByLabelText('In Travel ideas, Reading list')).toBeTruthy();
       expect(screen.getByText('Travel ideas')).toBeTruthy();
       expect(screen.getByText('Reading list')).toBeTruthy();
 
@@ -529,6 +527,27 @@ describe('<LinkForm />', () => {
       await waitFor(() =>
         expect(onSaved).toHaveBeenCalledWith(
           expect.objectContaining({ collectionIds: ['c3', 'c2'] }),
+        ),
+      );
+    });
+
+    it('removes the link from a collection and a tag, applied on save', async () => {
+      const filed = { ...saved, collectionIds: ['c2', 'c3'], tags: ['design', 'calm'] };
+      const onSaved = jest.fn();
+      await renderForm(onSaved, { link: filed, links: [filed] });
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Remove from Travel ideas' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Remove design' }));
+
+      expect(screen.queryByText('Travel ideas')).toBeNull();
+      expect(screen.queryByText('design')).toBeNull();
+      expect(screen.getByText('Reading list')).toBeTruthy();
+      expect(screen.getByText('calm')).toBeTruthy();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() =>
+        expect(onSaved).toHaveBeenCalledWith(
+          expect.objectContaining({ collectionIds: ['c3'], tags: ['calm'] }),
         ),
       );
     });
@@ -558,7 +577,7 @@ describe('<LinkForm />', () => {
     await fireEvent.changeText(screen.getByLabelText('Name'), 'Podcasts');
     await fireEvent.press(screen.getByRole('button', { name: 'Create collection' }));
 
-    expect(await screen.findByLabelText('In Podcasts')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Remove from Podcasts' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(onSaved.mock.calls[0][0].collectionIds).toHaveLength(1);
@@ -576,7 +595,6 @@ describe('<LinkForm />', () => {
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Recipes to try' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
 
-    expect(screen.getByLabelText('In Recipes to try, Reading list')).toBeTruthy();
     expect(screen.getByText('Recipes to try')).toBeTruthy();
     expect(screen.getByText('Reading list')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
