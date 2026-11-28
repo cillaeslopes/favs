@@ -8,7 +8,8 @@
     "title": {
       "label": "Título",
       "placeholder": "Dê um nome",
-      "missing": "Adicione um título para salvar este link"
+      "missing": "Adicione um título para salvar este link",
+      "clear": "Limpar título"
     }
   },
   "metadata": {

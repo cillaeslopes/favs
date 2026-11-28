@@ -203,6 +203,22 @@ describe('<LinkForm />', () => {
     );
   });
 
+  it('clears the title with its clear button, shown only while there is a title', async () => {
+    mockPage();
+    await renderForm();
+    const clearButton = () => screen.queryByRole('button', { name: 'Clear title' });
+    expect(clearButton()).toBeNull();
+
+    await enterUrl('example.com/calm');
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear title' }));
+
+    expect(titleField().props.value).toBe('');
+    expect(clearButton()).toBeNull();
+    // The page title is still what an empty title falls back to.
+    expect(titleField().props.placeholder).toBe('Designing calm interfaces');
+  });
+
   it('keeps a title the user typed when the page loads', async () => {
     mockPage();
     await renderForm();

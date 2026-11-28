@@ -101,6 +101,8 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
           placeholder={form.linkTitle ?? t('fields.title.placeholder')}
           value={form.title}
           onChangeText={form.changeTitle}
+          onClear={() => form.changeTitle('')}
+          clearLabel={t('fields.title.clear')}
           onBlur={form.restoreTitleIfEmpty}
           error={form.titleMissing ? t('fields.title.missing') : undefined}
           returnKeyType="done"

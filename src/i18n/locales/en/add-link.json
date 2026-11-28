@@ -8,7 +8,8 @@
     "title": {
       "label": "Title",
       "placeholder": "Give it a name",
-      "missing": "Add a title to save this link"
+      "missing": "Add a title to save this link",
+      "clear": "Clear title"
     }
   },
   "metadata": {
