@@ -12,16 +12,22 @@ export type ImageSourceSheetProps = {
   onChooseLink: (url: string) => boolean;
   /** Opens the device's photo picker. The sheet closes first. */
   onChooseFromDevice: () => void;
+  /** Opens the page to capture part of it. The sheet closes first. Omit when there's no page. */
+  onCapturePage?: () => void;
   /** Removes the current image. Omit when there's no image to remove. */
   onRemove?: () => void;
 };
 
-/** Lets the user change a link's image: an image link, a photo from the device, or none. */
+/**
+ * Lets the user change a link's image: an image link, a photo from the device, a capture of the
+ * page, or none.
+ */
 export function ImageSourceSheet({
   visible,
   onClose,
   onChooseLink,
   onChooseFromDevice,
+  onCapturePage,
   onRemove,
 }: ImageSourceSheetProps) {
   const { t } = useTranslation('addLink');
@@ -67,6 +73,17 @@ export function ImageSourceSheet({
               onChooseFromDevice();
             }}
           />
+          {onCapturePage ? (
+            <Button
+              variant="secondary"
+              icon="screenshot_region"
+              label={t('image.fromPage')}
+              onPress={() => {
+                close();
+                onCapturePage();
+              }}
+            />
+          ) : null}
           {onRemove ? (
             <Button
               variant="secondary"

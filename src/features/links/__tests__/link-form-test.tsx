@@ -16,6 +16,7 @@ import { i18n } from '@/i18n';
 import { LinkForm } from '../components/link-form';
 import { LinksProvider, useLinks } from '../hooks/use-links';
 import { pickImageFromLibrary, storeLocalImage } from '../services/link-image';
+import { captureView, cropSquare } from '../services/page-capture';
 import type { SavedLink } from '../types';
 
 const sampleCollections = { collections: mockCollections, groups: mockGroups };
@@ -26,7 +27,17 @@ jest.mock('../services/link-image', () => ({
   storeLocalImage: jest.fn(),
 }));
 
+jest.mock('../services/page-capture', () => ({
+  ...jest.requireActual('../services/page-capture'),
+  // Screenshot as soon as the page loads.
+  SCREENSHOT_SETTLE_MS: 0,
+  captureView: jest.fn(),
+  cropSquare: jest.fn(),
+}));
+
 const pickImage = jest.mocked(pickImageFromLibrary);
+const capture = jest.mocked(captureView);
+const crop = jest.mocked(cropSquare);
 const storeImage = jest.mocked(storeLocalImage);
 
 const metrics = {
@@ -390,6 +401,138 @@ describe('<LinkForm />', () => {
         ),
       );
       expect(storeImage).toHaveBeenCalledWith('file:///cache/picked.jpg');
+    });
+
+    describe('screenshotting the page', () => {
+      const webView = () => screen.getByTestId('page-capture-webview');
+      const useCrop = () => screen.getByRole('button', { name: 'Use this crop' });
+      const layout = (width: number, height: number) => ({
+        nativeEvent: { layout: { x: 0, y: 0, width, height } },
+      });
+
+      async function openScreenshot() {
+        await openImageSheet();
+        await fireEvent.press(screen.getByRole('button', { name: 'Screenshot the page' }));
+      }
+
+      /** The page fills a 300×600 frame and loads; the screenshot is taken right away. */
+      async function loadAndShoot() {
+        await fireEvent(screen.getByTestId('page-capture-frame'), 'layout', layout(300, 600));
+        await fireEvent(webView(), 'loadEnd');
+      }
+
+      it('screenshots the page, crops a square and stores it on save', async () => {
+        mockPage();
+        capture.mockResolvedValue('file:///cache/shot.png');
+        crop.mockResolvedValue('file:///cache/crop.jpg');
+        storeImage.mockResolvedValue('file:///documents/link-images/crop.jpg');
+        const onSaved = jest.fn();
+        await renderForm(onSaved);
+        await enterUrl('example.com/calm');
+        await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+
+        await openScreenshot();
+        expect(webView()).toHaveProp('source', { uri: 'https://example.com/calm' });
+        expect(screen.getByText('Taking a screenshot of the page…')).toBeTruthy();
+        await loadAndShoot();
+
+        // The screenshot replaces the page, with the largest square at the top to start from.
+        expect(await screen.findByText('Crop the screenshot')).toBeTruthy();
+        expect(screen.queryByTestId('page-capture-webview')).toBeNull();
+        await fireEvent(screen.getByTestId('crop-area'), 'layout', layout(300, 500));
+        expect(screen.getByTestId('crop-image')).toHaveProp('source', [
+          { uri: 'file:///cache/shot.png' },
+        ]);
+        await fireEvent.press(useCrop());
+
+        await waitFor(() => expectPreviewOf('file:///cache/crop.jpg'));
+        // Shown at 250×500 to fit the area: the square is its full width.
+        expect(crop).toHaveBeenCalledWith(
+          'file:///cache/shot.png',
+          { x: 0, y: 0, size: 250 },
+          { width: 250, height: 500 },
+        );
+        expect(screen.queryByText('Crop the screenshot')).toBeNull();
+
+        await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() =>
+          expect(onSaved).toHaveBeenCalledWith(
+            expect.objectContaining({ imageUrl: 'file:///documents/link-images/crop.jpg' }),
+          ),
+        );
+        expect(storeImage).toHaveBeenCalledWith('file:///cache/crop.jpg');
+      });
+
+      it('resizes the crop area with screen reader actions', async () => {
+        capture.mockResolvedValue('file:///cache/shot.png');
+        crop.mockResolvedValue('file:///cache/crop.jpg');
+        await renderForm();
+        await loadPageWithoutImage();
+        await openScreenshot();
+        await loadAndShoot();
+        await fireEvent(await screen.findByTestId('crop-area'), 'layout', layout(300, 600));
+
+        const area = screen.getByRole('adjustable', { name: 'Crop area' });
+        await fireEvent(area, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+        await fireEvent(area, 'accessibilityAction', { nativeEvent: { actionName: 'moveDown' } });
+        await fireEvent.press(useCrop());
+
+        await waitFor(() =>
+          expect(crop).toHaveBeenCalledWith(
+            'file:///cache/shot.png',
+            { x: 0, y: 27, size: 270 },
+            { width: 300, height: 600 },
+          ),
+        );
+      });
+
+      it('explains when the screenshot fails and takes it again', async () => {
+        capture.mockRejectedValueOnce(new Error('no bitmap'));
+        capture.mockResolvedValueOnce('file:///cache/shot.png');
+        await renderForm();
+        await loadPageWithoutImage();
+
+        await openScreenshot();
+        await loadAndShoot();
+        expect(await screen.findByText("Couldn't take the screenshot. Try again.")).toBeTruthy();
+
+        await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+        await loadAndShoot();
+        expect(await screen.findByText('Crop the screenshot')).toBeTruthy();
+        expect(capture).toHaveBeenCalledTimes(2);
+      });
+
+      it('explains when the page does not open, and keeps the current image', async () => {
+        await renderForm();
+        await loadPageWithoutImage();
+
+        await openScreenshot();
+        await fireEvent(webView(), 'error');
+
+        expect(screen.getByText(/Couldn't open the page/)).toBeTruthy();
+        // The page is gone with the error: no screenshot of an error page.
+        expect(screen.queryByTestId('page-capture-webview')).toBeNull();
+        expect(capture).not.toHaveBeenCalled();
+        await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+        expect(screen.queryByText('Screenshot the page')).toBeNull();
+        expect(imagePlaceholder()).toBeTruthy();
+      });
+
+      it('explains when cropping fails and lets the user try again', async () => {
+        capture.mockResolvedValue('file:///cache/shot.png');
+        crop.mockRejectedValueOnce(new Error('decode failed'));
+        await renderForm();
+        await loadPageWithoutImage();
+        await openScreenshot();
+        await loadAndShoot();
+        await fireEvent(await screen.findByTestId('crop-area'), 'layout', layout(300, 600));
+
+        await fireEvent.press(useCrop());
+
+        expect(await screen.findByText("Couldn't crop the screenshot. Try again.")).toBeTruthy();
+        expect(useCrop()).toBeEnabled();
+        expect(imagePlaceholder()).toBeTruthy();
+      });
     });
 
     it('keeps the current image when the picker is cancelled', async () => {

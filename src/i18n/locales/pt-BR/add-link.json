@@ -24,11 +24,12 @@
   },
   "image": {
     "changeLabel": "Trocar imagem",
-    "changeHint": "Escolha o link de uma imagem ou envie uma foto",
+    "changeHint": "Escolha o link de uma imagem, envie uma foto ou faça uma captura da página",
     "sheetTitle": "Trocar imagem",
     "close": "Fechar",
     "fromLink": "Adicionar imagem por link",
     "fromDevice": "Enviar uma imagem",
+    "fromPage": "Fazer captura da página",
     "linkLabel": "Link da imagem",
     "linkPlaceholder": "Cole o link de uma imagem",
     "linkInvalid": "Digite um link de imagem válido",
@@ -36,6 +37,27 @@
     "back": "Voltar",
     "pickFailed": "Não foi possível abrir suas fotos. Tente de novo.",
     "remove": "Remover imagem"
+  },
+  "capture": {
+    "title": "Captura da página",
+    "close": "Fechar",
+    "loading": "Fazendo a captura da página…",
+    "loadFailed": "Não foi possível abrir a página. Verifique sua conexão e tente de novo.",
+    "failed": "Não foi possível fazer a captura. Tente de novo.",
+    "tryAgain": "Tentar de novo"
+  },
+  "crop": {
+    "title": "Recortar a captura",
+    "hint": "Arraste o quadrado para escolher a imagem. Arraste o canto para mudar o tamanho.",
+    "use": "Usar este recorte",
+    "retake": "Fazer outra captura",
+    "failed": "Não foi possível recortar a captura. Tente de novo.",
+    "areaLabel": "Área de recorte",
+    "areaHint": "Deslize para cima ou para baixo para mudar o tamanho",
+    "larger": "Aumentar",
+    "smaller": "Diminuir",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo"
   },
   "collections": {
     "remove": "Remover de {{name}}"

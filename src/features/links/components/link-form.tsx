@@ -19,6 +19,7 @@ import { useLinkForm } from '../hooks/use-link-form';
 import { pickImageFromLibrary } from '../services/link-image';
 import type { SavedLink } from '../types';
 import { ImageSourceSheet } from './image-source-sheet';
+import { PageCaptureModal } from './page-capture-modal';
 import { TagChip } from './tag-chip';
 import { TagsSheet } from './tags-sheet';
 
@@ -38,6 +39,7 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
   const insets = useSafeAreaInsets();
   const form = useLinkForm({ link, onSaved });
   const [imageSheetOpen, setImageSheetOpen] = useState(false);
+  const [captureOpen, setCaptureOpen] = useState(false);
   const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
   const [tagsSheetOpen, setTagsSheetOpen] = useState(false);
   const selectedCollections = useCollections().collections.filter((collection) =>
@@ -189,8 +191,18 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
         onClose={() => setImageSheetOpen(false)}
         onChooseLink={form.chooseImageLink}
         onChooseFromDevice={uploadImage}
+        onCapturePage={form.pageUrl ? () => setCaptureOpen(true) : undefined}
         onRemove={form.imageUrl ? form.removeImage : undefined}
       />
+
+      {captureOpen && form.pageUrl ? (
+        <PageCaptureModal
+          visible
+          url={form.pageUrl}
+          onClose={() => setCaptureOpen(false)}
+          onCaptured={form.chooseDeviceImage}
+        />
+      ) : null}
 
       {tagsSheetOpen ? (
         <TagsSheet

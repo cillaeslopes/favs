@@ -124,7 +124,10 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
     return normalized !== null;
   }
 
-  /** Uses an image picked on the device (a cache file, copied to the app on save). */
+  /**
+   * Uses an image file on the device: a picked photo or a capture of the page (a cache file,
+   * copied to the app on save).
+   */
   function chooseDeviceImage(uri: string) {
     setImageChoice({ kind: 'chosen', uri });
   }
@@ -212,6 +215,8 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
     placeholderColor,
     /** What an empty title falls back to. */
     linkTitle: metadata.title,
+    /** The page last loaded (or being loaded), which a capture shows. */
+    pageUrl: loadedUrl ?? undefined,
     status,
     linkLoaded,
     urlInvalid,
