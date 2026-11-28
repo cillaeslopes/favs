@@ -1,3 +1,4 @@
+export { CollectionChip } from './components/collection-chip';
 export { CollectionForm } from './components/collection-form';
 export { CollectionIcon } from './components/collection-icon';
 export { CollectionPicker } from './components/collection-picker';

@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, ImageWithFallback, Text, TextField } from '@/components/ui';
-import { CollectionPicker, useCollections } from '@/features/collections';
+import { CollectionChip, CollectionPicker, useCollections } from '@/features/collections';
 import { colors, radius, spacing } from '@/theme';
 
 import { useLinkForm } from '../hooks/use-link-form';
@@ -40,10 +40,9 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
   const [imageSheetOpen, setImageSheetOpen] = useState(false);
   const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
   const [tagsSheetOpen, setTagsSheetOpen] = useState(false);
-  // Names are user content: listed as-is, inside a translated sentence.
-  const collectionNames = useCollections()
-    .collections.filter((collection) => form.collectionIds.includes(collection.id))
-    .map((collection) => collection.name);
+  const selectedCollections = useCollections().collections.filter((collection) =>
+    form.collectionIds.includes(collection.id),
+  );
 
   async function uploadImage() {
     try {
@@ -135,10 +134,18 @@ export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkForm
             label={t('actions.addToCollection')}
             onPress={() => setCollectionPickerOpen(true)}
           />
-          {collectionNames.length > 0 ? (
-            <Text variant="meta" color="textSecondary">
-              {t('collections.selected', { names: collectionNames.join(', ') })}
-            </Text>
+          {selectedCollections.length > 0 ? (
+            <View
+              style={styles.chips}
+              accessible
+              // Names are user content: listed as-is, inside a translated sentence.
+              accessibilityLabel={t('collections.selected', {
+                names: selectedCollections.map((collection) => collection.name).join(', '),
+              })}>
+              {selectedCollections.map((collection) => (
+                <CollectionChip key={collection.id} collection={collection} />
+              ))}
+            </View>
           ) : null}
           <Button
             variant="secondary"
@@ -206,6 +213,11 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.xl,
     padding: spacing.xl,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   tags: {
     flexDirection: 'row',

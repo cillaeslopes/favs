@@ -515,6 +515,24 @@ describe('<LinkForm />', () => {
       );
     });
 
+    it('shows the collections the link is in, and keeps them on save', async () => {
+      const filed = { ...saved, collectionIds: ['c3', 'c2'] };
+      const onSaved = jest.fn();
+      await renderForm(onSaved, { link: filed, links: [filed] });
+
+      // In the collections' order, not the link's.
+      expect(screen.getByLabelText('In Travel ideas, Reading list')).toBeTruthy();
+      expect(screen.getByText('Travel ideas')).toBeTruthy();
+      expect(screen.getByText('Reading list')).toBeTruthy();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() =>
+        expect(onSaved).toHaveBeenCalledWith(
+          expect.objectContaining({ collectionIds: ['c3', 'c2'] }),
+        ),
+      );
+    });
+
     it('does not copy the saved image again', async () => {
       const local = { ...saved, imageUrl: 'file:///documents/link-images/kept.jpg' };
       const onSaved = jest.fn();
@@ -540,7 +558,7 @@ describe('<LinkForm />', () => {
     await fireEvent.changeText(screen.getByLabelText('Name'), 'Podcasts');
     await fireEvent.press(screen.getByRole('button', { name: 'Create collection' }));
 
-    expect(await screen.findByText('In Podcasts')).toBeTruthy();
+    expect(await screen.findByLabelText('In Podcasts')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(onSaved.mock.calls[0][0].collectionIds).toHaveLength(1);
@@ -558,7 +576,9 @@ describe('<LinkForm />', () => {
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Recipes to try' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
 
-    expect(screen.getByText('In Recipes to try, Reading list')).toBeTruthy();
+    expect(screen.getByLabelText('In Recipes to try, Reading list')).toBeTruthy();
+    expect(screen.getByText('Recipes to try')).toBeTruthy();
+    expect(screen.getByText('Reading list')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(onSaved).toHaveBeenCalledWith(
