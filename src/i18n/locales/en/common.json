@@ -34,6 +34,8 @@
     "selectedCount_other": "{{count, number}} selected"
   },
   "collection": {
-    "edit": "Edit collection"
+    "edit": "Edit collection",
+    "share": "Share collection",
+    "shareFailed": "Couldn't share the collection. Try again."
   }
 }

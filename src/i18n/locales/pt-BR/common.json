@@ -35,6 +35,8 @@
     "selectedCount_other": "{{count, number}} selecionados"
   },
   "collection": {
-    "edit": "Editar coleção"
+    "edit": "Editar coleção",
+    "share": "Compartilhar coleção",
+    "shareFailed": "Não foi possível compartilhar a coleção. Tente de novo."
   }
 }

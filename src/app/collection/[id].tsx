@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { HeaderButton, Text } from '@/components/ui';
 import { useCollection } from '@/features/collections';
-import { AllLinks } from '@/features/links';
+import { AllLinks, ShareCollectionButton } from '@/features/links';
 import { spacing } from '@/theme';
 
 export default function CollectionScreen() {
@@ -28,13 +28,16 @@ export default function CollectionScreen() {
         options={{
           title: collection.name,
           headerRight: () => (
-            <HeaderButton
-              icon="edit"
-              accessibilityLabel={t('collection.edit')}
-              onPress={() =>
-                router.push({ pathname: '/edit-collection/[id]', params: { id: collection.id } })
-              }
-            />
+            <View style={styles.headerActions}>
+              <ShareCollectionButton collection={collection} />
+              <HeaderButton
+                icon="edit"
+                accessibilityLabel={t('collection.edit')}
+                onPress={() =>
+                  router.push({ pathname: '/edit-collection/[id]', params: { id: collection.id } })
+                }
+              />
+            </View>
           ),
         }}
       />
@@ -47,6 +50,10 @@ export default function CollectionScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerActions: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
   notFound: {
     padding: spacing.xl,
   },
