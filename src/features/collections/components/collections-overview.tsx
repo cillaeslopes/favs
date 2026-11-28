@@ -150,6 +150,8 @@ export function CollectionsOverview({
     </ActionBar>
   ) : (
     <Fab
+      icon="create_new_folder"
+      variant="primary"
       accessibilityLabel={t('list.create')}
       onPress={onCreate}
       style={[styles.fab, { right: spacing.xl + insets.right }]}

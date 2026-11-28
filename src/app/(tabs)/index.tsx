@@ -107,6 +107,7 @@ export default function HomeScreen() {
       </ScrollView>
 
       <Fab
+        icon="add_link"
         accessibilityLabel={t('addLink.label')}
         onPress={() => router.push('/add-link')}
         style={[styles.fab, { right: spacing.xl + insets.right }]}

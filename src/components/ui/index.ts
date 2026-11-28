@@ -1,6 +1,6 @@
 export { Button, type ButtonVariant } from './button';
 export { EmptyImage } from './empty-image';
-export { Fab, FAB_SIZE } from './fab';
+export { Fab, FAB_SIZE, type FabVariant } from './fab';
 export { Icon, type IconName } from './icon';
 export { ImageWithFallback } from './image-with-fallback';
 export { Menu, type MenuAnchor, type MenuItem } from './menu';
