@@ -7,12 +7,14 @@ import { getLocales } from 'expo-localization';
 import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
+import enAbout from './locales/en/about.json';
 import enAddLink from './locales/en/add-link.json';
 import enAllLinks from './locales/en/all-links.json';
 import enCollections from './locales/en/collections.json';
 import enTags from './locales/en/tags.json';
 import enCommon from './locales/en/common.json';
 import enHome from './locales/en/home.json';
+import ptBRAbout from './locales/pt-BR/about.json';
 import ptBRAddLink from './locales/pt-BR/add-link.json';
 import ptBRAllLinks from './locales/pt-BR/all-links.json';
 import ptBRCollections from './locales/pt-BR/collections.json';
@@ -38,6 +40,7 @@ export const resources = {
     allLinks: enAllLinks,
     collections: enCollections,
     tags: enTags,
+    about: enAbout,
   },
   'pt-BR': {
     common: ptBRCommon,
@@ -46,6 +49,7 @@ export const resources = {
     allLinks: ptBRAllLinks,
     collections: ptBRCollections,
     tags: ptBRTags,
+    about: ptBRAbout,
   },
 } as const;
 

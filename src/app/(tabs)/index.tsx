@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -12,6 +12,7 @@ import {
   SectionHeader,
   Text,
 } from '@/components/ui';
+import { VersionFooter } from '@/features/about';
 import {
   getRecentLinks,
   LinkCard,
@@ -55,12 +56,15 @@ export default function HomeScreen() {
                 {t('header.title')}
               </Text>
             </View>
-            <ImageWithFallback
-              source={logo}
-              style={styles.logo}
-              contentFit="contain"
+            {/* The logo opens the About page (version and updates). */}
+            <Pressable
+              onPress={() => router.push('/about')}
+              accessibilityRole="button"
               accessibilityLabel={t('header.logoLabel')}
-            />
+              accessibilityHint={t('header.logoHint')}
+              style={({ pressed }) => pressed && styles.pressed}>
+              <ImageWithFallback source={logo} style={styles.logo} contentFit="contain" />
+            </Pressable>
           </View>
 
           <SearchField
@@ -103,6 +107,8 @@ export default function HomeScreen() {
               )}
             </View>
           )}
+
+          <VersionFooter onPress={() => router.push('/about')} />
         </View>
       </ScrollView>
 
@@ -134,6 +140,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end', // the logo's bottom lines up with the title's bottom
     gap: spacing.lg,
+  },
+  pressed: {
+    opacity: 0.7,
   },
   headerText: {
     flex: 1,

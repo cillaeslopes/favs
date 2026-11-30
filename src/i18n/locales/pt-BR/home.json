@@ -2,7 +2,8 @@
   "header": {
     "eyebrow": "Seu cantinho pessoal",
     "title": "Guarde o que vale a pena.",
-    "logoLabel": "Logo do Favs"
+    "logoLabel": "Logo do Favs",
+    "logoHint": "Abre a versão do app e as atualizações"
   },
   "search": {
     "placeholder": "Pesquise seus links salvos",

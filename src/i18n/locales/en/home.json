@@ -2,7 +2,8 @@
   "header": {
     "eyebrow": "Your personal corner",
     "title": "Keep the good stuff.",
-    "logoLabel": "Favs logo"
+    "logoLabel": "Favs logo",
+    "logoHint": "Opens the app version and updates"
   },
   "search": {
     "placeholder": "Search your saved links",

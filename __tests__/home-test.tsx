@@ -91,6 +91,20 @@ describe('<HomeScreen />', () => {
     expect(push).toHaveBeenCalledWith('/add-link');
   });
 
+  it('opens the About page from the logo and from the version footer', async () => {
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await renderHome();
+
+    // The logo and the version footer ("Favs <version>") share the hint.
+    const entries = screen.getAllByHintText('Opens the app version and updates');
+    expect(entries).toHaveLength(2);
+    expect(entries[0]).toHaveAccessibleName('Favs logo');
+    for (const entry of entries) await fireEvent.press(entry);
+
+    expect(push).toHaveBeenNthCalledWith(1, '/about');
+    expect(push).toHaveBeenNthCalledWith(2, '/about');
+  });
+
   it('opens all links from "See all" in Recently saved', async () => {
     const push = jest.spyOn(router, 'push').mockImplementation(() => {});
     await renderHome();

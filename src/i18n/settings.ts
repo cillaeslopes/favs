@@ -5,7 +5,15 @@ export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const FALLBACK_LANGUAGE: Language = 'en';
 
-export const NAMESPACES = ['common', 'home', 'addLink', 'allLinks', 'collections', 'tags'] as const;
+export const NAMESPACES = [
+  'common',
+  'home',
+  'addLink',
+  'allLinks',
+  'collections',
+  'tags',
+  'about',
+] as const;
 export const DEFAULT_NAMESPACE = 'common';
 
 /** AsyncStorage key of the manual language choice. Absent = follow the device. */

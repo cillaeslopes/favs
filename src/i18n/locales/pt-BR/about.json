@@ -1,0 +1,12 @@
+{
+  "installed": "Versão {{version}}",
+  "versionWithBuild": "{{name}} ({{build, number}})",
+  "checking": "Procurando atualizações…",
+  "upToDate": "Você está usando a versão mais recente.",
+  "updateAvailable": "Baixe a versão {{version}}",
+  "latestPublished": "Versão mais recente: {{version}}",
+  "download": "Baixar",
+  "downloadFailed": "Não foi possível abrir o download. Tente de novo.",
+  "footer": "Favs {{version}}",
+  "footerHint": "Abre a versão do app e as atualizações"
+}

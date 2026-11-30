@@ -69,6 +69,7 @@ export default function RootLayout() {
             />
             <Stack.Screen name="collection/[id]" options={{ title: '' }} />
             <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
+            <Stack.Screen name="about" options={{ title: t('screens.about') }} />
           </Stack>
         </LinksProvider>
       </CollectionsProvider>
