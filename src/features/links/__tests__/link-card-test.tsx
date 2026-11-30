@@ -67,6 +67,15 @@ async function openMenu() {
 }
 
 /** Presses a button of the last `Alert.alert` call. */
+/** The swipeable's `close` (see the swipeable mock in jest.setup.ts). */
+const swipeableClose: jest.Mock = jest.requireMock(
+  'react-native-gesture-handler/ReanimatedSwipeable',
+).swipeableClose;
+
+async function swipe(direction: 'left' | 'right', id = link.id) {
+  await fireEvent(screen.getByTestId(`swipeable-${id}`), 'swipeableOpen', direction);
+}
+
 async function pressAlertButton(alert: jest.SpyInstance, text: string) {
   const buttons: AlertButton[] = alert.mock.calls.at(-1)[2];
   await buttons.find((button) => button.text === text)?.onPress?.();
@@ -274,6 +283,7 @@ describe('<LinkCard />', () => {
       'Delete link?',
       'This link will be removed from Favs.',
       expect.any(Array),
+      expect.objectContaining({ cancelable: true }),
     );
 
     await pressAlertButton(alert, 'Delete');
@@ -291,6 +301,78 @@ describe('<LinkCard />', () => {
     await pressAlertButton(alert, 'Cancel');
 
     expect(screen.getByText('Designing calm interfaces')).toBeTruthy();
+  });
+
+  describe('swiping', () => {
+    it('deletes when swiped right, after confirmation', async () => {
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      await renderCard();
+
+      await swipe('right');
+      expect(alert).toHaveBeenCalledWith(
+        'Delete link?',
+        'This link will be removed from Favs.',
+        expect.any(Array),
+        expect.objectContaining({ cancelable: true }),
+      );
+      await pressAlertButton(alert, 'Delete');
+
+      await waitFor(() => expect(screen.queryByText('Designing calm interfaces')).toBeNull());
+      expect(await loadLinks()).toEqual([]);
+    });
+
+    it('slides the card back and keeps the link when deleting is cancelled', async () => {
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      await renderCard();
+
+      await swipe('right');
+      await pressAlertButton(alert, 'Cancel');
+
+      expect(swipeableClose).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('Designing calm interfaces')).toBeTruthy();
+    });
+
+    it('slides the card back when the dialog is dismissed', async () => {
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      await renderCard();
+
+      await swipe('right');
+      alert.mock.calls.at(-1)?.[3]?.onDismiss?.();
+
+      expect(swipeableClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('edits when swiped left, and is back in place afterwards', async () => {
+      const onEdit = await renderCard();
+
+      await swipe('left');
+
+      expect(onEdit).toHaveBeenCalledWith(link);
+      expect(swipeableClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("can't be swiped while selecting", async () => {
+      await render(
+        <SafeAreaProvider initialMetrics={metrics}>
+          <CollectionsProvider initialData={sampleCollections}>
+            <LinksProvider initialLinks={[link]}>
+              <LinkCard
+                link={link}
+                onEdit={jest.fn()}
+                selection={{
+                  active: true,
+                  selected: false,
+                  onToggle: jest.fn(),
+                  onLongPress: jest.fn(),
+                }}
+              />
+            </LinksProvider>
+          </CollectionsProvider>
+        </SafeAreaProvider>,
+      );
+
+      expect(screen.getByTestId(`swipeable-${link.id}`)).toHaveProp('enabled', false);
+    });
   });
 
   it('explains when deleting fails, and keeps the link', async () => {

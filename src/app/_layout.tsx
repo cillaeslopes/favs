@@ -4,7 +4,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState } from 'react-native';
+import { AppState, StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { CollectionsProvider, useStoredCollections } from '@/features/collections';
 import { LinksProvider, useStoredLinks } from '@/features/links';
@@ -53,26 +54,35 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={navigationTheme}>
-      <CollectionsProvider initialData={storedCollections}>
-        <LinksProvider initialLinks={storedLinks}>
-          <StatusBar style="dark" />
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="add-link" options={{ title: t('screens.addLink') }} />
-            <Stack.Screen name="edit-link/[id]" options={{ title: t('screens.editLink') }} />
-            <Stack.Screen name="all-links" options={{ title: t('screens.allLinks') }} />
-            <Stack.Screen name="new-collection" options={{ title: t('screens.newCollection') }} />
-            <Stack.Screen
-              name="edit-collection/[id]"
-              options={{ title: t('screens.editCollection') }}
-            />
-            <Stack.Screen name="collection/[id]" options={{ title: '' }} />
-            <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
-            <Stack.Screen name="about" options={{ title: t('screens.about') }} />
-          </Stack>
-        </LinksProvider>
-      </CollectionsProvider>
-    </ThemeProvider>
+    // Swipe gestures (e.g. on link cards) only work inside this root view.
+    <GestureHandlerRootView style={styles.root}>
+      <ThemeProvider value={navigationTheme}>
+        <CollectionsProvider initialData={storedCollections}>
+          <LinksProvider initialLinks={storedLinks}>
+            <StatusBar style="dark" />
+            <Stack>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="add-link" options={{ title: t('screens.addLink') }} />
+              <Stack.Screen name="edit-link/[id]" options={{ title: t('screens.editLink') }} />
+              <Stack.Screen name="all-links" options={{ title: t('screens.allLinks') }} />
+              <Stack.Screen name="new-collection" options={{ title: t('screens.newCollection') }} />
+              <Stack.Screen
+                name="edit-collection/[id]"
+                options={{ title: t('screens.editCollection') }}
+              />
+              <Stack.Screen name="collection/[id]" options={{ title: '' }} />
+              <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
+              <Stack.Screen name="about" options={{ title: t('screens.about') }} />
+            </Stack>
+          </LinksProvider>
+        </CollectionsProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
