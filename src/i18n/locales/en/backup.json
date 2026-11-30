@@ -1,0 +1,38 @@
+{
+  "intro": "Back up all your links, with their collections and groups, as a .fav file. Save it to Google Drive (or anywhere) from the share menu. To restore, import the file on Home.",
+  "last": "Last backup: {{date, datetime}}",
+  "never": "No backups yet.",
+  "shareTitle": "Save your Favs backup",
+  "time": "{{time, datetime}}",
+  "weekday": "{{date, datetime}}",
+  "now": {
+    "button": "Back up now",
+    "failed": "Couldn't make the backup. Try again."
+  },
+  "schedule": {
+    "title": "Scheduled backup",
+    "enabled": "Remind me to back up",
+    "explanation": "At the time you choose, a notification reminds you. Tap it to make the backup and save it to Google Drive.",
+    "frequencyLabel": "How often",
+    "frequency": {
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month"
+    },
+    "weekdayLabel": "On",
+    "dayLabel": "Day of the month",
+    "day": "Day {{day}}",
+    "timeLabel": "At",
+    "timeButton": "Time: {{time}}. Change",
+    "blockedTitle": "Notifications are off",
+    "blockedMessage": "To remind you to back up, Favs needs permission to send notifications. Turn it on in Android settings.",
+    "notNow": "Not now",
+    "openSettings": "Open settings",
+    "failed": "Couldn't save the backup schedule. Try again."
+  },
+  "reminder": {
+    "channel": "Backup reminders",
+    "title": "Time to back up your Favs",
+    "body": "Tap to save a backup of your links to Google Drive."
+  }
+}

@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  Button,
   FAB_SIZE,
   Fab,
   ImageWithFallback,
@@ -107,6 +108,14 @@ export default function HomeScreen() {
               )}
             </View>
           )}
+
+          <Button
+            variant="secondary"
+            icon="cloud_upload"
+            label={t('backup.button')}
+            accessibilityHint={t('backup.hint')}
+            onPress={() => router.push('/backup')}
+          />
 
           <VersionFooter onPress={() => router.push('/about')} />
         </View>

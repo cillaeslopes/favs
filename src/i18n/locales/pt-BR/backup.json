@@ -1,0 +1,38 @@
+{
+  "intro": "Faça backup de todos os seus links, com coleções e grupos, em um arquivo .fav. Salve no Google Drive (ou onde quiser) pelo menu de compartilhar. Para restaurar, importe o arquivo na tela inicial.",
+  "last": "Último backup: {{date, datetime}}",
+  "never": "Nenhum backup ainda.",
+  "shareTitle": "Salvar o backup do Favs",
+  "time": "{{time, datetime}}",
+  "weekday": "{{date, datetime}}",
+  "now": {
+    "button": "Fazer backup agora",
+    "failed": "Não foi possível fazer o backup. Tente de novo."
+  },
+  "schedule": {
+    "title": "Backup programado",
+    "enabled": "Lembrar de fazer backup",
+    "explanation": "No horário escolhido, uma notificação vai te lembrar. Toque nela para fazer o backup e salvar no Google Drive.",
+    "frequencyLabel": "Frequência",
+    "frequency": {
+      "daily": "Todo dia",
+      "weekly": "Toda semana",
+      "monthly": "Todo mês"
+    },
+    "weekdayLabel": "Dia da semana",
+    "dayLabel": "Dia do mês",
+    "day": "Dia {{day}}",
+    "timeLabel": "Horário",
+    "timeButton": "Horário: {{time}}. Alterar",
+    "blockedTitle": "Notificações desativadas",
+    "blockedMessage": "Para lembrar você de fazer backup, o Favs precisa de permissão para enviar notificações. Ative nas configurações do Android.",
+    "notNow": "Agora não",
+    "openSettings": "Abrir configurações",
+    "failed": "Não foi possível salvar a programação do backup. Tente de novo."
+  },
+  "reminder": {
+    "channel": "Lembretes de backup",
+    "title": "Hora do backup do Favs",
+    "body": "Toque para salvar um backup dos seus links no Google Drive."
+  }
+}

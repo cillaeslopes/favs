@@ -105,6 +105,15 @@ describe('<HomeScreen />', () => {
     expect(push).toHaveBeenNthCalledWith(2, '/about');
   });
 
+  it('opens the backup settings from the button at the bottom', async () => {
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {});
+    await renderHome();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Backup' }));
+
+    expect(push).toHaveBeenCalledWith('/backup');
+  });
+
   it('opens all links from "See all" in Recently saved', async () => {
     const push = jest.spyOn(router, 'push').mockImplementation(() => {});
     await renderHome();

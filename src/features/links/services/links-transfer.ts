@@ -68,10 +68,13 @@ export function buildExport(
 /** Extension of export files. The contents are JSON; the extension marks them as Favs files. */
 export const EXPORT_FILE_EXTENSION = 'fav';
 
-/** The file name for an export made on this date, e.g. `favs-links-2026-11-27.fav`. */
-export function exportFileName(now: Date = new Date()): string {
+/**
+ * The file name for an export made on this date, e.g. `favs-links-2026-11-27.fav`. `prefix` names
+ * other kinds of export (e.g. `favs-backup`).
+ */
+export function exportFileName(now: Date = new Date(), prefix = 'favs-links'): string {
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `favs-links-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.${EXPORT_FILE_EXTENSION}`;
+  return `${prefix}-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.${EXPORT_FILE_EXTENSION}`;
 }
 
 /**

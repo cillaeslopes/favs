@@ -1,5 +1,6 @@
 import type enAbout from './locales/en/about.json';
 import type enAddLink from './locales/en/add-link.json';
+import type enBackup from './locales/en/backup.json';
 import type enAllLinks from './locales/en/all-links.json';
 import type enCollections from './locales/en/collections.json';
 import type enTags from './locales/en/tags.json';
@@ -19,6 +20,7 @@ declare module 'i18next' {
       collections: typeof enCollections;
       tags: typeof enTags;
       about: typeof enAbout;
+      backup: typeof enBackup;
     };
   }
 }

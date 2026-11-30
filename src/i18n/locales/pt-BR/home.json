@@ -75,5 +75,9 @@
       "skipped_many": "{{count, number}} links já estavam salvos.",
       "skipped_other": "{{count, number}} links já estavam salvos."
     }
+  },
+  "backup": {
+    "button": "Backup",
+    "hint": "Faça backup dos seus links no Google Drive"
   }
 }

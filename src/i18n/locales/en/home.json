@@ -70,5 +70,9 @@
       "skipped_one": "{{count, number}} link was already saved.",
       "skipped_other": "{{count, number}} links were already saved."
     }
+  },
+  "backup": {
+    "button": "Backup",
+    "hint": "Back up your links to Google Drive"
   }
 }

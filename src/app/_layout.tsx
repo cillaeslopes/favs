@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { AppState, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { useBackupReminderResponse } from '@/features/backup';
 import { CollectionsProvider, useStoredCollections } from '@/features/collections';
 import { LinksProvider, useStoredLinks } from '@/features/links';
 import { loadLanguagePreference, syncWithDeviceLanguage } from '@/i18n';
@@ -48,6 +49,7 @@ export default function RootLayout() {
       SplashScreen.hideAsync();
     }
   }, [ready]);
+  useBackupReminderResponse(ready);
 
   if (!ready || storedLinks === null || storedCollections === null) {
     return null;
@@ -73,6 +75,7 @@ export default function RootLayout() {
               <Stack.Screen name="collection/[id]" options={{ title: '' }} />
               <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
               <Stack.Screen name="about" options={{ title: t('screens.about') }} />
+              <Stack.Screen name="backup" options={{ title: t('screens.backup') }} />
             </Stack>
           </LinksProvider>
         </CollectionsProvider>
