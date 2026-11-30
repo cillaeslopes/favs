@@ -64,6 +64,7 @@
     "test:watch": "jest --watch",
     "check": "npm run typecheck && npm run lint && npm test",
     "release:latest": "node scripts/update-latest-version.mjs",
+    "apk": "npx eas-cli@latest build --platform android --profile preview --non-interactive && npm run release:latest",
     "prepare": "husky"
   },
   "private": true,

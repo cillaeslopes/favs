@@ -15,13 +15,14 @@ npm run android  # starts the dev server in Expo Go mode: scan the QR code with 
 
 ## Scripts
 
-| Command             | What it does                                  |
-| ------------------- | --------------------------------------------- |
-| `npm run check`     | typecheck + lint + tests (run before commits) |
-| `npm run typecheck` | `tsc --noEmit`                                |
-| `npm run lint`      | ESLint + Prettier                             |
-| `npm run format`    | format all files with Prettier                |
-| `npm test`          | Jest                                          |
+| Command             | What it does                                    |
+| ------------------- | ----------------------------------------------- |
+| `npm run check`     | typecheck + lint + tests (run before commits)   |
+| `npm run typecheck` | `tsc --noEmit`                                  |
+| `npm run lint`      | ESLint + Prettier                               |
+| `npm run format`    | format all files with Prettier                  |
+| `npm test`          | Jest                                            |
+| `npm run apk`       | build the APK on EAS, then update `latest.json` |
 
 ## Project structure
 
