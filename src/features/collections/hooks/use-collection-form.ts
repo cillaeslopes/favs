@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { IconName } from '@/components/ui';
 import type { CollectionColor } from '@/theme';
 
-import { DEFAULT_COLLECTION_ICON } from '../icons';
+import { DEFAULT_COLLECTION_ICON, type CollectionIconName } from '../icons';
 import type { Collection } from '../types';
 import { findByName } from '../services/names';
 import { DuplicateCollectionNameError, useCollections } from './use-collections';
@@ -28,7 +27,7 @@ export function useCollectionForm({ collection, onSaved }: UseCollectionFormOpti
   const [nameMissing, setNameMissing] = useState(false);
   /** Shown after a save attempt with a name another collection already uses. */
   const [nameTaken, setNameTaken] = useState(false);
-  const [icon, setIcon] = useState<IconName>(collection?.icon ?? DEFAULT_COLLECTION_ICON);
+  const [icon, setIcon] = useState<CollectionIconName>(collection?.icon ?? DEFAULT_COLLECTION_ICON);
   const [color, setColor] = useState<CollectionColor>(collection?.color ?? 'purple');
   // A group that no longer exists counts as none.
   const [groupId, setGroupId] = useState<string | undefined>(() =>

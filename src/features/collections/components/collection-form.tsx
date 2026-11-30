@@ -7,10 +7,10 @@ import { Button, Icon, Text, TextField } from '@/components/ui';
 import { COLLECTION_COLORS, collectionColors, colors, radius, spacing } from '@/theme';
 
 import { useCollectionForm } from '../hooks/use-collection-form';
-import { COLLECTION_ICONS } from '../icons';
 import type { Collection } from '../types';
 import { CollectionIcon } from './collection-icon';
 import { GroupPicker } from './group-picker';
+import { IconPicker } from './icon-picker';
 
 const NAME_MAX_LENGTH = 40;
 const OPTION_SIZE = 48;
@@ -75,22 +75,7 @@ export function CollectionForm({
           <Text variant="meta" color="textSecondary">
             {t('form.iconLabel')}
           </Text>
-          <View style={styles.options} accessibilityRole="radiogroup">
-            {COLLECTION_ICONS.map((icon) => {
-              const checked = icon === form.icon;
-              return (
-                <Pressable
-                  key={icon}
-                  onPress={() => form.chooseIcon(icon)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked }}
-                  accessibilityLabel={t(`icons.${icon}`)}
-                  style={[styles.option, styles.iconOption, checked && styles.iconChecked]}>
-                  <Icon name={icon} color={checked ? 'primary' : 'textSecondary'} />
-                </Pressable>
-              );
-            })}
-          </View>
+          <IconPicker value={form.icon} onChange={form.chooseIcon} />
         </View>
 
         <View style={styles.group}>
@@ -189,17 +174,6 @@ const styles = StyleSheet.create({
     height: OPTION_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  iconOption: {
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  iconChecked: {
-    borderWidth: 2,
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySubtle,
   },
   swatch: {
     borderRadius: radius.full,

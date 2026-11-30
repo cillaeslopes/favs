@@ -10,7 +10,7 @@ export const mockCollections: Collection[] = [
   {
     id: 'c1',
     name: 'Recipes to try',
-    icon: 'restaurant',
+    icon: 'utensils',
     color: 'red',
     groupId: 'g1',
     createdAt: '2026-11-01T09:00:00Z',
@@ -18,7 +18,7 @@ export const mockCollections: Collection[] = [
   {
     id: 'c2',
     name: 'Travel ideas',
-    icon: 'flight',
+    icon: 'plane',
     color: 'blue',
     groupId: 'g1',
     createdAt: '2026-11-02T09:00:00Z',
@@ -26,7 +26,7 @@ export const mockCollections: Collection[] = [
   {
     id: 'c3',
     name: 'Reading list',
-    icon: 'menu_book',
+    icon: 'book-open',
     color: 'green',
     createdAt: '2026-11-03T09:00:00Z',
   },
@@ -40,7 +40,7 @@ export const mockCollections: Collection[] = [
   {
     id: 'c5',
     name: 'Dev resources',
-    icon: 'code',
+    icon: 'laptop',
     color: 'purple',
     createdAt: '2026-11-05T09:00:00Z',
   },

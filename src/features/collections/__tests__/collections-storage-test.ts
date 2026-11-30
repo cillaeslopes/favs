@@ -11,7 +11,7 @@ const group: CollectionGroup = { id: 'g1', name: 'Weekend' };
 const collection: Collection = {
   id: 'c1',
   name: 'Recipes to try',
-  icon: 'restaurant',
+  icon: 'utensils',
   color: 'red',
   groupId: 'g1',
   createdAt: '2026-11-01T09:00:00Z',
@@ -50,7 +50,8 @@ describe('collections storage', () => {
       groups: [group, { id: 3 }],
       collections: [
         { ...collection, icon: 'rocket_launch', color: 'chartreuse' },
-        { ...collection, id: 'c2', groupId: 'gone' },
+        // Saved before Lucide: the Material name maps to its Lucide match.
+        { ...collection, id: 'c2', groupId: 'gone', icon: 'restaurant' },
         { id: 'c3' },
       ],
     });
@@ -62,12 +63,37 @@ describe('collections storage', () => {
         {
           id: 'c2',
           name: collection.name,
-          icon: 'restaurant',
+          icon: 'utensils',
           color: 'red',
           createdAt: collection.createdAt,
         },
       ],
     });
+  });
+
+  it('gives the folder icon to collections whose icon is no longer offered', async () => {
+    await store({
+      version: 1,
+      groups: [group],
+      collections: [
+        // A Lucide icon removed from the choices.
+        { ...collection, id: 'c1', icon: 'anchor' },
+        // Pre-Lucide Material names: one whose match isn't offered, one with no match at all.
+        { ...collection, id: 'c2', icon: 'code' },
+        { ...collection, id: 'c3', icon: 'rocket_launch' },
+        // Not even a string.
+        { ...collection, id: 'c4', icon: 42 },
+      ],
+    });
+
+    const { collections } = await loadCollections();
+
+    expect(collections.map(({ id, icon }) => [id, icon])).toEqual([
+      ['c1', 'folder'],
+      ['c2', 'folder'],
+      ['c3', 'folder'],
+      ['c4', 'folder'],
+    ]);
   });
 
   it('rejects when storage cannot be written', async () => {

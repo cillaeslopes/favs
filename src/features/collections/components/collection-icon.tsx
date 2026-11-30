@@ -1,22 +1,52 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, type IconName } from '@/components/ui';
-import { collectionColors, radius, type CollectionColor } from '@/theme';
+import { Text } from '@/components/ui';
+import {
+  collectionColors,
+  FontFamily,
+  radius,
+  type CollectionColor,
+  type ColorToken,
+} from '@/theme';
+
+import { getIconGlyph, type CollectionIconName } from '../icons';
 
 export type CollectionIconProps = {
-  icon: IconName;
+  icon: CollectionIconName;
   color: CollectionColor;
   /** Side of the square, in dp. */
   size?: number;
 };
 
-/** A collection's icon: white symbol on a rounded square in the collection's color. */
+/** A collection's icon: white Lucide symbol on a rounded square in the collection's color. */
 export function CollectionIcon({ icon, color, size = 44 }: CollectionIconProps) {
   return (
     <View
       style={[styles.box, { width: size, height: size, backgroundColor: collectionColors[color] }]}>
-      <Icon name={icon} color="onPrimary" size={Math.round(size / 2)} />
+      <CollectionGlyph icon={icon} size={Math.round(size / 2)} color="onPrimary" />
     </View>
+  );
+}
+
+export type CollectionGlyphProps = {
+  icon: CollectionIconName;
+  size: number;
+  color: ColorToken;
+};
+
+/**
+ * Just the Lucide symbol of a collection icon, without the colored square: a character of
+ * Lucide's icon font, `size` dp square. Decorative.
+ */
+export function CollectionGlyph({ icon, size, color }: CollectionGlyphProps) {
+  return (
+    <Text
+      color={color}
+      accessible={false}
+      importantForAccessibility="no"
+      style={[styles.glyph, { fontSize: size, lineHeight: size, width: size, height: size }]}>
+      {getIconGlyph(icon)}
+    </Text>
   );
 }
 
@@ -25,5 +55,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  glyph: {
+    fontFamily: FontFamily.icons,
+    textAlign: 'center',
+    // Android adds space above and below text by default: it would push the icon off-center.
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
 });

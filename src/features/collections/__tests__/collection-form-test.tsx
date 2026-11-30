@@ -18,7 +18,7 @@ const metrics = {
 const existing: Collection = {
   id: 'c1',
   name: 'Reading list',
-  icon: 'menu_book',
+  icon: 'book-open',
   color: 'green',
   createdAt: '2026-11-01T09:00:00Z',
 };
@@ -110,8 +110,12 @@ describe('<CollectionForm />', () => {
     await renderForm(onSaved);
 
     await fireEvent.changeText(nameField(), '  Recipes to try ');
+    // Food isn't among the main icons: search for it (by its translated name).
+    await fireEvent.changeText(screen.getByLabelText('Search icons'), 'food');
     await fireEvent.press(screen.getByRole('radio', { name: 'Food' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'Green' }));
+    // Back to the main icons: the chosen one is shown first.
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear search' }));
     expect(screen.getByRole('radio', { name: 'Food' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Folder' })).not.toBeChecked();
     await create();
@@ -119,7 +123,7 @@ describe('<CollectionForm />', () => {
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     const saved: Collection = onSaved.mock.calls[0][0];
     expect(saved).toEqual(
-      expect.objectContaining({ name: 'Recipes to try', icon: 'restaurant', color: 'green' }),
+      expect.objectContaining({ name: 'Recipes to try', icon: 'utensils', color: 'green' }),
     );
     expect(saved).not.toHaveProperty('groupId');
     expect((await loadCollections()).collections).toEqual([existing, saved]);
@@ -238,7 +242,7 @@ describe('<CollectionForm /> editing', () => {
     await renderForm(jest.fn(), { collection: grouped });
 
     expect(nameField().props.value).toBe('Reading list');
-    expect(screen.getByRole('radio', { name: 'Book' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Reading' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Green' })).toBeChecked();
     expect(screen.getByText('In Weekend')).toBeTruthy();
   });

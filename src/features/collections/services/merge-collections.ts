@@ -1,6 +1,6 @@
 import { isCollectionColor, type CollectionColor } from '@/theme';
 
-import { DEFAULT_COLLECTION_ICON, isCollectionIcon } from '../icons';
+import { DEFAULT_COLLECTION_ICON, toCollectionIcon } from '../icons';
 import type { Collection, CollectionGroup } from '../types';
 import type { StoredCollections } from './collections-storage';
 import { createCollection, createGroup } from './create-collection';
@@ -58,7 +58,7 @@ export function mergeCollections(
       createCollection(
         {
           name,
-          icon: isCollectionIcon(spec.icon) ? spec.icon : DEFAULT_COLLECTION_ICON,
+          icon: toCollectionIcon(spec.icon) ?? DEFAULT_COLLECTION_ICON,
           color: isCollectionColor(spec.color) ? spec.color : DEFAULT_COLOR,
           groupId,
         },

@@ -20,8 +20,9 @@ were mock data until now.
   from the links (`countLinksByCollection`), so there's one source of truth.
 - **Dependency direction:** `links` imports `collections` (the picker, `useCollections`), never
   the reverse. Screens combine both (e.g. Home passes each collection's count to `CollectionRow`).
-- **Icons and colors are fixed sets**: `COLLECTION_ICONS` (Material Symbols) in the collections
-  feature and `collectionColors` in the theme. Stored values outside them fall back on load.
+- **Icons and colors are fixed sets**: `COLLECTION_ICONS` in the collections feature (every Lucide icon
+  since 0009; older Material Symbols names are mapped on load) and
+  `collectionColors` in the theme. Stored values outside them fall back on load.
 - **Creating a collection from the picker**: navigation can't return a value, so the picker
   registers a one-shot callback (`whenNextCreated`) in `CollectionsProvider` before opening
   `/new-collection`. `addCollection` runs it once with the new collection, and the picker applies

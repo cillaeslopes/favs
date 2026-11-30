@@ -31,14 +31,14 @@ describe('useCollections', () => {
     const created = await act(() =>
       result.current.addCollection({
         name: 'Recipes',
-        icon: 'restaurant',
+        icon: 'utensils',
         color: 'red',
         groupId: 'g1',
       }),
     );
 
     expect(created).toEqual(
-      expect.objectContaining({ name: 'Recipes', icon: 'restaurant', color: 'red', groupId: 'g1' }),
+      expect.objectContaining({ name: 'Recipes', icon: 'utensils', color: 'red', groupId: 'g1' }),
     );
     expect(result.current.collections).toEqual([created]);
     expect(await loadCollections()).toEqual({ collections: [created], groups: [group] });
@@ -103,7 +103,7 @@ describe('useCollections', () => {
     await act(async () => {
       const attempt = result.current.addCollection({
         name: ' recipes ',
-        icon: 'code',
+        icon: 'laptop',
         color: 'red',
       });
       await expect(attempt).rejects.toBeInstanceOf(DuplicateCollectionNameError);
@@ -136,13 +136,13 @@ describe('useCollections', () => {
     );
 
     const updated = await act(() =>
-      result.current.updateCollection(one.id, { name: 'Uno', icon: 'code', color: 'red' }),
+      result.current.updateCollection(one.id, { name: 'Uno', icon: 'laptop', color: 'red' }),
     );
 
     expect(updated).toEqual({
       id: one.id,
       name: 'Uno',
-      icon: 'code',
+      icon: 'laptop',
       color: 'red',
       createdAt: one.createdAt,
     });

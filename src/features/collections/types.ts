@@ -1,11 +1,11 @@
-import type { IconName } from '@/components/ui';
+import type { CollectionIconName } from './icons';
 import type { CollectionColor } from '@/theme';
 
 export type Collection = {
   id: string;
   name: string;
-  /** One of `COLLECTION_ICONS`. */
-  icon: IconName;
+  /** A Lucide icon name; picked from `COLLECTION_ICON_CHOICES`. */
+  icon: CollectionIconName;
   color: CollectionColor;
   /** The group it belongs to, if any. */
   groupId?: string;
@@ -22,7 +22,7 @@ export type CollectionGroup = {
 /** What the new-collection form saves. Id and date are filled in by `createCollection`. */
 export type NewCollection = {
   name: string;
-  icon: IconName;
+  icon: CollectionIconName;
   color: CollectionColor;
   groupId?: string;
 };

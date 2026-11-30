@@ -4,8 +4,8 @@ import { buildExport, exportFileName, parseImport, planImport } from '../service
 import type { SavedLink } from '../types';
 
 const collections: Collection[] = [
-  { id: 'c1', name: 'Recipes', icon: 'restaurant', color: 'red', groupId: 'g1', createdAt: '' },
-  { id: 'c2', name: 'Reading', icon: 'menu_book', color: 'green', createdAt: '' },
+  { id: 'c1', name: 'Recipes', icon: 'utensils', color: 'red', groupId: 'g1', createdAt: '' },
+  { id: 'c2', name: 'Reading', icon: 'book-open', color: 'green', createdAt: '' },
 ];
 const groups = [{ id: 'g1', name: 'Weekend' }];
 
@@ -38,8 +38,8 @@ describe('buildExport', () => {
         createdAt: '2026-11-20T09:00:00.000Z',
         imageUrl: 'https://example.com/bread.jpg',
         collections: [
-          { name: 'Recipes', icon: 'restaurant', color: 'red', group: 'Weekend' },
-          { name: 'Reading', icon: 'menu_book', color: 'green' },
+          { name: 'Recipes', icon: 'utensils', color: 'red', group: 'Weekend' },
+          { name: 'Reading', icon: 'book-open', color: 'green' },
         ],
       },
       {

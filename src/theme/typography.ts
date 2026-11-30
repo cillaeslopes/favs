@@ -13,17 +13,20 @@ import materialSymbols from 'expo-symbols/androidWeights/regular';
 export const FontFamily = {
   display: 'Chilanka-Regular',
   meta: 'Kedebideri-Regular',
+  /** Lucide's icon font, for collection icons (each icon is a character). */
+  icons: 'lucide',
 } as const;
 
 /**
  * Fonts loaded at startup by `useFonts` in the root layout, before the splash screen hides.
- * Includes the Material Symbols font that `expo-symbols` renders icons with on Android, so icons
- * don't appear empty while it loads.
+ * Includes the icon fonts, the Material Symbols font that `expo-symbols` renders UI icons with on
+ * Android and Lucide's for collection icons, so icons don't appear empty while they load.
  */
 export const fontAssets = {
   [FontFamily.display]: require('../../assets/fonts/Chilanka-Regular.ttf'),
   [FontFamily.meta]: require('../../assets/fonts/Kedebideri-Regular.ttf'),
   [materialSymbols.name]: materialSymbols.font,
+  [FontFamily.icons]: require('lucide-static/font/lucide.ttf'),
 };
 
 /**
