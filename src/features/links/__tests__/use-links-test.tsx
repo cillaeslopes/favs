@@ -6,6 +6,7 @@ import { LinksProvider, useLink, useLinks, useStoredLinks } from '../hooks/use-l
 import { deleteStoredImage } from '../services/link-image';
 import { loadLinks, saveLinks } from '../services/links-storage';
 import type { NewLink, SavedLink } from '../types';
+import { palette } from '@/theme';
 
 jest.mock('../services/link-image', () => ({
   ...jest.requireActual('../services/link-image'),
@@ -37,7 +38,7 @@ describe('useLinks', () => {
       result.current.addLink({
         url: 'https://example.com/new',
         title: 'New one',
-        placeholderColor: 'teal',
+        placeholderColor: palette.teal,
       }),
     );
 
@@ -54,7 +55,7 @@ describe('useLinks', () => {
         result.current.addLink({
           url: 'https://example.com/new',
           title: 'New one',
-          placeholderColor: 'teal',
+          placeholderColor: palette.teal,
         }),
       ).rejects.toThrow('disk full');
     });
@@ -69,7 +70,7 @@ describe('updating and deleting', () => {
     title: 'With a photo',
     url: 'https://example.com/pic',
     imageUrl: 'file:///documents/link-images/pic.jpg',
-    placeholderColor: 'pink',
+    placeholderColor: palette.pink,
     tags: ['keep'],
     createdAt: '2026-11-21T09:00:00Z',
   };
@@ -78,7 +79,7 @@ describe('updating and deleting', () => {
     url: stored.url,
     title: stored.title,
     imageUrl: stored.imageUrl,
-    placeholderColor: 'pink',
+    placeholderColor: palette.pink,
   };
 
   beforeEach(() => AsyncStorage.clear());
@@ -93,7 +94,7 @@ describe('updating and deleting', () => {
         url: 'https://example.com/new',
         title: 'Renamed',
         imageUrl: 'https://example.com/new.png',
-        placeholderColor: 'blue',
+        placeholderColor: palette.blue,
       }),
     );
 
@@ -102,7 +103,7 @@ describe('updating and deleting', () => {
       url: 'https://example.com/new',
       title: 'Renamed',
       imageUrl: 'https://example.com/new.png',
-      placeholderColor: 'blue',
+      placeholderColor: palette.blue,
     });
     expect(result.current.links).toEqual([existing, updated]);
     expect(await loadLinks()).toEqual([existing, updated]);

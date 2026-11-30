@@ -12,6 +12,7 @@ import {
   mockGroups,
 } from '@/features/collections';
 import { i18n } from '@/i18n';
+import { isPlaceholderColor, palette } from '@/theme';
 
 import { LinkForm } from '../components/link-form';
 import { LinksProvider, useLinks } from '../hooks/use-links';
@@ -606,9 +607,8 @@ describe('<LinkForm />', () => {
       await waitFor(() => expect(onSaved).toHaveBeenCalled());
       const saved: SavedLink = onSaved.mock.calls[0][0];
       expect(saved.imageUrl).toBeUndefined();
-      expect(['red', 'tangerine', 'pink', 'green', 'teal', 'blue']).toContain(
-        saved.placeholderColor,
-      );
+      // Any color, as `#RRGGBB`.
+      expect(isPlaceholderColor(saved.placeholderColor)).toBe(true);
     });
   });
 
@@ -618,7 +618,7 @@ describe('<LinkForm />', () => {
       title: 'My calm notes',
       url: 'https://example.com/calm',
       imageUrl: 'https://example.com/saved.png',
-      placeholderColor: 'teal',
+      placeholderColor: palette.teal,
       tags: ['design'],
       createdAt: '2026-11-20T09:00:00Z',
     };

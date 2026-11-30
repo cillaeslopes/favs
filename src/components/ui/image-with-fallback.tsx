@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { PlaceholderColor } from '@/theme';
+import { DEFAULT_PLACEHOLDER_COLOR, type PlaceholderColor } from '@/theme';
 
 import { EmptyImage } from './empty-image';
 
@@ -30,7 +30,7 @@ export function ImageWithFallback({
   source,
   style,
   contentFit = 'cover',
-  placeholderColor = 'red',
+  placeholderColor = DEFAULT_PLACEHOLDER_COLOR,
   accessibilityLabel,
   testID,
 }: ImageWithFallbackProps) {

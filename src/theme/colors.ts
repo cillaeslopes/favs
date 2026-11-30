@@ -39,24 +39,63 @@ export const colors = {
 export type ColorToken = keyof typeof colors;
 
 /**
- * Fill colors of the star shown when a link has no image. Each link keeps one, picked at random.
- * They exclude the logo colors (primary purple, accent yellow): the star's outline is the accent.
+ * Fill color of the star shown when a link has no image: any color, as `#RRGGBB`. Each link keeps
+ * one, picked at random when it's created. The star's accent (yellow) outline keeps it visible
+ * whatever the fill.
  */
-export const placeholderColors = {
+export type PlaceholderColor = `#${string}`;
+
+/** For images without a link (no color of their own). */
+export const DEFAULT_PLACEHOLDER_COLOR: PlaceholderColor = palette.red;
+
+/**
+ * Star colors links had before any color could be used, by name. Saved links still have them:
+ * `toPlaceholderColor` reads them as their exact color. Never remove an entry.
+ */
+const LEGACY_PLACEHOLDER_COLORS: Readonly<Record<string, PlaceholderColor>> = {
   red: palette.red,
   tangerine: palette.tangerine,
   pink: palette.pink,
   green: palette.green,
   teal: palette.teal,
   blue: palette.blue,
-} as const;
+};
 
-export type PlaceholderColor = keyof typeof placeholderColors;
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+const COLOR_COUNT = 0x1000000;
 
-export const PLACEHOLDER_COLORS = Object.keys(placeholderColors) as PlaceholderColor[];
+/** `0x5e17eb` → `#5E17EB`. */
+function toHex(value: number): PlaceholderColor {
+  return `#${value.toString(16).padStart(6, '0').toUpperCase()}`;
+}
 
 export function isPlaceholderColor(value: unknown): value is PlaceholderColor {
-  return typeof value === 'string' && value in placeholderColors;
+  return typeof value === 'string' && HEX_COLOR.test(value);
+}
+
+/**
+ * A stored star color as `#RRGGBB` (uppercase): hex colors as they are, older named ones through
+ * `LEGACY_PLACEHOLDER_COLORS`. Null for anything else (the caller derives one).
+ */
+export function toPlaceholderColor(value: unknown): PlaceholderColor | null {
+  if (isPlaceholderColor(value)) return toHex(Number.parseInt(value.slice(1), 16));
+  if (
+    typeof value === 'string' &&
+    Object.prototype.hasOwnProperty.call(LEGACY_PLACEHOLDER_COLORS, value)
+  ) {
+    return LEGACY_PLACEHOLDER_COLORS[value] ?? null;
+  }
+  return null;
+}
+
+/** Any of the 16,777,216 colors, at random. `random` (0 ≤ n < 1) is injectable for tests. */
+export function randomPlaceholderColor(random: () => number = Math.random): PlaceholderColor {
+  return toHex(Math.min(Math.floor(random() * COLOR_COUNT), COLOR_COUNT - 1));
+}
+
+/** A color for a number (e.g. a hash of a link's id): the same number always gives the same color. */
+export function placeholderColorFromSeed(seed: number): PlaceholderColor {
+  return toHex(Math.abs(Math.trunc(seed)) % COLOR_COUNT);
 }
 
 /**

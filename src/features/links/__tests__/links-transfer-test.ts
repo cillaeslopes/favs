@@ -1,4 +1,5 @@
 import type { Collection } from '@/features/collections';
+import { palette } from '@/theme';
 
 import { buildExport, exportFileName, parseImport, planImport } from '../services/links-transfer';
 import type { SavedLink } from '../types';
@@ -14,7 +15,7 @@ const bread: SavedLink = {
   title: 'Bread',
   url: 'https://example.com/bread',
   imageUrl: 'https://example.com/bread.jpg',
-  placeholderColor: 'teal',
+  placeholderColor: palette.teal,
   collectionIds: ['c1', 'c2', 'gone'],
   tags: ['baking'],
   createdAt: '2026-11-20T09:00:00.000Z',

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { isPlaceholderColor } from '@/theme';
+import { toPlaceholderColor } from '@/theme';
 
 import type { SavedLink } from '../types';
 
@@ -43,9 +43,14 @@ export async function saveLinks(links: SavedLink[]): Promise<void> {
   await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored));
 }
 
-/** An unknown star color (e.g. removed from the theme) falls back to the derived one. */
+/**
+ * Star colors are kept as `#RRGGBB`: older named ones (e.g. `teal`) become their exact color, and
+ * an unreadable one is dropped, so the link falls back to the color derived from its id.
+ */
 function withoutUnknownColor(link: SavedLink): SavedLink {
-  if (link.placeholderColor === undefined || isPlaceholderColor(link.placeholderColor)) return link;
+  if (link.placeholderColor === undefined) return link;
+  const color = toPlaceholderColor(link.placeholderColor);
+  if (color) return { ...link, placeholderColor: color };
   const { placeholderColor: _unknown, ...rest } = link;
   return rest;
 }

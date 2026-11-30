@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { LINKS_STORAGE_KEY, loadLinks, saveLinks } from '../services/links-storage';
 import type { SavedLink } from '../types';
+import { palette } from '@/theme';
 
 const link: SavedLink = {
   id: 'l1',
@@ -43,11 +44,27 @@ describe('links storage', () => {
     expect(await loadLinks()).toEqual([link]);
   });
 
-  it('drops a star color the theme no longer has', async () => {
+  it("drops a star color it can't read", async () => {
     const stored = { version: 1, links: [{ ...link, placeholderColor: 'gold' }] };
     await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored));
 
     expect(await loadLinks()).toEqual([link]);
+  });
+
+  it('keeps star colors as #RRGGBB: named ones from before become their exact color', async () => {
+    const stored = {
+      version: 1,
+      links: [
+        { ...link, placeholderColor: 'teal' },
+        { ...link, id: 'l2', placeholderColor: palette.purple.toLowerCase() },
+      ],
+    };
+    await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored));
+
+    expect((await loadLinks()).map(({ placeholderColor }) => placeholderColor)).toEqual([
+      palette.teal,
+      palette.purple,
+    ]);
   });
 
   it('keeps valid collections and drops invalid ones', async () => {
