@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { HeaderButton, Text } from '@/components/ui';
-import { useCollection } from '@/features/collections';
-import { AllLinks, ShareCollectionButton } from '@/features/links';
+import { DeleteCollectionButton, useCollection } from '@/features/collections';
+import { AllLinks, ShareCollectionButton, useLinks } from '@/features/links';
 import { spacing } from '@/theme';
 
 export default function CollectionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const collection = useCollection(id);
+  const { removeFromCollections } = useLinks();
   const { t } = useTranslation();
 
   // A stale link or deep link.
@@ -36,6 +37,14 @@ export default function CollectionScreen() {
                 onPress={() =>
                   router.push({ pathname: '/edit-collection/[id]', params: { id: collection.id } })
                 }
+              />
+              <DeleteCollectionButton
+                collection={collection}
+                onDeleted={(collectionId) => {
+                  router.back();
+                  // The links stay; stale collection ids on them are ignored anyway.
+                  removeFromCollections([collectionId]).catch(() => undefined);
+                }}
               />
             </View>
           ),

@@ -555,6 +555,8 @@
     "moveFailed_other": "Couldn't move the collections. Try again."
   },
   "delete": {
+    "button": "Delete collection",
+    "titleNamed": "Delete “{{name}}”?",
     "title_one": "Delete {{count, number}} collection?",
     "title_other": "Delete {{count, number}} collections?",
     "message_one": "Its links stay in Favs.",

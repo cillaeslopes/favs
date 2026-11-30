@@ -558,6 +558,8 @@
     "moveFailed_other": "Não foi possível mover as coleções. Tente de novo."
   },
   "delete": {
+    "button": "Excluir coleção",
+    "titleNamed": "Excluir “{{name}}”?",
     "title_one": "Excluir {{count, number}} coleção?",
     "title_many": "Excluir {{count, number}} coleções?",
     "title_other": "Excluir {{count, number}} coleções?",

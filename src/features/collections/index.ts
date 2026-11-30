@@ -4,6 +4,7 @@ export { CollectionIcon } from './components/collection-icon';
 export { CollectionPicker } from './components/collection-picker';
 export { CollectionRow } from './components/collection-row';
 export { CollectionsOverview } from './components/collections-overview';
+export { DeleteCollectionButton } from './components/delete-collection-button';
 export {
   CollectionsProvider,
   useCollection,
