@@ -38,7 +38,8 @@ describe('mergeCollections', () => {
       expect.objectContaining({
         name: 'Beaches',
         icon: 'tree-palm',
-        color: 'ocean',
+        // `ocean` was retired: it reads as the closest current color.
+        color: 'blue',
         groupId: 'g1',
       }),
       expect.objectContaining({ name: 'Books', icon: 'book-open', groupId: reading }),

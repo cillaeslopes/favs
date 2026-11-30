@@ -4,7 +4,14 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, Text, TextField } from '@/components/ui';
-import { COLLECTION_COLORS, collectionColors, colors, radius, spacing } from '@/theme';
+import {
+  COLLECTION_COLORS,
+  collectionColors,
+  collectionIconColors,
+  colors,
+  radius,
+  spacing,
+} from '@/theme';
 
 import { useCollectionForm } from '../hooks/use-collection-form';
 import type { Collection } from '../types';
@@ -98,7 +105,7 @@ export function CollectionForm({
                     { backgroundColor: collectionColors[color] },
                     checked && styles.swatchChecked,
                   ]}>
-                  {checked ? <Icon name="check" color="onPrimary" /> : null}
+                  {checked ? <Icon name="check" color={collectionIconColors[color]} /> : null}
                 </Pressable>
               );
             })}

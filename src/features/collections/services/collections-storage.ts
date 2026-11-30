@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { isCollectionColor } from '@/theme';
+import { DEFAULT_COLLECTION_COLOR, toCollectionColor } from '@/theme';
 
 import { DEFAULT_COLLECTION_ICON, toCollectionIcon } from '../icons';
 import type { Collection, CollectionGroup } from '../types';
@@ -69,7 +69,7 @@ function sanitize(value: CollectionShape, groupIds: Set<string>): Collection {
     id: value.id,
     name: value.name,
     icon: toCollectionIcon(value.icon) ?? DEFAULT_COLLECTION_ICON,
-    color: isCollectionColor(value.color) ? value.color : 'purple',
+    color: toCollectionColor(value.color) ?? DEFAULT_COLLECTION_COLOR,
     ...(groupId ? { groupId } : {}),
     createdAt: value.createdAt,
   };

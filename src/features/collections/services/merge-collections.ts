@@ -1,12 +1,10 @@
-import { isCollectionColor, type CollectionColor } from '@/theme';
+import { DEFAULT_COLLECTION_COLOR, toCollectionColor } from '@/theme';
 
 import { DEFAULT_COLLECTION_ICON, toCollectionIcon } from '../icons';
 import type { Collection, CollectionGroup } from '../types';
 import type { StoredCollections } from './collections-storage';
 import { createCollection, createGroup } from './create-collection';
 import { findByName, nameKey } from './names';
-
-const DEFAULT_COLOR: CollectionColor = 'purple';
 
 /** A collection described by name, e.g. in an imported file. Unknown icons and colors are fine. */
 export type CollectionSpec = {
@@ -59,7 +57,7 @@ export function mergeCollections(
         {
           name,
           icon: toCollectionIcon(spec.icon) ?? DEFAULT_COLLECTION_ICON,
-          color: isCollectionColor(spec.color) ? spec.color : DEFAULT_COLOR,
+          color: toCollectionColor(spec.color) ?? DEFAULT_COLLECTION_COLOR,
           groupId,
         },
         now,

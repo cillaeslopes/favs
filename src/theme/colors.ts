@@ -60,38 +60,93 @@ export function isPlaceholderColor(value: unknown): value is PlaceholderColor {
 }
 
 /**
- * Colors a user can give a collection. Shown as the background of the collection's icon, which is
- * drawn in `onPrimary` (white) on top.
+ * Colors a user can give a collection, in the order they're offered (around the color wheel, then
+ * the neutral). Shown as the background of the collection's icon; the icon on top takes the
+ * collection's `collectionIconColors` token.
  */
 export const collectionColors = {
-  // In the order they're offered: roughly by hue, then neutrals.
-  purple: palette.purple,
-  deepPurple: palette.deepPurple,
-  plum: palette.plum,
-  magenta: palette.magenta,
-  pink: palette.pink,
-  crimson: palette.crimson,
-  red: palette.red,
-  rust: palette.rust,
-  tangerine: palette.tangerine,
-  gold: palette.gold,
-  olive: palette.olive,
-  green: palette.green,
-  forest: palette.forest,
-  teal: palette.teal,
-  lagoon: palette.lagoon,
-  ocean: palette.ocean,
-  blue: palette.blue,
-  navy: palette.navy,
-  brown: palette.brown,
-  slate: palette.slate,
-  graphite: palette.graphite,
+  crimson: palette.collection.crimson,
+  red: palette.collection.red,
+  orange: palette.collection.orange,
+  yellow: palette.collection.yellow,
+  lime: palette.collection.lime,
+  green: palette.collection.green,
+  teal: palette.collection.teal,
+  aqua: palette.collection.aqua,
+  sky: palette.collection.sky,
+  blue: palette.collection.blue,
+  navy: palette.collection.navy,
+  purple: palette.collection.purple,
+  violet: palette.collection.violet,
+  fuchsia: palette.collection.fuchsia,
+  rose: palette.collection.rose,
+  pink: palette.collection.pink,
+  graphite: palette.collection.graphite,
 } as const;
 
 export type CollectionColor = keyof typeof collectionColors;
 
 export const COLLECTION_COLORS = Object.keys(collectionColors) as CollectionColor[];
 
+/**
+ * The token to draw on top of each collection color (its icon, a check mark…): white on the dark
+ * colors, ink on the light ones, whichever contrasts more (≥ 3:1).
+ */
+export const collectionIconColors = {
+  crimson: 'onPrimary',
+  red: 'onPrimary',
+  orange: 'onAccent',
+  yellow: 'onAccent',
+  lime: 'onAccent',
+  green: 'onPrimary',
+  teal: 'onPrimary',
+  aqua: 'onAccent',
+  sky: 'onAccent',
+  blue: 'onPrimary',
+  navy: 'onPrimary',
+  purple: 'onPrimary',
+  violet: 'onPrimary',
+  fuchsia: 'onPrimary',
+  rose: 'onPrimary',
+  pink: 'onAccent',
+  graphite: 'onPrimary',
+} as const satisfies Record<CollectionColor, ColorToken>;
+
+export const DEFAULT_COLLECTION_COLOR: CollectionColor = 'purple';
+
+/**
+ * Colors collections had before the current set, and the current color each became (the closest
+ * in hue). Saved collections and older `.fav` exports still use them. Never remove an entry.
+ */
+const LEGACY_COLLECTION_COLORS: Readonly<Record<string, CollectionColor>> = {
+  deepPurple: 'purple',
+  plum: 'purple',
+  magenta: 'fuchsia',
+  rust: 'red',
+  tangerine: 'orange',
+  gold: 'yellow',
+  olive: 'green',
+  forest: 'green',
+  lagoon: 'teal',
+  ocean: 'blue',
+  brown: 'graphite',
+  slate: 'graphite',
+};
+
+const has = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key);
+
 export function isCollectionColor(value: unknown): value is CollectionColor {
-  return typeof value === 'string' && value in collectionColors;
+  return typeof value === 'string' && has(collectionColors, value);
+}
+
+/**
+ * A stored or imported color as a current one: current names as they are, older ones through
+ * `LEGACY_COLLECTION_COLORS`. Null for anything else (the caller falls back to the default).
+ */
+export function toCollectionColor(value: unknown): CollectionColor | null {
+  if (isCollectionColor(value)) return value;
+  if (typeof value === 'string' && has(LEGACY_COLLECTION_COLORS, value)) {
+    return LEGACY_COLLECTION_COLORS[value] ?? null;
+  }
+  return null;
 }

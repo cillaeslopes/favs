@@ -23,6 +23,12 @@ were mock data until now.
 - **Icons and colors are fixed sets**: `COLLECTION_ICONS` in the collections feature (every Lucide icon
   since 0009; older Material Symbols names are mapped on load) and
   `collectionColors` in the theme. Stored values outside them fall back on load.
+- **Collection colors are vivid and far apart** (since 2026-11-30): 17 hues around the color wheel,
+  as saturated as screens show at each lightness, plus one dark neutral (`palette.collection`).
+  Every pair is at least 0.1 apart in OKLab, and the icon on each color reaches ≥ 3:1: white on
+  the deep colors, ink on the light ones (`collectionIconColors`). Tests check both. Colors from
+  the earlier set are read as their closest current color (`toCollectionColor`); unknown ones
+  fall back to purple.
 - **Creating a collection from the picker**: navigation can't return a value, so the picker
   registers a one-shot callback (`whenNextCreated`) in `CollectionsProvider` before opening
   `/new-collection`. `addCollection` runs it once with the new collection, and the picker applies

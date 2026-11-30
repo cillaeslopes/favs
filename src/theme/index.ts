@@ -11,8 +11,11 @@ export { palette } from './palette';
 export {
   COLLECTION_COLORS,
   collectionColors,
+  collectionIconColors,
   colors,
+  DEFAULT_COLLECTION_COLOR,
   isCollectionColor,
+  toCollectionColor,
   isPlaceholderColor,
   PLACEHOLDER_COLORS,
   placeholderColors,

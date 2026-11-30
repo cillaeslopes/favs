@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import {
   collectionColors,
+  collectionIconColors,
   FontFamily,
   radius,
   type CollectionColor,
@@ -18,12 +19,19 @@ export type CollectionIconProps = {
   size?: number;
 };
 
-/** A collection's icon: white Lucide symbol on a rounded square in the collection's color. */
+/**
+ * A collection's icon: Lucide symbol on a rounded square in the collection's color, white or ink
+ * (whichever contrasts with that color).
+ */
 export function CollectionIcon({ icon, color, size = 44 }: CollectionIconProps) {
   return (
     <View
       style={[styles.box, { width: size, height: size, backgroundColor: collectionColors[color] }]}>
-      <CollectionGlyph icon={icon} size={Math.round(size / 2)} color="onPrimary" />
+      <CollectionGlyph
+        icon={icon}
+        size={Math.round(size / 2)}
+        color={collectionIconColors[color]}
+      />
     </View>
   );
 }
