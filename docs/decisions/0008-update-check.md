@@ -32,6 +32,11 @@ build: the EAS API needs a secret token, which can't ship inside the app.
   opens. **A failed check counts as up to date**: no connection or a missing file isn't something
   the user can act on, so no error is shown.
 
+- **On launch**, once the first screen shows, the app checks the same way and, when a newer build
+  exists, shows a dialog ("New version available", Later / Download) that opens the APK link.
+  Once per launch; silent when up to date, when the check fails and in Expo Go
+  (`useUpdatePrompt`).
+
 ## Releasing a build
 
 1. `npx eas-cli@latest build --platform android --profile preview`

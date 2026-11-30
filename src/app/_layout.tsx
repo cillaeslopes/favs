@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { AppState, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { useUpdatePrompt } from '@/features/about';
 import { useBackupReminderResponse } from '@/features/backup';
 import { CollectionsProvider, useStoredCollections } from '@/features/collections';
 import { LinksProvider, useStoredLinks } from '@/features/links';
@@ -50,6 +51,7 @@ export default function RootLayout() {
     }
   }, [ready]);
   useBackupReminderResponse(ready);
+  useUpdatePrompt(ready);
 
   if (!ready || storedLinks === null || storedCollections === null) {
     return null;

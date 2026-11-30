@@ -8,5 +8,10 @@
   "download": "Download",
   "downloadFailed": "Couldn't open the download. Try again.",
   "footer": "Favs {{version}}",
-  "footerHint": "Opens the app version and updates"
+  "footerHint": "Opens the app version and updates",
+  "prompt": {
+    "title": "New version available",
+    "message": "Version {{version}} of Favs is ready to download.",
+    "later": "Later"
+  }
 }
