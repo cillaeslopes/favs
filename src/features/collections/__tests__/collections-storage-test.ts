@@ -77,7 +77,7 @@ describe('collections storage', () => {
       groups: [group],
       collections: [
         // A Lucide icon removed from the choices.
-        { ...collection, id: 'c1', icon: 'anchor' },
+        { ...collection, id: 'c1', icon: 'castle' },
         // Pre-Lucide Material names: one whose match isn't offered, one with no match at all.
         { ...collection, id: 'c2', icon: 'code' },
         { ...collection, id: 'c3', icon: 'rocket_launch' },

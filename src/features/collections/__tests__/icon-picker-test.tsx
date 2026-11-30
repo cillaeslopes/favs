@@ -81,8 +81,8 @@ describe('<IconPicker />', () => {
   it('only offers the icon choices', async () => {
     await renderPicker();
 
-    // `anchor` is a Lucide icon, but not one of the choices.
-    await fireEvent.changeText(screen.getByLabelText('Search icons'), 'anchor');
+    // `castle` is a Lucide icon, but not one of the choices.
+    await fireEvent.changeText(screen.getByLabelText('Search icons'), 'castle');
 
     expect(screen.getByText('No icons match.')).toBeTruthy();
   });

@@ -86,6 +86,8 @@ describe('collection icons and colors', () => {
     // Pre-Lucide Material names.
     expect(toCollectionIcon('restaurant')).toBe('utensils');
     expect(toCollectionIcon('music_note')).toBe('eighth-notes');
+    // `shirt` is offered again (Clothing): the old `checkroom` gets it back.
+    expect(toCollectionIcon('checkroom')).toBe('shirt');
     // Component-style names.
     expect(toCollectionIcon('PawPrint')).toBe('paw-print');
     expect(toCollectionIcon('Gamepad2')).toBe('gamepad-2');
@@ -97,12 +99,12 @@ describe('collection icons and colors', () => {
 
   it('give no icon for one that is no longer offered, under any of its names', () => {
     // A Lucide icon that isn't (or is no longer) in the groups.
-    expect(toCollectionIcon('anchor')).toBeNull();
-    expect(toCollectionIcon('Anchor')).toBeNull();
+    expect(toCollectionIcon('castle')).toBeNull();
+    expect(toCollectionIcon('Castle')).toBeNull();
     // Pre-Lucide names whose Lucide match isn't offered.
     expect(toCollectionIcon('code')).toBeNull();
     expect(toCollectionIcon('eco')).toBeNull();
-    expect(isCollectionIcon('anchor')).toBe(false);
+    expect(isCollectionIcon('castle')).toBe(false);
     expect(toCollectionIcon('not-an-icon')).toBeNull();
     expect(toCollectionIcon('toString')).toBeNull();
     expect(toCollectionIcon(42)).toBeNull();
@@ -113,7 +115,7 @@ describe('collection icons and colors', () => {
     expect(glyphs.size).toBe(COLLECTION_ICON_CHOICES.length);
     expect(getIconGlyph('no-such-icon')).toBe(getIconGlyph('folder'));
     // A real Lucide icon that isn't offered draws a folder too.
-    expect(getIconGlyph('anchor')).toBe(getIconGlyph('folder'));
+    expect(getIconGlyph('castle')).toBe(getIconGlyph('folder'));
   });
 
   it("have Lucide's keywords for search", () => {

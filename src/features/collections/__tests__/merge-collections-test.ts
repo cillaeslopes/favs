@@ -53,7 +53,7 @@ describe('mergeCollections', () => {
       current,
       [
         { name: 'Old', icon: 'eco', color: 'green' },
-        { name: 'Removed', icon: 'anchor', color: 'blue' },
+        { name: 'Removed', icon: 'castle', color: 'blue' },
       ],
       now,
     );
