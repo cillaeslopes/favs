@@ -16,7 +16,7 @@ import { useOpenLink } from '../hooks/use-open-link';
 import { getDomain } from '../services/get-domain';
 import { placeholderColorOf } from '../services/placeholder-color';
 import type { SavedLink } from '../types';
-import { SWIPE_ACTION_THRESHOLD, SwipeAction } from './swipe-action';
+import { SWIPE_ACTION_THRESHOLD, SWIPE_START_DISTANCE, SwipeAction } from './swipe-action';
 import { TagChip } from './tag-chip';
 
 const MAX_TAGS = 3;
@@ -119,6 +119,9 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
       enabled={!selecting}
       leftThreshold={SWIPE_ACTION_THRESHOLD}
       rightThreshold={SWIPE_ACTION_THRESHOLD}
+      // Don't take vertical scrolls that drift a little sideways.
+      dragOffsetFromLeft={SWIPE_START_DISTANCE}
+      dragOffsetFromRight={-SWIPE_START_DISTANCE}
       overshootLeft={false}
       overshootRight={false}
       onSwipeableOpen={swiped}

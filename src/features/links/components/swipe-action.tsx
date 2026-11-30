@@ -5,7 +5,13 @@ import { Icon, Text, type IconName } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
 /** How far a card must be swiped for its action to run on release (dp). */
-export const SWIPE_ACTION_THRESHOLD = 96;
+export const SWIPE_ACTION_THRESHOLD = 120;
+
+/**
+ * How far a finger must move sideways before a card starts to swipe (dp). Large enough that a
+ * vertical scroll, which drifts a little sideways, is taken by the list first.
+ */
+export const SWIPE_START_DISTANCE = 30;
 
 const ICON_SIZE = 24;
 

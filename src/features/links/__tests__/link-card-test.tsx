@@ -351,6 +351,16 @@ describe('<LinkCard />', () => {
       expect(swipeableClose).toHaveBeenCalledTimes(1);
     });
 
+    it('starts swiping only after a clear sideways move, and runs an action only past the threshold', async () => {
+      await renderCard();
+
+      const swipeable = screen.getByTestId(`swipeable-${link.id}`);
+      expect(swipeable).toHaveProp('dragOffsetFromLeft', 30);
+      expect(swipeable).toHaveProp('dragOffsetFromRight', -30);
+      expect(swipeable).toHaveProp('leftThreshold', 120);
+      expect(swipeable).toHaveProp('rightThreshold', 120);
+    });
+
     it("can't be swiped while selecting", async () => {
       await render(
         <SafeAreaProvider initialMetrics={metrics}>
