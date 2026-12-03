@@ -52,6 +52,9 @@ export default function CollectionScreen() {
       />
       <AllLinks
         collectionId={collection.id}
+        onAdd={() =>
+          router.push({ pathname: '/add-link', params: { collectionId: collection.id } })
+        }
         onEdit={(link) => router.push({ pathname: '/edit-link/[id]', params: { id: link.id } })}
       />
     </>

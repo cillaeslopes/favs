@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -43,8 +43,16 @@ function Layout() {
   );
 }
 
+/** Stands in for the Add link screen, to check where the page navigates. */
+function AddLinkStub() {
+  return null;
+}
+
 async function openAt(url: string) {
-  await renderRouter({ _layout: Layout, 'collection/[id]': CollectionScreen }, { initialUrl: url });
+  await renderRouter(
+    { _layout: Layout, 'collection/[id]': CollectionScreen, 'add-link': AddLinkStub },
+    { initialUrl: url },
+  );
 }
 
 describe('<CollectionScreen />', () => {
@@ -57,6 +65,15 @@ describe('<CollectionScreen />', () => {
     expect(await screen.findByLabelText(/^Sourdough, example\.com, /)).toBeTruthy();
     expect(screen.getByText('1 link')).toBeTruthy();
     expect(screen.queryByLabelText(/^Beach guide, example\.com, /)).toBeNull();
+  });
+
+  it('adds a link to the collection: opens Add link with it selected', async () => {
+    await openAt('/collection/c1');
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Add link' }));
+
+    expect(screen).toHavePathname('/add-link');
+    expect(screen).toHaveSearchParams({ collectionId: 'c1' });
   });
 
   it('says so when the collection no longer exists', async () => {

@@ -71,13 +71,19 @@ async function renderForm(
     link,
     links = [],
     withNewCollectionScreen = false,
-  }: { link?: SavedLink; links?: SavedLink[]; withNewCollectionScreen?: boolean } = {},
+    initialCollectionIds,
+  }: {
+    link?: SavedLink;
+    links?: SavedLink[];
+    withNewCollectionScreen?: boolean;
+    initialCollectionIds?: string[];
+  } = {},
 ) {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <CollectionsProvider initialData={sampleCollections}>
         <LinksProvider initialLinks={links}>
-          <LinkForm link={link} onSaved={onSaved} />
+          <LinkForm link={link} initialCollectionIds={initialCollectionIds} onSaved={onSaved} />
           <SavedTitles />
           {/* Stands in for the screen "New collection" navigates to (the push is mocked). */}
           {withNewCollectionScreen ? <CollectionForm onSaved={jest.fn()} /> : null}
@@ -740,6 +746,22 @@ describe('<LinkForm />', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(onSaved.mock.calls[0][0].collectionIds).toHaveLength(1);
+  });
+
+  it('starts in the collection it was opened from, and saves the link there', async () => {
+    mockPage();
+    const onSaved = jest.fn();
+    await renderForm(onSaved, { initialCollectionIds: ['c1'] });
+
+    // Already selected: its chip shows, and it can still be removed.
+    expect(screen.getByRole('button', { name: 'Remove from Recipes to try' })).toBeTruthy();
+    await enterUrl('example.com/calm');
+    await waitFor(() => expect(titleField().props.value).toBe('Designing calm interfaces'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ collectionIds: ['c1'] })),
+    );
   });
 
   it('chooses collections before saving, and saves them with the link', async () => {

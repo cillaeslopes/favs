@@ -139,6 +139,51 @@ describe('<AllLinks />', () => {
     expect(screen.getByText('No links in this collection yet.')).toBeTruthy();
   });
 
+  describe('add button', () => {
+    async function renderCollection(collectionId: string, onAdd = jest.fn()) {
+      await render(
+        <SafeAreaProvider initialMetrics={metrics}>
+          <CollectionsProvider initialData={sampleCollections}>
+            {/* The first link is in c3; c1 has none. */}
+            <LinksProvider initialLinks={[{ ...links[0], collectionIds: ['c3'] }, links[1]]}>
+              <AllLinks onEdit={jest.fn()} collectionId={collectionId} onAdd={onAdd} />
+            </LinksProvider>
+          </CollectionsProvider>
+        </SafeAreaProvider>,
+      );
+      return onAdd;
+    }
+
+    it('adds a link from the list, when given `onAdd`', async () => {
+      const onAdd = await renderCollection('c3');
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Add link' }));
+
+      expect(onAdd).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows on an empty collection too', async () => {
+      await renderCollection('c1');
+
+      expect(screen.getByText('No links in this collection yet.')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Add link' })).toBeTruthy();
+    });
+
+    it('hides while selecting', async () => {
+      await renderCollection('c3');
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Select' }));
+
+      expect(screen.queryByRole('button', { name: 'Add link' })).toBeNull();
+    });
+
+    it("isn't there without `onAdd`", async () => {
+      await renderAllLinks();
+
+      expect(screen.queryByRole('button', { name: 'Add link' })).toBeNull();
+    });
+  });
+
   it('shows an empty state', async () => {
     await renderAllLinks([]);
 

@@ -3,6 +3,7 @@
   "count_other": "{{count, number}} links",
   "empty": "No saved links yet.",
   "actions": {
+    "addLink": "Add link",
     "delete": "Delete",
     "addToCollection": "Add to collection",
     "addToCollectionFailed_one": "Couldn't add the link to the collections. Try again.",

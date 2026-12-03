@@ -28,16 +28,23 @@ const PREVIEW_ASPECT_RATIO = 1.91;
 export type LinkFormProps = {
   /** The link to edit. Omit to add a new one. */
   link?: SavedLink;
+  /** Adding: collections the new link starts in, already selected (e.g. the one it's added from). */
+  initialCollectionIds?: readonly string[];
   onSaved: (link: SavedLink) => void;
   /** Height of anything above the form (e.g. the navigation header), for keyboard avoidance. */
   keyboardVerticalOffset?: number;
 };
 
 /** Form to add or edit a link: the link, its title and image (prefilled from the page), Save. */
-export function LinkForm({ link, onSaved, keyboardVerticalOffset = 0 }: LinkFormProps) {
+export function LinkForm({
+  link,
+  initialCollectionIds,
+  onSaved,
+  keyboardVerticalOffset = 0,
+}: LinkFormProps) {
   const { t } = useTranslation(['addLink', 'common']);
   const insets = useSafeAreaInsets();
-  const form = useLinkForm({ link, onSaved });
+  const form = useLinkForm({ link, initialCollectionIds, onSaved });
   const [imageSheetOpen, setImageSheetOpen] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);

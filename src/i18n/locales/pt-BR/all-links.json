@@ -4,6 +4,7 @@
   "count_other": "{{count, number}} links",
   "empty": "Nenhum link salvo ainda.",
   "actions": {
+    "addLink": "Adicionar link",
     "delete": "Excluir",
     "addToCollection": "Adicionar à coleção",
     "addToCollectionFailed_one": "Não foi possível adicionar o link às coleções. Tente de novo.",

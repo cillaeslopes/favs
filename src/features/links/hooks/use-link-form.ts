@@ -16,6 +16,8 @@ type ImageChoice = { kind: 'page' } | { kind: 'chosen'; uri: string | undefined 
 export type UseLinkFormOptions = {
   /** The link to edit. Omit to add a new one. */
   link?: SavedLink;
+  /** Adding: collections the new link starts in (e.g. the one it's added from). */
+  initialCollectionIds?: readonly string[];
   onSaved: (link: SavedLink) => void;
 };
 
@@ -32,7 +34,7 @@ export type UseLinkFormOptions = {
  * - Editing starts from the saved link as if its page had just loaded: its title and image are
  *   what an empty title falls back to and what a newly loaded page replaces.
  */
-export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
+export function useLinkForm({ link, initialCollectionIds = [], onSaved }: UseLinkFormOptions) {
   const { addLink, updateLink } = useLinks();
 
   const [url, setUrl] = useState(link?.url ?? '');
@@ -52,7 +54,9 @@ export function useLinkForm({ link, onSaved }: UseLinkFormOptions) {
   /** The user's image choice. It wins over any page's image, including "no image". */
   const [imageChoice, setImageChoice] = useState<ImageChoice>({ kind: 'page' });
   const image = imageChoice.kind === 'page' ? metadata.imageUrl : imageChoice.uri;
-  const [collectionIds, setCollectionIds] = useState<string[]>(link?.collectionIds ?? []);
+  const [collectionIds, setCollectionIds] = useState<string[]>(
+    () => link?.collectionIds ?? [...initialCollectionIds],
+  );
   const [tags, setTags] = useState<string[]>(link?.tags ?? []);
   const [placeholderColor] = useState(() =>
     link ? placeholderColorOf(link) : pickPlaceholderColor(),

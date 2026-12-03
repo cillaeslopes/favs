@@ -3,7 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ActionBar, actionBarButtonStyle, Button, SelectionToolbar, Text } from '@/components/ui';
+import {
+  ActionBar,
+  actionBarButtonStyle,
+  Button,
+  Fab,
+  FAB_SIZE,
+  SelectionToolbar,
+  Text,
+} from '@/components/ui';
 import { CollectionPicker } from '@/features/collections';
 import { useLeaveSelectionOnBack, useSelection } from '@/hooks/use-selection';
 import { spacing } from '@/theme';
@@ -21,6 +29,11 @@ export type AllLinksProps = {
   collectionId?: string;
   /** Only the links with this tag. */
   tag?: string;
+  /**
+   * Shows an add-link button (the same as Home's) that calls this, e.g. to add a link to the
+   * collection on screen. Hidden while selecting.
+   */
+  onAdd?: () => void;
 };
 
 /**
@@ -28,7 +41,7 @@ export type AllLinksProps = {
  * long press on a card starts selection; the selected links can then be deleted or added to a
  * collection.
  */
-export function AllLinks({ onEdit, collectionId, tag }: AllLinksProps) {
+export function AllLinks({ onEdit, collectionId, tag, onAdd }: AllLinksProps) {
   const { t } = useTranslation(['allLinks', 'common']);
   const insets = useSafeAreaInsets();
   const { links, deleteLinks, addToCollections } = useLinks();
@@ -80,16 +93,32 @@ export function AllLinks({ onEdit, collectionId, tag }: AllLinksProps) {
     ]);
   }
 
+  const addButton =
+    onAdd && !selection.active ? (
+      <Fab
+        icon="add_link"
+        accessibilityLabel={t('actions.addLink')}
+        onPress={onAdd}
+        style={[
+          styles.fab,
+          { bottom: insets.bottom + spacing.xl, right: spacing.xl + insets.right },
+        ]}
+      />
+    ) : null;
+
   if (sorted.length === 0) {
     return (
-      <View style={styles.empty}>
-        <Text color="textSecondary">
-          {collectionId !== undefined
-            ? t('emptyCollection')
-            : tag !== undefined
-              ? t('emptyTag')
-              : t('empty')}
-        </Text>
+      <View style={styles.screen}>
+        <View style={styles.empty}>
+          <Text color="textSecondary">
+            {collectionId !== undefined
+              ? t('emptyCollection')
+              : tag !== undefined
+                ? t('emptyTag')
+                : t('empty')}
+          </Text>
+        </View>
+        {addButton}
       </View>
     );
   }
@@ -146,7 +175,13 @@ export function AllLinks({ onEdit, collectionId, tag }: AllLinksProps) {
         ItemSeparatorComponent={Separator}
         contentContainerStyle={[
           styles.list,
-          { paddingBottom: (selection.active ? 0 : insets.bottom) + spacing.xl },
+          {
+            paddingBottom:
+              (selection.active ? 0 : insets.bottom) +
+              spacing.xl +
+              // Room for the add button, so it never covers the last card.
+              (addButton ? FAB_SIZE + spacing.xl : 0),
+          },
         ]}
       />
 
@@ -170,6 +205,8 @@ export function AllLinks({ onEdit, collectionId, tag }: AllLinksProps) {
         </ActionBar>
       ) : null}
 
+      {addButton}
+
       {collectionPickerOpen ? (
         <CollectionPicker
           visible
@@ -192,6 +229,9 @@ const styles = StyleSheet.create({
   },
   empty: {
     padding: spacing.xl,
+  },
+  fab: {
+    position: 'absolute',
   },
   toolbar: {
     paddingHorizontal: spacing.xl,
