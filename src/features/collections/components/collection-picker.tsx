@@ -7,6 +7,7 @@ import { Button, Icon, Sheet, Text } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
 import { useCollections } from '../hooks/use-collections';
+import { groupCollections } from '../services/group-collections';
 import { CollectionIcon } from './collection-icon';
 
 const LIST_MAX_HEIGHT = 360;
@@ -22,6 +23,8 @@ export type CollectionPickerProps = {
 
 /**
  * Sheet to choose collections: a checklist of the existing ones, "New collection" and "Done".
+ * Collections are listed like on the Collections page: under each group (A→Z), then the ones
+ * without a group, each A→Z.
  * "New collection" opens the new-collection screen; once that collection is created, `onDone`
  * receives the checked collections plus the new one. Leaving that screen without creating
  * applies nothing.
@@ -35,7 +38,7 @@ export function CollectionPicker({
   onDone,
 }: CollectionPickerProps) {
   const { t } = useTranslation('collections');
-  const { collections, whenNextCreated } = useCollections();
+  const { collections, groups, whenNextCreated } = useCollections();
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(initialSelected));
 
   function toggle(id: string) {
@@ -47,8 +50,15 @@ export function CollectionPicker({
     });
   }
 
+  const sections = groupCollections(collections, groups);
+  // A lone section of ungrouped collections needs no header.
+  const showHeaders = sections.some((section) => section.group);
+
   // Keep the list's order, not the order of the taps.
-  const checkedIds = () => collections.filter((c) => selected.has(c.id)).map((c) => c.id);
+  const checkedIds = () =>
+    sections.flatMap((section) =>
+      section.collections.filter((c) => selected.has(c.id)).map((c) => c.id),
+    );
 
   function done() {
     onClose();
@@ -73,28 +83,38 @@ export function CollectionPicker({
       {collections.length === 0 ? (
         <Text color="textSecondary">{t('picker.empty')}</Text>
       ) : (
-        <ScrollView style={styles.list}>
-          {collections.map((collection) => {
-            const checked = selected.has(collection.id);
-            return (
-              <Pressable
-                key={collection.id}
-                onPress={() => toggle(collection.id)}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked }}
-                accessibilityLabel={collection.name}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-                <CollectionIcon icon={collection.icon} color={collection.color} size={40} />
-                <Text style={styles.name} numberOfLines={1}>
-                  {collection.name}
+        <ScrollView style={styles.list} contentContainerStyle={styles.sections}>
+          {sections.map((section) => (
+            <View key={section.key}>
+              {showHeaders ? (
+                // `body`, not `eyebrow`: the eyebrow's uppercase would restyle the user's group name.
+                <Text color="textSecondary" accessibilityRole="header">
+                  {section.group?.name ?? t('list.ungrouped')}
                 </Text>
-                <Icon
-                  name={checked ? 'check_box' : 'check_box_outline_blank'}
-                  color={checked ? 'primary' : 'textSecondary'}
-                />
-              </Pressable>
-            );
-          })}
+              ) : null}
+              {section.collections.map((collection) => {
+                const checked = selected.has(collection.id);
+                return (
+                  <Pressable
+                    key={collection.id}
+                    onPress={() => toggle(collection.id)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked }}
+                    accessibilityLabel={collection.name}
+                    style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+                    <CollectionIcon icon={collection.icon} color={collection.color} size={40} />
+                    <Text style={styles.name} numberOfLines={1}>
+                      {collection.name}
+                    </Text>
+                    <Icon
+                      name={checked ? 'check_box' : 'check_box_outline_blank'}
+                      color={checked ? 'primary' : 'textSecondary'}
+                    />
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
         </ScrollView>
       )}
 
@@ -114,6 +134,9 @@ export function CollectionPicker({
 const styles = StyleSheet.create({
   list: {
     maxHeight: LIST_MAX_HEIGHT,
+  },
+  sections: {
+    gap: spacing.md,
   },
   row: {
     flexDirection: 'row',

@@ -46,6 +46,78 @@ describe('<CollectionPicker />', () => {
     expect(screen.getByRole('checkbox', { name: 'Reading list' })).not.toBeChecked();
   });
 
+  it('lists collections like the Collections page: groups A→Z, then the others, each A→Z', async () => {
+    const collection = (id: string, name: string, groupId?: string) => ({
+      id,
+      name,
+      icon: 'folder' as const,
+      color: 'purple' as const,
+      createdAt: '2026-11-01T00:00:00Z',
+      ...(groupId ? { groupId } : {}),
+    });
+    const onDone = jest.fn();
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <CollectionsProvider
+          initialData={{
+            groups: [
+              { id: 'w', name: 'Work' },
+              { id: 'h', name: 'home' },
+            ],
+            collections: [
+              collection('1', 'zines'),
+              collection('2', 'Reports', 'w'),
+              collection('3', 'Plants', 'h'),
+              collection('4', 'Apps'),
+              collection('5', 'invoices', 'w'),
+            ],
+          }}>
+          <CollectionPicker visible initialSelected={[]} onClose={jest.fn()} onDone={onDone} />
+        </CollectionsProvider>
+      </SafeAreaProvider>,
+    );
+
+    // After the sheet's own title.
+    expect(screen.getAllByRole('header').map((header) => header.props.children)).toEqual([
+      'Add to collection',
+      'home',
+      'Work',
+      'Other collections',
+    ]);
+    expect(screen.getAllByRole('checkbox').map((box) => box.props.accessibilityLabel)).toEqual([
+      'Plants',
+      'invoices',
+      'Reports',
+      'Apps',
+      'zines',
+    ]);
+
+    // Done returns the checked ones in the list's order, not the order of the taps.
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'zines' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Plants' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(onDone).toHaveBeenCalledWith(['3', '1']);
+  });
+
+  it('shows no headings when no collection is in a group', async () => {
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <CollectionsProvider
+          initialData={{
+            groups: [],
+            collections: mockCollections.map(({ groupId: _group, ...rest }) => rest),
+          }}>
+          <CollectionPicker visible initialSelected={[]} onClose={jest.fn()} onDone={jest.fn()} />
+        </CollectionsProvider>
+      </SafeAreaProvider>,
+    );
+
+    // Only the sheet's own title.
+    expect(screen.getAllByRole('header').map((header) => header.props.children)).toEqual([
+      'Add to collection',
+    ]);
+  });
+
   it('returns the checked collections in list order on Done, and closes', async () => {
     const { onDone, onClose } = await renderPicker(['c2']);
 
