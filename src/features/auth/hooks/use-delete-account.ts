@@ -36,7 +36,9 @@ export function useDeleteAccount() {
 
   /** Deletes the account; resolves to whether it was deleted. */
   async function confirm(): Promise<boolean> {
-    if (busyNow.current) return false
+    if (busyNow.current) {
+      return false
+    }
     if (!password) {
       setPasswordMissing(true)
       return false

@@ -21,9 +21,13 @@ const WEB_URL = new RegExp(
  */
 export function normalizeUrl(input: string): string | null {
   const trimmed = input.trim()
-  if (!trimmed) return null
+  if (!trimmed) {
+    return null
+  }
   // Another scheme (`mailto:`, `tel:`…) isn't a web link. `host:port` is, so a digit may follow.
-  if (!HAS_SCHEME.test(trimmed) && OTHER_SCHEME.test(trimmed)) return null
+  if (!HAS_SCHEME.test(trimmed) && OTHER_SCHEME.test(trimmed)) {
+    return null
+  }
   const candidate = HAS_SCHEME.test(trimmed) ? trimmed : `https://${trimmed}`
   return WEB_URL.test(candidate) ? candidate : null
 }
@@ -34,15 +38,25 @@ export function normalizeUrl(input: string): string | null {
  */
 export function resolveUrl(reference: string, base: string): string | null {
   const ref = reference.trim()
-  if (!ref) return null
-  if (/^https?:\/\//i.test(ref)) return normalizeUrl(ref)
-  if (/^[a-z][a-z\d+.-]*:/i.test(ref)) return null
+  if (!ref) {
+    return null
+  }
+  if (/^https?:\/\//i.test(ref)) {
+    return normalizeUrl(ref)
+  }
+  if (/^[a-z][a-z\d+.-]*:/i.test(ref)) {
+    return null
+  }
 
   const baseMatch = /^(https?:)\/\/([^/?#]+)([^?#]*)/i.exec(base)
-  if (!baseMatch) return null
+  if (!baseMatch) {
+    return null
+  }
   const [, protocol, host, basePath] = baseMatch
 
-  if (ref.startsWith('//')) return normalizeUrl(`${protocol}${ref}`)
+  if (ref.startsWith('//')) {
+    return normalizeUrl(`${protocol}${ref}`)
+  }
 
   const [refPath, suffix = ''] = splitSuffix(ref)
   const path =
@@ -66,10 +80,16 @@ function removeDotSegments(path: string): string {
   segments.forEach((segment, index) => {
     const isLast = index === segments.length - 1
     if (segment === '..') {
-      if (output.length > 1) output.pop()
-      if (isLast) output.push('')
+      if (output.length > 1) {
+        output.pop()
+      }
+      if (isLast) {
+        output.push('')
+      }
     } else if (segment === '.') {
-      if (isLast) output.push('')
+      if (isLast) {
+        output.push('')
+      }
     } else {
       output.push(segment)
     }

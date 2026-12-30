@@ -14,7 +14,9 @@ export async function fetchLinkMetadata(
   const controller = new AbortController()
   const abort = () => controller.abort()
   const timeout = setTimeout(abort, METADATA_TIMEOUT_MS)
-  if (signal?.aborted) abort()
+  if (signal?.aborted) {
+    abort()
+  }
   signal?.addEventListener('abort', abort)
 
   try {
@@ -22,13 +24,18 @@ export async function fetchLinkMetadata(
       signal: controller.signal,
       headers: { Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' },
     })
-    if (!response.ok)
+    if (!response.ok) {
       throw new Error(`Request failed with status ${response.status}`)
+    }
 
     const contentType =
       response.headers.get('content-type')?.toLowerCase() ?? ''
-    if (contentType.startsWith('image/')) return { imageUrl: url }
-    if (contentType && !contentType.includes('html')) return {}
+    if (contentType.startsWith('image/')) {
+      return { imageUrl: url }
+    }
+    if (contentType && !contentType.includes('html')) {
+      return {}
+    }
 
     // Redirects change the page URL: relative image paths resolve against the final one.
     return parseLinkMetadata(await response.text(), response.url || url)

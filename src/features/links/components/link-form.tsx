@@ -66,7 +66,9 @@ export function LinkForm({
   async function uploadImage() {
     try {
       const uri = await pickImageFromLibrary()
-      if (uri) form.chooseDeviceImage(uri)
+      if (uri) {
+        form.chooseDeviceImage(uri)
+      }
     } catch {
       Alert.alert(t('image.pickFailed'))
     }

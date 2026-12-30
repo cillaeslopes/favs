@@ -51,7 +51,9 @@ export function useLinkTransfer() {
       Alert.alert(t('transfer.import.unreadable'))
       return
     }
-    if (text === null) return
+    if (text === null) {
+      return
+    }
 
     const entries = parseImport(text)
     if (entries === null) {

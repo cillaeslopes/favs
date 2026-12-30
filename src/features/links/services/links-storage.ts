@@ -23,7 +23,9 @@ export async function loadLinks(): Promise<SavedLink[]> {
   } catch {
     return []
   }
-  if (raw === null) return []
+  if (raw === null) {
+    return []
+  }
 
   let stored: unknown
   try {
@@ -55,9 +57,13 @@ export async function saveLinks(links: SavedLink[]): Promise<void> {
  * an unreadable one is dropped, so the link falls back to the color derived from its id.
  */
 function withoutUnknownColor(link: SavedLink): SavedLink {
-  if (link.placeholderColor === undefined) return link
+  if (link.placeholderColor === undefined) {
+    return link
+  }
   const color = toPlaceholderColor(link.placeholderColor)
-  if (color) return { ...link, placeholderColor: color }
+  if (color) {
+    return { ...link, placeholderColor: color }
+  }
   const { placeholderColor: _unknown, ...rest } = link
   return rest
 }
@@ -65,8 +71,12 @@ function withoutUnknownColor(link: SavedLink): SavedLink {
 /** Collection ids must be a list of strings; anything else is dropped (the link stays). */
 function withValidCollections(link: SavedLink): SavedLink {
   const ids: unknown = link.collectionIds
-  if (ids === undefined) return link
-  if (Array.isArray(ids) && ids.every(id => typeof id === 'string')) return link
+  if (ids === undefined) {
+    return link
+  }
+  if (Array.isArray(ids) && ids.every(id => typeof id === 'string')) {
+    return link
+  }
   const { collectionIds: _invalid, ...rest } = link
   return rest
 }

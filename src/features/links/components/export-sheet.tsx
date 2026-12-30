@@ -45,8 +45,11 @@ export function ExportSheet({ visible, onClose, onExport }: ExportSheetProps) {
     setSelected(current => {
       const next = new Set(current)
       for (const id of ids) {
-        if (on) next.add(id)
-        else next.delete(id)
+        if (on) {
+          next.add(id)
+        } else {
+          next.delete(id)
+        }
       }
       return next
     })

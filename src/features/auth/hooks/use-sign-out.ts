@@ -8,7 +8,9 @@ export function useSignOut() {
   const busyNow = useRef(false)
 
   async function signOut(): Promise<boolean> {
-    if (busyNow.current) return false
+    if (busyNow.current) {
+      return false
+    }
     busyNow.current = true
     setSigningOut(true)
     try {

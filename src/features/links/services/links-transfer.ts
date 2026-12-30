@@ -52,7 +52,9 @@ export function buildExport(
     const inCollections = (link.collectionIds ?? []).flatMap(
       (id): ExportedCollection[] => {
         const collection = byId.get(id)
-        if (!collection) return []
+        if (!collection) {
+          return []
+        }
         const group =
           collection.groupId ? groupNames.get(collection.groupId) : undefined
         return [
@@ -106,7 +108,9 @@ export function parseImport(text: string): ImportedLink[] | null {
   } catch {
     return null
   }
-  if (!Array.isArray(data)) return null
+  if (!Array.isArray(data)) {
+    return null
+  }
   const links = data.flatMap((entry): ImportedLink[] => {
     const link = parseLink(entry)
     return link ? [link] : []
@@ -115,9 +119,13 @@ export function parseImport(text: string): ImportedLink[] | null {
 }
 
 function parseLink(entry: unknown): ImportedLink | null {
-  if (!isRecord(entry) || typeof entry.url !== 'string') return null
+  if (!isRecord(entry) || typeof entry.url !== 'string') {
+    return null
+  }
   const url = normalizeUrl(entry.url)
-  if (!url) return null
+  if (!url) {
+    return null
+  }
 
   const title =
     typeof entry.title === 'string' && entry.title.trim() ?
@@ -148,8 +156,9 @@ function parseLink(entry: unknown): ImportedLink | null {
           !isRecord(item) ||
           typeof item.name !== 'string' ||
           !item.name.trim()
-        )
+        ) {
           return []
+        }
         return [
           {
             name: item.name.trim(),

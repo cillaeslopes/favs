@@ -41,7 +41,9 @@ export function useBackup() {
       } catch {
         // Keep the defaults.
       }
-      if (!active) return
+      if (!active) {
+        return
+      }
       setSettings(stored)
       setLoaded(true)
     }
@@ -58,7 +60,9 @@ export function useBackup() {
     try {
       if (next.enabled && !settings.enabled) {
         const allowed = await ensureReminderPermission(t('reminder.channel'))
-        if (!allowed) return 'notificationsBlocked'
+        if (!allowed) {
+          return 'notificationsBlocked'
+        }
       }
       await scheduleBackupReminder(next, {
         title: t('reminder.title'),
@@ -74,7 +78,9 @@ export function useBackup() {
 
   /** Resolves with whether the backup file was made and handed to the share sheet. */
   async function backUpNow(): Promise<boolean> {
-    if (backingUp) return false
+    if (backingUp) {
+      return false
+    }
     setBackingUp(true)
     try {
       const now = new Date()

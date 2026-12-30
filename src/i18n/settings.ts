@@ -37,8 +37,12 @@ export function resolveDeviceLanguage(
     const code = (
       locale.languageCode ?? locale.languageTag.split('-')[0]
     ).toLowerCase()
-    if (code === 'pt') return 'pt-BR'
-    if (code === 'en') return 'en'
+    if (code === 'pt') {
+      return 'pt-BR'
+    }
+    if (code === 'en') {
+      return 'en'
+    }
   }
   return FALLBACK_LANGUAGE
 }

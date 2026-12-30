@@ -37,22 +37,33 @@ export function searchIcons<Name extends string>(
   termsOf: (icon: Name) => IconSearchTerms
 ): Name[] {
   const q = normalizeSearchText(query)
-  if (!q) return [...icons]
+  if (!q) {
+    return [...icons]
+  }
 
   const ranked: { icon: Name; rank: number; index: number }[] = []
   icons.forEach((icon, index) => {
     const { names, tags } = termsOf(icon)
     let rank = Infinity
     for (const name of names.map(normalizeSearchText)) {
-      if (name === q) rank = Math.min(rank, 0)
-      else if (startsAWord(name, q)) rank = Math.min(rank, 1)
-      else if (name.includes(q)) rank = Math.min(rank, 3)
+      if (name === q) {
+        rank = Math.min(rank, 0)
+      } else if (startsAWord(name, q)) {
+        rank = Math.min(rank, 1)
+      } else if (name.includes(q)) {
+        rank = Math.min(rank, 3)
+      }
     }
     for (const tag of tags.map(normalizeSearchText)) {
-      if (tag === q) rank = Math.min(rank, 2)
-      else if (startsAWord(tag, q)) rank = Math.min(rank, 4)
+      if (tag === q) {
+        rank = Math.min(rank, 2)
+      } else if (startsAWord(tag, q)) {
+        rank = Math.min(rank, 4)
+      }
     }
-    if (rank !== Infinity) ranked.push({ icon, rank, index })
+    if (rank !== Infinity) {
+      ranked.push({ icon, rank, index })
+    }
   })
   return ranked
     .sort(

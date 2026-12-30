@@ -15,7 +15,9 @@ Notifications.setNotificationHandler({
 })
 
 function openBackup(response: Notifications.NotificationResponse | null) {
-  if (!response || !isBackupReminder(response.notification)) return
+  if (!response || !isBackupReminder(response.notification)) {
+    return
+  }
   // Handled: don't open it again on the next start.
   Notifications.clearLastNotificationResponse()
   router.push({ pathname: '/backup', params: { now: '1' } })
@@ -28,7 +30,9 @@ function openBackup(response: Notifications.NotificationResponse | null) {
  */
 export function useBackupReminderResponse(ready: boolean) {
   useEffect(() => {
-    if (!ready) return
+    if (!ready) {
+      return
+    }
     openBackup(Notifications.getLastNotificationResponse())
     const subscription =
       Notifications.addNotificationResponseReceivedListener(openBackup)

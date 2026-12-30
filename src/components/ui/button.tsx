@@ -48,7 +48,9 @@ export function Button({
   return (
     <Pressable
       onPress={() => {
-        if (dismissesKeyboard) Keyboard.dismiss()
+        if (dismissesKeyboard) {
+          Keyboard.dismiss()
+        }
         onPress()
       }}
       disabled={disabled}

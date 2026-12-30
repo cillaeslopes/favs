@@ -39,7 +39,9 @@ function SignedIn({ user }: { user: AuthUser }) {
   const { signingOut, signOut } = useSignOut()
 
   async function confirmSignOut() {
-    if (!(await signOut())) Alert.alert(t('signedIn.signOutFailed'))
+    if (!(await signOut())) {
+      Alert.alert(t('signedIn.signOutFailed'))
+    }
   }
 
   return (
@@ -71,7 +73,9 @@ function DeleteAccount() {
 
   async function confirm() {
     // On success Firebase signs out and the screen switches to the sign-in form.
-    if (await deletion.confirm()) Alert.alert(t('delete.done'))
+    if (await deletion.confirm()) {
+      Alert.alert(t('delete.done'))
+    }
   }
 
   if (!deletion.confirming) {

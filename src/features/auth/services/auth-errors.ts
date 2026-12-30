@@ -29,7 +29,9 @@ const FIREBASE_CODES: Record<string, AuthErrorCode> = {
 
 /** Turns anything an auth request threw into an `AuthError`. Unknown failures are `unknown`. */
 export function toAuthError(error: unknown): AuthError {
-  if (error instanceof AuthError) return error
+  if (error instanceof AuthError) {
+    return error
+  }
   const code =
     typeof error === 'object' && error !== null && 'code' in error ?
       error.code

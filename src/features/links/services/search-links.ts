@@ -21,7 +21,9 @@ export function searchLinks(
   collectionNames: ReadonlyMap<string, string> = new Map()
 ): SavedLink[] {
   const words = searchWords(query)
-  if (words.length === 0) return []
+  if (words.length === 0) {
+    return []
+  }
 
   const matches = links.filter(link => {
     const haystack = searchKey(

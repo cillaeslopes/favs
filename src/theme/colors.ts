@@ -78,8 +78,9 @@ export function isPlaceholderColor(value: unknown): value is PlaceholderColor {
  * `LEGACY_PLACEHOLDER_COLORS`. Null for anything else (the caller derives one).
  */
 export function toPlaceholderColor(value: unknown): PlaceholderColor | null {
-  if (isPlaceholderColor(value))
+  if (isPlaceholderColor(value)) {
     return toHex(Number.parseInt(value.slice(1), 16))
+  }
   if (
     typeof value === 'string' &&
     Object.prototype.hasOwnProperty.call(LEGACY_PLACEHOLDER_COLORS, value)
@@ -189,7 +190,9 @@ export function isCollectionColor(value: unknown): value is CollectionColor {
  * `LEGACY_COLLECTION_COLORS`. Null for anything else (the caller falls back to the default).
  */
 export function toCollectionColor(value: unknown): CollectionColor | null {
-  if (isCollectionColor(value)) return value
+  if (isCollectionColor(value)) {
+    return value
+  }
   if (typeof value === 'string' && has(LEGACY_COLLECTION_COLORS, value)) {
     return LEGACY_COLLECTION_COLORS[value] ?? null
   }

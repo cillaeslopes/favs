@@ -65,7 +65,9 @@ export function PageCaptureModal({
   // A pending screenshot must not run after the modal closes.
   useEffect(
     () => () => {
-      if (settle.current) clearTimeout(settle.current)
+      if (settle.current) {
+        clearTimeout(settle.current)
+      }
     },
     []
   )
@@ -77,7 +79,9 @@ export function PageCaptureModal({
 
   function pageLoaded() {
     // Android also ends loading after an error: only a page that opened gets its screenshot.
-    if (step.kind !== 'shooting' || settle.current) return
+    if (step.kind !== 'shooting' || settle.current) {
+      return
+    }
     settle.current = setTimeout(
       () => void takeScreenshot(),
       SCREENSHOT_SETTLE_MS
@@ -88,7 +92,9 @@ export function PageCaptureModal({
     try {
       const uri = await captureView(frame)
       const size = frameSize.current
-      if (!size) throw new Error('The page has no size yet')
+      if (!size) {
+        throw new Error('The page has no size yet')
+      }
       setCrop(null)
       setStep({ kind: 'cropping', uri, size })
     } catch {
@@ -97,7 +103,9 @@ export function PageCaptureModal({
   }
 
   function tryAgain() {
-    if (settle.current) clearTimeout(settle.current)
+    if (settle.current) {
+      clearTimeout(settle.current)
+    }
     settle.current = null
     setCropFailed(false)
     setStep({ kind: 'shooting' })
@@ -105,7 +113,9 @@ export function PageCaptureModal({
   }
 
   async function useCrop() {
-    if (step.kind !== 'cropping' || !crop || cropping) return
+    if (step.kind !== 'cropping' || !crop || cropping) {
+      return
+    }
     setCropping(true)
     setCropFailed(false)
     try {

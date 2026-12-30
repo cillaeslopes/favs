@@ -123,9 +123,13 @@ export async function clearLanguagePreference(): Promise<void> {
  * unless the user chose a language manually. Call when the app returns to the foreground.
  */
 export async function syncWithDeviceLanguage(): Promise<void> {
-  if (manualLanguage !== null) return
+  if (manualLanguage !== null) {
+    return
+  }
   const device = getDeviceLanguage()
-  if (device !== i18n.language) await i18n.changeLanguage(device)
+  if (device !== i18n.language) {
+    await i18n.changeLanguage(device)
+  }
 }
 
 export { i18n }

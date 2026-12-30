@@ -58,12 +58,16 @@ export function useCollectionForm({
 
   function changeName(value: string) {
     setName(value)
-    if (value.trim()) setNameMissing(false)
+    if (value.trim()) {
+      setNameMissing(false)
+    }
     setNameTaken(false)
   }
 
   async function save() {
-    if (savingNow.current) return
+    if (savingNow.current) {
+      return
+    }
     const trimmed = name.trim()
     if (!trimmed) {
       setNameMissing(true)
@@ -86,8 +90,11 @@ export function useCollectionForm({
         : addCollection(draft))
       )
     } catch (error) {
-      if (error instanceof DuplicateCollectionNameError) setNameTaken(true)
-      else setSaveFailed(true)
+      if (error instanceof DuplicateCollectionNameError) {
+        setNameTaken(true)
+      } else {
+        setSaveFailed(true)
+      }
     } finally {
       savingNow.current = false
       setSaving(false)

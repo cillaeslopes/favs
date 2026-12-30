@@ -37,7 +37,9 @@ function useLanguageReady() {
 
     // Android doesn't restart the app when the device language changes: re-check on foreground.
     const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') syncWithDeviceLanguage()
+      if (state === 'active') {
+        syncWithDeviceLanguage()
+      }
     })
     return () => subscription.remove()
   }, [])

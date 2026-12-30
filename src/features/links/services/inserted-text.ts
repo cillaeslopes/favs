@@ -6,7 +6,9 @@
 export function insertedText(previous: string, next: string): string {
   let start = 0
   const maxStart = Math.min(previous.length, next.length)
-  while (start < maxStart && previous[start] === next[start]) start++
+  while (start < maxStart && previous[start] === next[start]) {
+    start++
+  }
 
   let end = 0
   const maxEnd = Math.min(previous.length, next.length) - start

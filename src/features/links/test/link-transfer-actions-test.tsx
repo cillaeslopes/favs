@@ -87,7 +87,9 @@ async function renderActions(initialLinks: SavedLink[] = links) {
 /** The sheet's Export button (the Home one has the same name and comes first). */
 function sheetExportButton() {
   const button = screen.getAllByRole('button', { name: 'Export' }).at(-1)
-  if (!button) throw new Error('No Export button')
+  if (!button) {
+    throw new Error('No Export button')
+  }
   return button
 }
 

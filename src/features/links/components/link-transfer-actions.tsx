@@ -21,7 +21,9 @@ export function LinkTransferActions() {
   const [importing, setImporting] = useState(false)
 
   async function importLinks() {
-    if (importing) return
+    if (importing) {
+      return
+    }
     setImporting(true)
     try {
       await importFromFile()

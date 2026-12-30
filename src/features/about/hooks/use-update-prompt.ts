@@ -16,14 +16,20 @@ export function useUpdatePrompt(ready: boolean) {
   const checked = useRef(false)
 
   useEffect(() => {
-    if (!ready || checked.current) return
+    if (!ready || checked.current) {
+      return
+    }
     checked.current = true
 
     async function promptIfOutdated() {
       const installed = getInstalledVersion()
-      if (installed.build === null) return
+      if (installed.build === null) {
+        return
+      }
       const latest = await fetchLatestVersion()
-      if (getUpdateStatus(installed, latest) !== 'outdated') return
+      if (getUpdateStatus(installed, latest) !== 'outdated') {
+        return
+      }
 
       const version = t('versionWithBuild', {
         name: latest.name,

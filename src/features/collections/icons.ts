@@ -747,9 +747,13 @@ function fromComponentName(name: string): string {
 
 /** A stored name as the current Lucide name it stands for, if any (before checking it's offered). */
 function toLucideName(value: string): string | undefined {
-  if (has(LEGACY_ICONS, value)) return LEGACY_ICONS[value]
+  if (has(LEGACY_ICONS, value)) {
+    return LEGACY_ICONS[value]
+  }
   const name = /^[A-Z]/.test(value) ? fromComponentName(value) : value
-  if (has(iconTags, name)) return name
+  if (has(iconTags, name)) {
+    return name
+  }
   // An alias of a renamed icon shares its font character.
   const codepoint = has(codepointOf, name) ? codepointOf[name] : undefined
   return codepoint === undefined ? undefined : nameOfCodepoint.get(codepoint)
@@ -763,8 +767,12 @@ function toLucideName(value: string): string | undefined {
  * never leaves a collection with an icon the app doesn't offer.
  */
 export function toCollectionIcon(value: unknown): CollectionIconName | null {
-  if (typeof value !== 'string') return null
-  if (isCollectionIcon(value)) return value
+  if (typeof value !== 'string') {
+    return null
+  }
+  if (isCollectionIcon(value)) {
+    return value
+  }
   const name = toLucideName(value)
   return isCollectionIcon(name) ? name : null
 }

@@ -25,7 +25,9 @@ export function ShareCollectionButton({
     links.filter(link => link.collectionIds?.includes(collection.id))
   )
 
-  if (collectionLinks.length === 0) return null
+  if (collectionLinks.length === 0) {
+    return null
+  }
 
   async function share() {
     try {

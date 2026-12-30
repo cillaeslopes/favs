@@ -14,14 +14,22 @@ export function normalizeEmail(email: string): string {
 /** What's wrong with the email, if anything (also used alone, for a password reset). */
 export function validateEmail(email: string): CredentialsErrors['email'] {
   const normalized = normalizeEmail(email)
-  if (!normalized) return 'required'
-  if (!EMAIL_PATTERN.test(normalized)) return 'invalid'
+  if (!normalized) {
+    return 'required'
+  }
+  if (!EMAIL_PATTERN.test(normalized)) {
+    return 'invalid'
+  }
   return undefined
 }
 
 function validatePassword(password: string): CredentialsErrors['password'] {
-  if (!password) return 'required'
-  if (password.length < MIN_PASSWORD_LENGTH) return 'tooShort'
+  if (!password) {
+    return 'required'
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return 'tooShort'
+  }
   return undefined
 }
 
@@ -33,7 +41,11 @@ export function validateCredentials(
   const errors: CredentialsErrors = {}
   const emailError = validateEmail(email)
   const passwordError = validatePassword(password)
-  if (emailError) errors.email = emailError
-  if (passwordError) errors.password = passwordError
+  if (emailError) {
+    errors.email = emailError
+  }
+  if (passwordError) {
+    errors.password = passwordError
+  }
   return errors
 }

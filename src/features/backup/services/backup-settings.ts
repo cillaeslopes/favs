@@ -29,8 +29,9 @@ const isInt = (value: unknown, min: number, max: number): value is number =>
  * data gives the defaults, so a bad value never breaks the Backup screen.
  */
 export function parseBackupSettings(value: unknown): BackupSettings {
-  if (typeof value !== 'object' || value === null)
+  if (typeof value !== 'object' || value === null) {
     return DEFAULT_BACKUP_SETTINGS
+  }
   const v = value as Record<string, unknown>
   const d = DEFAULT_BACKUP_SETTINGS
   const lastBackupAt =
@@ -56,7 +57,9 @@ export function parseBackupSettings(value: unknown): BackupSettings {
 
 export async function loadBackupSettings(): Promise<BackupSettings> {
   const stored = await AsyncStorage.getItem(BACKUP_SETTINGS_STORAGE_KEY)
-  if (stored === null) return DEFAULT_BACKUP_SETTINGS
+  if (stored === null) {
+    return DEFAULT_BACKUP_SETTINGS
+  }
   try {
     return parseBackupSettings(JSON.parse(stored))
   } catch {

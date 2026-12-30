@@ -26,13 +26,17 @@ export function useUpdateCheck(): {
     async function checkForUpdate() {
       try {
         const latest = await fetchLatestVersion(controller.signal)
-        if (controller.signal.aborted) return
+        if (controller.signal.aborted) {
+          return
+        }
         const status = getUpdateStatus(installed, latest)
         setCheck(
           status === 'latest' ? { state: 'latest' } : { state: status, latest }
         )
       } catch {
-        if (!controller.signal.aborted) setCheck({ state: 'latest' })
+        if (!controller.signal.aborted) {
+          setCheck({ state: 'latest' })
+        }
       }
     }
     checkForUpdate()

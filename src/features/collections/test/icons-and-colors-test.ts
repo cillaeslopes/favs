@@ -62,16 +62,20 @@ describe('collection icons and colors', () => {
       const { icons, colors } = resources[language].collections
 
       // Screen readers say these names, and search matches them.
-      for (const icon of COLLECTION_ICON_CHOICES)
+      for (const icon of COLLECTION_ICON_CHOICES) {
         expect(icons).toHaveProperty(icon)
+      }
       const { iconGroups } = resources[language].collections
-      for (const group of COLLECTION_ICON_GROUPS)
+      for (const group of COLLECTION_ICON_GROUPS) {
         expect(iconGroups).toHaveProperty(group.id)
+      }
       // No leftover names: only offered icons have one.
-      for (const icon of Object.keys(icons))
+      for (const icon of Object.keys(icons)) {
         expect(isCollectionIcon(icon)).toBe(true)
-      for (const color of COLLECTION_COLORS)
+      }
+      for (const color of COLLECTION_COLORS) {
         expect(colors).toHaveProperty(color)
+      }
     }
   )
 

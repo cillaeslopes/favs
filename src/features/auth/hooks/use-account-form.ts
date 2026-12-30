@@ -50,7 +50,9 @@ export function useAccountForm({ language }: UseAccountFormOptions) {
 
   /** Runs one request at a time; returns whether it succeeded. */
   async function request(send: () => Promise<unknown>): Promise<boolean> {
-    if (busyNow.current) return false
+    if (busyNow.current) {
+      return false
+    }
     busyNow.current = true
     setBusy(true)
     setRequestError(null)
@@ -69,7 +71,9 @@ export function useAccountForm({ language }: UseAccountFormOptions) {
   async function submit(): Promise<boolean> {
     const found = validateCredentials(email, password)
     setErrors(found)
-    if (found.email || found.password) return false
+    if (found.email || found.password) {
+      return false
+    }
     setResetSentTo(null)
     return request(() => (mode === 'signIn' ? signIn : signUp)(email, password))
   }
@@ -77,9 +81,13 @@ export function useAccountForm({ language }: UseAccountFormOptions) {
   async function resetPassword(): Promise<boolean> {
     const emailError = validateEmail(email)
     setErrors(emailError ? { email: emailError } : {})
-    if (emailError) return false
+    if (emailError) {
+      return false
+    }
     const sent = await request(() => sendPasswordReset(email, language))
-    if (sent) setResetSentTo(email.trim())
+    if (sent) {
+      setResetSentTo(email.trim())
+    }
     return sent
   }
 

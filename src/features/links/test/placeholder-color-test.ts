@@ -14,8 +14,9 @@ describe('pickPlaceholderColor', () => {
   })
 
   it('gives a #RRGGBB color', () => {
-    for (let i = 0; i < 50; i++)
+    for (let i = 0; i < 50; i++) {
       expect(isPlaceholderColor(pickPlaceholderColor())).toBe(true)
+    }
   })
 })
 

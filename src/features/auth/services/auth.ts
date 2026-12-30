@@ -24,7 +24,9 @@ export function isAuthAvailable(): boolean {
 
 function requireAuth(): Auth {
   const auth = getFirebaseAuth()
-  if (!auth) throw new AuthError('unavailable')
+  if (!auth) {
+    throw new AuthError('unavailable')
+  }
   return auth
 }
 
@@ -91,7 +93,9 @@ export function sendPasswordReset(
 export function deleteAccount(password: string): Promise<void> {
   return run(async auth => {
     const user = auth.currentUser
-    if (!user?.email) throw new AuthError('unknown')
+    if (!user?.email) {
+      throw new AuthError('unknown')
+    }
     await reauthenticateWithCredential(
       user,
       EmailAuthProvider.credential(user.email, password)
@@ -109,7 +113,9 @@ export function subscribeToAuth(
   listener: (user: AuthUser | null) => void
 ): () => void {
   const auth = getFirebaseAuth()
-  if (!auth) return () => {}
+  if (!auth) {
+    return () => {}
+  }
   return onAuthStateChanged(auth, user =>
     listener(user ? toAuthUser(user) : null)
   )

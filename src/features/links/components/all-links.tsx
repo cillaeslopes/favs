@@ -59,12 +59,17 @@ export function AllLinks({ onEdit, collectionId, tag, onAdd }: AllLinksProps) {
   useLeaveSelectionOnBack(selection)
 
   function longPressCard(link: SavedLink) {
-    if (selection.active) selection.toggle(link.id)
-    else selection.start(link.id)
+    if (selection.active) {
+      selection.toggle(link.id)
+    } else {
+      selection.start(link.id)
+    }
   }
 
   async function addSelectionToCollections(collectionIds: string[]) {
-    if (collectionIds.length === 0) return
+    if (collectionIds.length === 0) {
+      return
+    }
     const ids = [...selection.selected]
     try {
       await addToCollections(ids, collectionIds)

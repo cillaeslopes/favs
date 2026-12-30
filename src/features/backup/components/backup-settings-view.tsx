@@ -59,12 +59,16 @@ export function BackupSettingsView({
   const started = useRef(false)
 
   async function backUp() {
-    if (!(await backUpNow())) Alert.alert(t('now.failed'))
+    if (!(await backUpNow())) {
+      Alert.alert(t('now.failed'))
+    }
   }
 
   // Opened from the reminder: back up once, as soon as the settings are loaded.
   useEffect(() => {
-    if (!startNow || !loaded || started.current) return
+    if (!startNow || !loaded || started.current) {
+      return
+    }
     started.current = true
     void backUp()
   })
@@ -89,7 +93,9 @@ export function BackupSettingsView({
       value: timeDate(settings),
       mode: 'time',
       onChange: (event, date) => {
-        if (event.type !== 'set' || !date) return
+        if (event.type !== 'set' || !date) {
+          return
+        }
         void update({ hour: date.getHours(), minute: date.getMinutes() })
       },
     })

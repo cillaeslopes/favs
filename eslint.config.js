@@ -7,6 +7,8 @@ module.exports = defineConfig([
   globalIgnores(['dist/*', '.expo/*', 'coverage/*', 'example/*']),
   expoConfig,
   eslintPluginPrettierRecommended,
+  // Must come after the Prettier config, which turns it off.
+  { rules: { curly: ['error', 'all'] } },
   {
     // Architecture boundaries — see docs/decisions/0002-architecture.md
     files: ['src/**/*.{ts,tsx}'],

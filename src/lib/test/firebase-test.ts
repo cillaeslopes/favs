@@ -18,7 +18,9 @@ jest.mock('firebase/auth', () => ({
  * `initializeAuth` mock it uses (isolated modules get their own mocks).
  */
 function loadWith(variables: Partial<typeof VARIABLES>) {
-  for (const name of Object.keys(VARIABLES)) delete process.env[name]
+  for (const name of Object.keys(VARIABLES)) {
+    delete process.env[name]
+  }
   Object.assign(process.env, variables)
   let loaded:
     | { firebase: typeof import('../firebase'); initializeAuth: jest.Mock }
@@ -29,7 +31,9 @@ function loadWith(variables: Partial<typeof VARIABLES>) {
       initializeAuth: jest.requireMock('firebase/auth').initializeAuth,
     }
   })
-  if (!loaded) throw new Error('module not loaded')
+  if (!loaded) {
+    throw new Error('module not loaded')
+  }
   return loaded
 }
 

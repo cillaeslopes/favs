@@ -52,8 +52,11 @@ export function TagsOverview({ title, onOpen }: TagsOverviewProps) {
     matches.length > 0 && matches.every(({ tag }) => selection.isSelected(tag))
 
   function longPressRow(tag: string) {
-    if (selection.active) selection.toggle(tag)
-    else selection.start(tag)
+    if (selection.active) {
+      selection.toggle(tag)
+    } else {
+      selection.start(tag)
+    }
   }
 
   function confirmDelete() {

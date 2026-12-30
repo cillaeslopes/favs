@@ -23,9 +23,12 @@ export function placeholderColorOf(
   link: Pick<SavedLink, 'id' | 'placeholderColor'>
 ): PlaceholderColor {
   const stored = toPlaceholderColor(link.placeholderColor)
-  if (stored) return stored
+  if (stored) {
+    return stored
+  }
   let hash = 0
-  for (const character of link.id)
+  for (const character of link.id) {
     hash = (hash * 31 + character.charCodeAt(0)) >>> 0
+  }
   return placeholderColorFromSeed(hash)
 }

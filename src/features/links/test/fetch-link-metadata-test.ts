@@ -58,7 +58,9 @@ describe('fetchLinkMetadata', () => {
     const signals: AbortSignal[] = []
     jest.spyOn(globalThis, 'fetch').mockImplementation((_input, init) => {
       const signal = init?.signal
-      if (signal) signals.push(signal)
+      if (signal) {
+        signals.push(signal)
+      }
       return new Promise((_resolve, reject) =>
         signal?.addEventListener('abort', () => reject(new Error('aborted')))
       )

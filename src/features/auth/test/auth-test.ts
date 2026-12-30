@@ -155,7 +155,9 @@ describe('auth service', () => {
     const unsubscribe = jest.fn()
     let emit: (value: User | null) => void = () => {}
     jest.mocked(onAuthStateChanged).mockImplementation((_auth, listener) => {
-      if (typeof listener === 'function') emit = listener
+      if (typeof listener === 'function') {
+        emit = listener
+      }
       return unsubscribe
     })
     const listener = jest.fn()

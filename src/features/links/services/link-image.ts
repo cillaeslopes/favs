@@ -46,11 +46,17 @@ export async function storeLocalImage(uri: string): Promise<string> {
  * doesn't own) is left alone. Never throws: a leftover file is better than a failed delete.
  */
 export function deleteStoredImage(uri: string | undefined): void {
-  if (!uri || !isLocalImage(uri)) return
+  if (!uri || !isLocalImage(uri)) {
+    return
+  }
   try {
-    if (!uri.startsWith(imagesDirectory().uri)) return
+    if (!uri.startsWith(imagesDirectory().uri)) {
+      return
+    }
     const file = new File(uri)
-    if (file.exists) file.delete()
+    if (file.exists) {
+      file.delete()
+    }
   } catch {
     // Ignore: the link is already updated; the file just stays on disk.
   }

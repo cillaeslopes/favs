@@ -122,7 +122,9 @@ describe('<IconPicker />', () => {
     ).toBeTruthy()
 
     const sheetSearch = screen.getAllByLabelText('Search icons').at(-1)
-    if (!sheetSearch) throw new Error('No search field in the sheet')
+    if (!sheetSearch) {
+      throw new Error('No search field in the sheet')
+    }
     await fireEvent.changeText(sheetSearch, 'heart')
     expect(screen.queryByRole('header', { name: 'Main' })).toBeNull()
     expect(
@@ -140,7 +142,9 @@ describe('<IconPicker />', () => {
     const sheetSearch = screen.getAllByLabelText('Search icons').at(-1)
     expect(sheetSearch?.props.value).toBe('food')
 
-    if (!sheetSearch) throw new Error('No search field in the sheet')
+    if (!sheetSearch) {
+      throw new Error('No search field in the sheet')
+    }
     await fireEvent.changeText(sheetSearch, 'cat')
     await fireEvent.press(
       screen.getAllByRole('radio', { name: 'Cat' }).at(-1) ?? sheetSearch

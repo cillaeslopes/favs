@@ -40,7 +40,9 @@ let emitSession: (user: AuthUser | null) => void = () => {}
 async function renderAccount(session?: AuthUser | null) {
   jest.mocked(subscribeToAuth).mockImplementation(listener => {
     emitSession = listener
-    if (session !== undefined) listener(session)
+    if (session !== undefined) {
+      listener(session)
+    }
     return () => {}
   })
   await render(

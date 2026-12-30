@@ -76,8 +76,11 @@ export function CollectionsOverview({
   const allSelected = selection.count === collections.length
 
   function longPressRow(collection: Collection) {
-    if (selection.active) selection.toggle(collection.id)
-    else selection.start(collection.id)
+    if (selection.active) {
+      selection.toggle(collection.id)
+    } else {
+      selection.start(collection.id)
+    }
   }
 
   /** The selected collections' group if they share one (undefined = none), else null. */

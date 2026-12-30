@@ -8,7 +8,9 @@ export const MIN_CROP_FRACTION = 0.25
 
 /** The largest size with `content`'s aspect ratio that fits inside `area`. */
 export function fitSize(content: Size, area: Size): Size {
-  if (content.width <= 0 || content.height <= 0) return { width: 0, height: 0 }
+  if (content.width <= 0 || content.height <= 0) {
+    return { width: 0, height: 0 }
+  }
   const scale = Math.min(
     area.width / content.width,
     area.height / content.height

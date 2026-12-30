@@ -24,8 +24,11 @@ export function useSelection() {
   function toggle(id: string) {
     setSelected(current => {
       const next = new Set(current)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+      }
       return next
     })
   }
@@ -53,7 +56,9 @@ export function useLeaveSelectionOnBack(selection: {
 }) {
   const { active, clear } = selection
   useEffect(() => {
-    if (!active) return
+    if (!active) {
+      return
+    }
     const subscription = BackHandler.addEventListener(
       'hardwareBackPress',
       () => {

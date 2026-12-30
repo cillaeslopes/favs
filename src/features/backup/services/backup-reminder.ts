@@ -69,8 +69,12 @@ export async function ensureReminderPermission(
     importance: AndroidImportance.DEFAULT,
   })
   const current = await getPermissionsAsync()
-  if (current.granted) return true
-  if (!current.canAskAgain) return false
+  if (current.granted) {
+    return true
+  }
+  if (!current.canAskAgain) {
+    return false
+  }
   return (await requestPermissionsAsync()).granted
 }
 
@@ -83,7 +87,9 @@ export async function scheduleBackupReminder(
   content: { title: string; body: string }
 ): Promise<void> {
   await cancelScheduledNotificationAsync(BACKUP_REMINDER_ID)
-  if (!settings.enabled) return
+  if (!settings.enabled) {
+    return
+  }
   await scheduleNotificationAsync({
     identifier: BACKUP_REMINDER_ID,
     content: { ...content, data: { kind: BACKUP_REMINDER_KIND } },

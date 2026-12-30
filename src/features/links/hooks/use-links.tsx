@@ -73,8 +73,9 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
     await saveLinks(next)
     setLinks(next)
     // The replaced image's file (if the app stored one) is no longer used.
-    if (previous.imageUrl !== link.imageUrl)
+    if (previous.imageUrl !== link.imageUrl) {
       deleteStoredImage(previous.imageUrl)
+    }
     return link
   }
 
@@ -119,11 +120,15 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
     const next = links.filter(link => !removed.has(link.id))
     await saveLinks(next)
     setLinks(next)
-    for (const link of deleted) deleteStoredImage(link.imageUrl)
+    for (const link of deleted) {
+      deleteStoredImage(link.imageUrl)
+    }
   }
 
   async function importLinks(newLinks: readonly SavedLink[]) {
-    if (newLinks.length === 0) return
+    if (newLinks.length === 0) {
+      return
+    }
     const next = [...newLinks, ...links]
     await saveLinks(next)
     setLinks(next)
@@ -187,7 +192,9 @@ function withCollections(
 
 function findLink(links: SavedLink[], id: string): SavedLink {
   const link = links.find(item => item.id === id)
-  if (!link) throw new Error(`No saved link with id ${id}.`)
+  if (!link) {
+    throw new Error(`No saved link with id ${id}.`)
+  }
   return link
 }
 
@@ -198,7 +205,9 @@ export function useLink(id: string | undefined): SavedLink | undefined {
 
 export function useLinks(): LinksContextValue {
   const context = use(LinksContext)
-  if (!context) throw new Error('useLinks must be used inside <LinksProvider>.')
+  if (!context) {
+    throw new Error('useLinks must be used inside <LinksProvider>.')
+  }
   return context
 }
 

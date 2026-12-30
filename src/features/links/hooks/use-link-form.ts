@@ -92,7 +92,9 @@ export function useLinkForm({
     }
     setUrlInvalid(false)
     setUrl(normalized)
-    if (normalized === loadedUrl) return
+    if (normalized === loadedUrl) {
+      return
+    }
 
     request.current?.abort()
     const controller = new AbortController()
@@ -104,9 +106,13 @@ export function useLinkForm({
     try {
       next = await fetchLinkMetadata(normalized, controller.signal)
     } catch {
-      if (controller.signal.aborted) return
+      if (controller.signal.aborted) {
+        return
+      }
     }
-    if (controller.signal.aborted) return
+    if (controller.signal.aborted) {
+      return
+    }
 
     // `metadata` still holds the previous page's values: fields equal to them are untouched.
     setTitle(current =>
@@ -115,7 +121,9 @@ export function useLinkForm({
     setMetadata(next)
     setStatus(next.title || next.imageUrl ? 'loaded' : 'failed')
     setLinkLoaded(true)
-    if (next.title) setTitleMissing(false)
+    if (next.title) {
+      setTitleMissing(false)
+    }
   }
 
   function changeUrl(value: string) {
@@ -124,18 +132,24 @@ export function useLinkForm({
     const pasted = normalizeUrl(insertedText(url, value)) !== null
     setUrl(value)
     setUrlInvalid(false)
-    if (pasted) void load(value)
+    if (pasted) {
+      void load(value)
+    }
   }
 
   function changeTitle(value: string) {
     setTitle(value)
-    if (value.trim()) setTitleMissing(false)
+    if (value.trim()) {
+      setTitleMissing(false)
+    }
   }
 
   /** Uses a web image link typed by the user. Returns false if it isn't a valid link. */
   function chooseImageLink(value: string): boolean {
     const normalized = normalizeUrl(value)
-    if (normalized) setImageChoice({ kind: 'chosen', uri: normalized })
+    if (normalized) {
+      setImageChoice({ kind: 'chosen', uri: normalized })
+    }
     return normalized !== null
   }
 
@@ -164,11 +178,15 @@ export function useLinkForm({
 
   /** An emptied title goes back to the page title. */
   function restoreTitleIfEmpty() {
-    if (!title.trim()) setTitle(metadata.title ?? '')
+    if (!title.trim()) {
+      setTitle(metadata.title ?? '')
+    }
   }
 
   async function save() {
-    if (savingNow.current) return
+    if (savingNow.current) {
+      return
+    }
     const normalized = normalizeUrl(url)
     if (!normalized) {
       setUrlInvalid(true)

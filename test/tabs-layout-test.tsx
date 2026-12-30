@@ -52,7 +52,9 @@ async function renderTabs() {
 describe('tabs', () => {
   beforeEach(async () => {
     jest.mocked(onAuthStateChanged).mockImplementation((_auth, listener) => {
-      if (typeof listener === 'function') listener(null)
+      if (typeof listener === 'function') {
+        listener(null)
+      }
       return () => {}
     })
     await i18n.changeLanguage('en')

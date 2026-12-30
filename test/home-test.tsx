@@ -110,7 +110,9 @@ describe('<HomeScreen />', () => {
     const entries = screen.getAllByHintText('Opens the app version and updates')
     expect(entries).toHaveLength(2)
     expect(entries[0]).toHaveAccessibleName('Favs logo')
-    for (const entry of entries) await fireEvent.press(entry)
+    for (const entry of entries) {
+      await fireEvent.press(entry)
+    }
 
     expect(push).toHaveBeenNthCalledWith(1, '/about')
     expect(push).toHaveBeenNthCalledWith(2, '/about')

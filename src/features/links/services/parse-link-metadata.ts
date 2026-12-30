@@ -57,7 +57,9 @@ function readMetaTags(html: string): Map<string, string> {
       attributes.get('property') ?? attributes.get('name')
     )?.toLowerCase()
     const content = attributes.get('content')
-    if (key && content !== undefined && !tags.has(key)) tags.set(key, content)
+    if (key && content !== undefined && !tags.has(key)) {
+      tags.set(key, content)
+    }
   }
   return tags
 }
@@ -80,7 +82,9 @@ function firstNonEmpty(values: (string | undefined)[]): string | undefined {
       value === undefined ? '' : (
         decodeEntities(value).replace(/\s+/g, ' ').trim()
       )
-    if (clean) return clean
+    if (clean) {
+      return clean
+    }
   }
   return undefined
 }

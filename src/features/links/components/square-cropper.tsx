@@ -72,13 +72,17 @@ export function SquareCropper({
   }
 
   function startDrag(mode: Drag['mode'], event: GestureResponderEvent) {
-    if (!square) return
+    if (!square) {
+      return
+    }
     const { pageX, pageY } = event.nativeEvent
     setDrag({ mode, startX: pageX, startY: pageY, start: square })
   }
 
   function moveDrag(event: GestureResponderEvent) {
-    if (!drag || !shown) return
+    if (!drag || !shown) {
+      return
+    }
     const dx = event.nativeEvent.pageX - drag.startX
     const dy = event.nativeEvent.pageY - drag.startY
     update(
@@ -104,7 +108,9 @@ export function SquareCropper({
   }
 
   function accessibilityAction(event: AccessibilityActionEvent) {
-    if (!square || !shown) return
+    if (!square || !shown) {
+      return
+    }
     const step = square.size * A11Y_STEP
     const actions: Record<string, () => Square> = {
       increment: () => resizeSquare(square, step, shown),
@@ -113,7 +119,9 @@ export function SquareCropper({
       moveDown: () => moveSquare(square, 0, step, shown),
     }
     const action = actions[event.nativeEvent.actionName]
-    if (action) update(action(), shown)
+    if (action) {
+      update(action(), shown)
+    }
   }
 
   return (

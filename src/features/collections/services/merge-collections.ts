@@ -39,7 +39,9 @@ export function mergeCollections(
 
   for (const spec of specs) {
     const name = spec.name.trim().replace(/\s+/g, ' ')
-    if (!name || findByName(collections, name)) continue
+    if (!name || findByName(collections, name)) {
+      continue
+    }
 
     let groupId: string | undefined
     const groupName = spec.group?.trim().replace(/\s+/g, ' ')

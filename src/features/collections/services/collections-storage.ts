@@ -30,7 +30,9 @@ export async function loadCollections(): Promise<StoredCollections> {
   } catch {
     return EMPTY
   }
-  if (raw === null) return EMPTY
+  if (raw === null) {
+    return EMPTY
+  }
 
   let stored: unknown
   try {

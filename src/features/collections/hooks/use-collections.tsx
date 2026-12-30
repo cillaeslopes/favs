@@ -106,7 +106,9 @@ export function CollectionsProvider({
   async function addCollection(draft: NewCollection) {
     const current = latest.current
     const existing = findByName(current.collections, draft.name)
-    if (existing) throw new DuplicateCollectionNameError(existing)
+    if (existing) {
+      throw new DuplicateCollectionNameError(existing)
+    }
     const collection = createCollection(draft)
     await commit({
       ...current,
@@ -123,12 +125,16 @@ export function CollectionsProvider({
     const previous = current.collections.find(
       collection => collection.id === id
     )
-    if (!previous) throw new Error(`No collection with id ${id}.`)
+    if (!previous) {
+      throw new Error(`No collection with id ${id}.`)
+    }
     const others = current.collections.filter(
       collection => collection.id !== id
     )
     const existing = findByName(others, draft.name)
-    if (existing) throw new DuplicateCollectionNameError(existing)
+    if (existing) {
+      throw new DuplicateCollectionNameError(existing)
+    }
     const { groupId: _previousGroup, ...unchanged } = previous
     const collection: Collection = {
       ...unchanged,
@@ -149,7 +155,9 @@ export function CollectionsProvider({
   async function addGroup(name: string) {
     const current = latest.current
     const existing = findByName(current.groups, name)
-    if (existing) return existing
+    if (existing) {
+      return existing
+    }
     const group = createGroup(name)
     await commit({ ...current, groups: [...current.groups, group] })
     return group
@@ -167,7 +175,9 @@ export function CollectionsProvider({
   async function importCollections(specs: readonly CollectionSpec[]) {
     const current = latest.current
     const merged = mergeCollections(current, specs)
-    if (merged.data !== current) await commit(merged.data)
+    if (merged.data !== current) {
+      await commit(merged.data)
+    }
     return merged.idFor
   }
 
@@ -180,7 +190,9 @@ export function CollectionsProvider({
     await commit({
       ...current,
       collections: current.collections.map(collection => {
-        if (!moved.has(collection.id)) return collection
+        if (!moved.has(collection.id)) {
+          return collection
+        }
         const { groupId: _previous, ...rest } = collection
         return groupId === undefined ? rest : { ...rest, groupId }
       }),
@@ -221,8 +233,9 @@ export function CollectionsProvider({
 
 export function useCollections(): CollectionsContextValue {
   const context = use(CollectionsContext)
-  if (!context)
+  if (!context) {
     throw new Error('useCollections must be used inside <CollectionsProvider>.')
+  }
   return context
 }
 

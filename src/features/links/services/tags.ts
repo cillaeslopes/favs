@@ -42,7 +42,9 @@ export function tagUsage(links: readonly SavedLink[]): TagUsage[] {
     const linkTags = new Map<string, string>()
     for (const spelling of link.tags) {
       const key = tagKey(spelling)
-      if (!linkTags.has(key)) linkTags.set(key, spelling)
+      if (!linkTags.has(key)) {
+        linkTags.set(key, spelling)
+      }
     }
     for (const [key, spelling] of linkTags) {
       const spellings = byKey.get(key) ?? new Map<string, number>()
@@ -69,14 +71,19 @@ export function matchTags(
   known: readonly TagUsage[]
 ): TagUsage[] {
   const q = searchKey(normalizeTag(query) ?? '')
-  if (!q) return [...known]
+  if (!q) {
+    return [...known]
+  }
 
   const starts: TagUsage[] = []
   const contains: TagUsage[] = []
   for (const usage of known) {
     const key = searchKey(usage.tag)
-    if (key.startsWith(q)) starts.push(usage)
-    else if (key.includes(q)) contains.push(usage)
+    if (key.startsWith(q)) {
+      starts.push(usage)
+    } else if (key.includes(q)) {
+      contains.push(usage)
+    }
   }
   return [...starts, ...contains]
 }
@@ -117,9 +124,13 @@ export function addTag(
   known: readonly TagUsage[]
 ): string[] {
   const tag = normalizeTag(input)
-  if (!tag) return [...chosen]
+  if (!tag) {
+    return [...chosen]
+  }
   const key = tagKey(tag)
-  if (chosen.some(existing => tagKey(existing) === key)) return [...chosen]
+  if (chosen.some(existing => tagKey(existing) === key)) {
+    return [...chosen]
+  }
   const spelling = known.find(usage => tagKey(usage.tag) === key)?.tag ?? tag
   return [...chosen, spelling]
 }

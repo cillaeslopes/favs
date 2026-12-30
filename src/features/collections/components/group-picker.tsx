@@ -48,7 +48,9 @@ export function GroupPicker({
       setNameMissing(true)
       return
     }
-    if (creating) return
+    if (creating) {
+      return
+    }
     setCreating(true)
     setCreateFailed(false)
     try {
@@ -116,7 +118,9 @@ export function GroupPicker({
             value={name}
             onChangeText={value => {
               setName(value)
-              if (value.trim()) setNameMissing(false)
+              if (value.trim()) {
+                setNameMissing(false)
+              }
             }}
             onSubmitEditing={create}
             error={nameMissing ? t('groups.nameMissing') : undefined}

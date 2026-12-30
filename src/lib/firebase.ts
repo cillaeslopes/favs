@@ -31,7 +31,9 @@ let auth: Auth | null | undefined
  * AsyncStorage (it survives restarts). Null when Firebase isn't configured.
  */
 export function getFirebaseAuth(): Auth | null {
-  if (auth !== undefined) return auth
+  if (auth !== undefined) {
+    return auth
+  }
   const config = readFirebaseConfig()
   auth =
     config ?

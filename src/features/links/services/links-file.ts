@@ -11,7 +11,9 @@ export async function shareExportFile(
   dialogTitle: string
 ): Promise<void> {
   const file = new File(Paths.cache, name)
-  if (file.exists) file.delete()
+  if (file.exists) {
+    file.delete()
+  }
   file.create()
   await file.write(contents)
   // A generic type, not JSON: apps that save shared files may otherwise add `.json` to the name.
@@ -29,6 +31,8 @@ export async function shareExportFile(
  */
 export async function pickImportFile(): Promise<string | null> {
   const picked = await File.pickFileAsync({ mimeTypes: '*/*' })
-  if (picked.canceled) return null
+  if (picked.canceled) {
+    return null
+  }
   return picked.result.text()
 }
