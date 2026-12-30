@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   fireEvent,
   render,
@@ -13,8 +12,8 @@ import { i18n } from '@/i18n'
 import { CollectionsOverview } from '../components/collections-overview'
 import { CollectionsProvider } from '../hooks/use-collections'
 import { mockCollections, mockGroups } from '../mock-data'
-import { loadCollections } from '../services/collections-storage'
 import type { Collection, CollectionGroup } from '../types'
+import { failNextRequest, savedCollections, seedApi } from '@/lib/test/fake-api'
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -28,6 +27,7 @@ async function renderOverview(
   const onOpen = jest.fn()
   const onCreate = jest.fn()
   const onDeleted = jest.fn().mockResolvedValue(undefined)
+  seedApi({ collections, groups })
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <CollectionsProvider initialData={{ collections, groups }}>
@@ -60,7 +60,6 @@ async function pressAlertButton(alert: jest.SpyInstance, text: string) {
 
 describe('<CollectionsOverview />', () => {
   beforeEach(async () => {
-    await AsyncStorage.clear()
     await i18n.changeLanguage('en')
   })
   afterEach(() => jest.restoreAllMocks())
@@ -150,7 +149,7 @@ describe('<CollectionsOverview />', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Weekend' }))
 
     await waitFor(() => expect(screen.getByText('5 collections')).toBeTruthy())
-    const stored = await loadCollections()
+    const stored = savedCollections()
     expect(
       stored.collections
         .filter(({ groupId }) => groupId === 'g1')
@@ -196,7 +195,7 @@ describe('<CollectionsOverview />', () => {
         screen.getAllByRole('header').map(header => header.props.children)
       ).toEqual(['Collections', 'Books', 'Weekend', 'Other collections'])
     )
-    const stored = await loadCollections()
+    const stored = savedCollections()
     const books = stored.groups.find(({ name }) => name === 'Books')
     expect(stored.collections.find(({ id }) => id === 'c3')?.groupId).toBe(
       books?.id
@@ -219,7 +218,7 @@ describe('<CollectionsOverview />', () => {
 
     await waitFor(() => expect(screen.getByText('3 collections')).toBeTruthy())
     expect(onDeleted).toHaveBeenCalledWith(['c3', 'c2'])
-    expect((await loadCollections()).collections.map(({ id }) => id)).toEqual([
+    expect(savedCollections().collections.map(({ id }) => id)).toEqual([
       'c1',
       'c4',
       'c5',
@@ -228,9 +227,7 @@ describe('<CollectionsOverview />', () => {
 
   it('keeps the collections and the selection when deleting fails', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+    failNextRequest()
     const { onDeleted } = await renderOverview()
     await fireEvent(row('Reading list'), 'longPress')
 

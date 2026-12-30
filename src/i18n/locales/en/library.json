@@ -1,0 +1,19 @@
+{
+  "welcome": "Welcome to Favs",
+  "loading": "Loading your links…",
+  "uploading": "Moving the links on this phone to your account…",
+  "retry": "Try again",
+  "offline": {
+    "title": "No connection",
+    "message": "Your links are in your account, so Favs needs the internet. Check your connection and try again."
+  },
+  "failed": {
+    "title": "Couldn't load your links",
+    "message": "Something went wrong on our side. Nothing was lost. Try again in a moment."
+  },
+  "notUploaded": {
+    "title": "Not everything was moved",
+    "message_one": "{{count, number}} item on this phone couldn't be moved to your account. It's still saved on this phone.",
+    "message_other": "{{count, number}} items on this phone couldn't be moved to your account. They're still saved on this phone."
+  }
+}

@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   fireEvent,
   render,
@@ -12,11 +11,12 @@ import { i18n } from '@/i18n'
 import { DeleteCollectionButton } from '../components/delete-collection-button'
 import { CollectionsProvider } from '../hooks/use-collections'
 import { mockCollections, mockGroups } from '../mock-data'
-import { loadCollections } from '../services/collections-storage'
+import { failNextRequest, savedCollections, seedApi } from '@/lib/test/fake-api'
 
 const recipes = { id: 'c1', name: 'Recipes to try' }
 
 async function renderButton(onDeleted = jest.fn()) {
+  seedApi({ collections: mockCollections, groups: mockGroups })
   await render(
     <CollectionsProvider
       initialData={{ collections: mockCollections, groups: mockGroups }}
@@ -34,7 +34,6 @@ async function pressAlertButton(alert: jest.SpyInstance, text: string) {
 
 describe('<DeleteCollectionButton />', () => {
   beforeEach(async () => {
-    await AsyncStorage.clear()
     await i18n.changeLanguage('en')
   })
   afterEach(() => jest.restoreAllMocks())
@@ -64,7 +63,7 @@ describe('<DeleteCollectionButton />', () => {
     await pressAlertButton(alert, 'Delete')
 
     await waitFor(() => expect(onDeleted).toHaveBeenCalledWith('c1'))
-    const { collections } = await loadCollections()
+    const { collections } = savedCollections()
     expect(collections.map(({ id }) => id)).not.toContain('c1')
     expect(collections).toHaveLength(mockCollections.length - 1)
   })
@@ -83,9 +82,7 @@ describe('<DeleteCollectionButton />', () => {
 
   it('explains when deleting fails, and stays', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+    failNextRequest()
     const onDeleted = await renderButton()
 
     await fireEvent.press(

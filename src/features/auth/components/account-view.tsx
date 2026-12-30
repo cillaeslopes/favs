@@ -12,9 +12,8 @@ import { MIN_PASSWORD_LENGTH } from '../services/credentials'
 import type { AuthUser } from '../types'
 
 /**
- * The Account tab: sign in or create an account with email and password, or, once signed in,
- * see which account it is, sign out or delete it. An account is optional and doesn't move any
- * data: deleting it leaves what's saved on the phone.
+ * Sign in or create an account with email and password (what the app shows until there's one), or,
+ * once signed in, the Account tab: see which account it is, sign out or delete it.
  */
 export function AccountView({ title }: { title: string }) {
   const { t } = useTranslation('account')
@@ -54,7 +53,7 @@ function SignedIn({ user }: { user: AuthUser }) {
           t('signedIn.email', { email: user.email })
         : t('signedIn.noEmail')}
       </Text>
-      <Text color="textSecondary">{t('signedIn.localData')}</Text>
+      <Text color="textSecondary">{t('signedIn.data')}</Text>
       <Button
         variant="secondary"
         icon="logout"

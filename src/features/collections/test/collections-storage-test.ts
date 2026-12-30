@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import {
   COLLECTIONS_STORAGE_KEY,
-  loadCollections,
-  saveCollections,
+  clearLocalCollections,
+  loadLocalCollections,
 } from '../services/collections-storage'
 import type { Collection, CollectionGroup } from '../types'
 
@@ -25,26 +25,43 @@ describe('collections storage', () => {
   beforeEach(() => AsyncStorage.clear())
   afterEach(() => jest.restoreAllMocks())
 
-  it('round-trips collections and groups', async () => {
-    await saveCollections({ collections: [collection], groups: [group] })
+  it('reads the saved collections and groups, and clears them', async () => {
+    await store({ version: 1, collections: [collection], groups: [group] })
 
-    expect(await loadCollections()).toEqual({
+    expect(await loadLocalCollections()).toEqual({
       collections: [collection],
       groups: [group],
+    })
+    await clearLocalCollections()
+    expect(await loadLocalCollections()).toEqual({
+      collections: [],
+      groups: [],
     })
   })
 
   it('is empty when nothing was saved, the data is unknown or storage fails', async () => {
-    expect(await loadCollections()).toEqual({ collections: [], groups: [] })
+    expect(await loadLocalCollections()).toEqual({
+      collections: [],
+      groups: [],
+    })
 
     await AsyncStorage.setItem(COLLECTIONS_STORAGE_KEY, '{not json')
-    expect(await loadCollections()).toEqual({ collections: [], groups: [] })
+    expect(await loadLocalCollections()).toEqual({
+      collections: [],
+      groups: [],
+    })
 
     await store({ version: 99, collections: [collection], groups: [] })
-    expect(await loadCollections()).toEqual({ collections: [], groups: [] })
+    expect(await loadLocalCollections()).toEqual({
+      collections: [],
+      groups: [],
+    })
 
     jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('disk'))
-    expect(await loadCollections()).toEqual({ collections: [], groups: [] })
+    expect(await loadLocalCollections()).toEqual({
+      collections: [],
+      groups: [],
+    })
   })
 
   it('repairs what it can and skips what it cannot', async () => {
@@ -59,7 +76,7 @@ describe('collections storage', () => {
       ],
     })
 
-    expect(await loadCollections()).toEqual({
+    expect(await loadLocalCollections()).toEqual({
       groups: [group],
       collections: [
         { ...collection, icon: 'folder', color: 'purple' },
@@ -89,7 +106,7 @@ describe('collections storage', () => {
       ],
     })
 
-    const { collections } = await loadCollections()
+    const { collections } = await loadLocalCollections()
 
     expect(collections.map(({ id, icon }) => [id, icon])).toEqual([
       ['c1', 'folder'],
@@ -97,15 +114,5 @@ describe('collections storage', () => {
       ['c3', 'folder'],
       ['c4', 'folder'],
     ])
-  })
-
-  it('rejects when storage cannot be written', async () => {
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
-
-    await expect(
-      saveCollections({ collections: [], groups: [] })
-    ).rejects.toThrow('disk full')
   })
 })

@@ -64,6 +64,7 @@ Dependency rules (enforced by ESLint in `eslint.config.js`):
 State and data:
 
 - Start with local state (`useState`/`useReducer`) and Context. Don't add a state or data-fetching library without asking.
+- Links and collections live in favs-api, never on the phone (see `docs/decisions/0013-api-as-storage.md`). Call it only through `apiRequest` from `@/lib/api`, inside a feature's services. Change what's on screen after the API confirms, and tell the user when it fails.
 - Keep logic out of components: put it in hooks and services so it's testable without rendering.
 
 ## Conventions
@@ -85,7 +86,7 @@ Supported languages: `en` (fallback) and `pt-BR`. Setup in `src/i18n` (i18next +
 
 - **No hard-coded UI text.** Every user-facing string (text, placeholders, titles, alerts, accessibility labels and hints) comes from `t()`. Literal text in JSX is a lint error (`react/jsx-no-literals`); strings passed through props aren't caught by lint, so check them in review.
 - **Never translate user content**: collection names, link titles, tags, URLs and domains are rendered as-is. Insert them into translated sentences with interpolation: `t('linkCard.moreActions', { title: link.title })`.
-- **Resources**: `src/i18n/locales/<lang>/<namespace>.json`. Namespaces: `common` (tabs, screen titles, shared actions and states), `home` (Home screen and its cards), `addLink` (the add/edit link form), `allLinks` (the All links screen), `collections` (collection pickers and screens), `tags` (the Tags tab), `about` (the About page), `backup` (the Backup screen and its reminder) and `account` (the Account screen: sign in, sign up, sign out). Add a namespace per new screen/area and register it in `settings.ts`, `index.ts` and `i18next.d.ts`.
+- **Resources**: `src/i18n/locales/<lang>/<namespace>.json`. Namespaces: `common` (tabs, screen titles, shared actions and states), `home` (Home screen and its cards), `addLink` (the add/edit link form), `allLinks` (the All links screen), `collections` (collection pickers and screens), `tags` (the Tags tab), `about` (the About page), `backup` (the Backup screen and its reminder), `account` (the Account screen: sign in, sign up, sign out) and `library` (what shows while the account's data loads or can't). Add a namespace per new screen/area and register it in `settings.ts`, `index.ts` and `i18next.d.ts`.
 - **Keys** are semantic, in English, nested by area: `header.title`, `collections.seeAllLabel`. English is the source of truth and types the keys: an unknown key is a type error. Every key must exist in every language (tested).
 - **Usage**: `const { t } = useTranslation('home')`; other namespaces with a prefix (`t('common:actions.seeAll')`). Translate in screens and features; `components/ui` stays i18n-agnostic and receives ready-made strings through props.
 - **Plurals**: pass `count` and define the categories the language needs (`_one`, `_other`; pt-BR also `_many`; optional `_zero` for a special empty text). A test checks that no language misses a category. Hermes lacks `Intl.PluralRules`: the `intl-pluralrules` polyfill is loaded first in `src/i18n/index.ts`.
@@ -93,6 +94,7 @@ Supported languages: `en` (fallback) and `pt-BR`. Setup in `src/i18n` (i18next +
 - **Casing is style**: translations use sentence case; uppercase comes from the `eyebrow` variant (`textTransform`).
 - **Language selection**: manual choice (`setLanguage`) wins over the device language and is persisted; `clearLanguagePreference()` goes back to the device. Without a manual choice the app follows device changes on foreground. Use these functions from `@/i18n`; never call `i18n.changeLanguage` directly from UI code.
 - **Tests**: import `i18n` from `@/i18n` and `await i18n.changeLanguage('en')` in `beforeEach` so tests don't depend on the device locale. AsyncStorage uses the package's official mock (`jest.setup.ts`).
+- **API in tests**: `@/lib/api` is replaced by an in-memory one everywhere. Use `seedApi`, `savedLinks`, `savedCollections` and `failNextRequest` from `@/lib/test/fake-api`.
 
 ## Commits
 

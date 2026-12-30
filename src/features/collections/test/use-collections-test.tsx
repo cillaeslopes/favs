@@ -1,18 +1,18 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { act, renderHook, waitFor } from '@testing-library/react-native'
+import { act, renderHook } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
 
 import {
   CollectionsProvider,
   DuplicateCollectionNameError,
   useCollections,
-  useStoredCollections,
 } from '../hooks/use-collections'
-import {
-  loadCollections,
-  saveCollections,
-} from '../services/collections-storage'
 import type { CollectionGroup } from '../types'
+import {
+  apiRequest,
+  failNextRequest,
+  savedCollections,
+  seedApi,
+} from '@/lib/test/fake-api'
 
 const group: CollectionGroup = { id: 'g1', name: 'Weekend' }
 
@@ -25,10 +25,10 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 
 describe('useCollections', () => {
-  beforeEach(() => AsyncStorage.clear())
+  beforeEach(() => seedApi({ groups: [group] }))
   afterEach(() => jest.restoreAllMocks())
 
-  it('creates and stores a collection', async () => {
+  it('creates and saves a collection', async () => {
     const { result } = await renderHook(() => useCollections(), {
       wrapper: Wrapper,
     })
@@ -51,13 +51,13 @@ describe('useCollections', () => {
       })
     )
     expect(result.current.collections).toEqual([created])
-    expect(await loadCollections()).toEqual({
+    expect(savedCollections()).toEqual({
       collections: [created],
       groups: [group],
     })
   })
 
-  it('creates and stores a group', async () => {
+  it('creates and saves a group', async () => {
     const { result } = await renderHook(() => useCollections(), {
       wrapper: Wrapper,
     })
@@ -65,7 +65,7 @@ describe('useCollections', () => {
     const created = await act(() => result.current.addGroup('Work'))
 
     expect(result.current.groups).toEqual([group, created])
-    expect((await loadCollections()).groups).toEqual([group, created])
+    expect(savedCollections().groups).toEqual([group, created])
   })
 
   it('hands the next created collection to whoever asked, once', async () => {
@@ -112,9 +112,7 @@ describe('useCollections', () => {
 
     const kept = jest.fn()
     await act(async () => result.current.whenNextCreated(kept))
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+    failNextRequest()
     await act(async () => {
       await expect(
         result.current.addCollection({
@@ -122,7 +120,7 @@ describe('useCollections', () => {
           icon: 'folder',
           color: 'blue',
         })
-      ).rejects.toThrow('disk full')
+      ).rejects.toThrow('API error')
     })
     expect(kept).not.toHaveBeenCalled()
 
@@ -136,7 +134,7 @@ describe('useCollections', () => {
     expect(kept).toHaveBeenCalledTimes(1)
   })
 
-  it('rejects a collection whose name is already used, without storing anything', async () => {
+  it('rejects a collection whose name is already used, without asking the API', async () => {
     const { result } = await renderHook(() => useCollections(), {
       wrapper: Wrapper,
     })
@@ -147,9 +145,7 @@ describe('useCollections', () => {
         color: 'blue',
       })
     )
-    // The official mock's setItem is already a jest.fn(): drop the call from the first save.
-    const setItem = jest.spyOn(AsyncStorage, 'setItem')
-    setItem.mockClear()
+    apiRequest.mockClear()
     const callback = jest.fn()
     await act(async () => result.current.whenNextCreated(callback))
 
@@ -160,10 +156,9 @@ describe('useCollections', () => {
         color: 'red',
       })
       await expect(attempt).rejects.toBeInstanceOf(DuplicateCollectionNameError)
-      await expect(attempt).rejects.toHaveProperty('existing', first)
     })
 
-    expect(setItem).not.toHaveBeenCalled()
+    expect(apiRequest).not.toHaveBeenCalled()
     expect(result.current.collections).toEqual([first])
     expect(callback).not.toHaveBeenCalled()
   })
@@ -172,13 +167,12 @@ describe('useCollections', () => {
     const { result } = await renderHook(() => useCollections(), {
       wrapper: Wrapper,
     })
-    const setItem = jest.spyOn(AsyncStorage, 'setItem')
 
     const found = await act(() => result.current.addGroup('  WEEKEND'))
 
     expect(found).toBe(group)
     expect(result.current.groups).toEqual([group])
-    expect(setItem).not.toHaveBeenCalled()
+    expect(apiRequest).not.toHaveBeenCalled()
   })
 
   it('updates a collection in place, keeping its id and date', async () => {
@@ -217,7 +211,7 @@ describe('useCollections', () => {
       createdAt: one.createdAt,
     })
     expect(result.current.collections).toEqual([updated, two])
-    expect((await loadCollections()).collections).toEqual([updated, two])
+    expect(savedCollections().collections).toEqual([updated, two])
   })
 
   it("rejects another collection's name, but not a change of case to its own", async () => {
@@ -231,7 +225,7 @@ describe('useCollections', () => {
         color: 'blue',
       })
     )
-    const two = await act(() =>
+    await act(() =>
       result.current.addCollection({
         name: 'Two',
         icon: 'folder',
@@ -246,7 +240,7 @@ describe('useCollections', () => {
           icon: 'folder',
           color: 'blue',
         })
-      ).rejects.toHaveProperty('existing', two)
+      ).rejects.toBeInstanceOf(DuplicateCollectionNameError)
     })
     const renamed = await act(() =>
       result.current.updateCollection(one.id, {
@@ -259,7 +253,7 @@ describe('useCollections', () => {
     expect(renamed.name).toBe('ONE')
   })
 
-  it('deletes collections and stores the rest', async () => {
+  it('deletes collections and keeps the rest', async () => {
     const { result } = await renderHook(() => useCollections(), {
       wrapper: Wrapper,
     })
@@ -281,7 +275,7 @@ describe('useCollections', () => {
     await act(() => result.current.deleteCollections([one.id]))
 
     expect(result.current.collections).toEqual([two])
-    expect(await loadCollections()).toEqual({
+    expect(savedCollections()).toEqual({
       collections: [two],
       groups: [group],
     })
@@ -324,9 +318,7 @@ describe('useCollections', () => {
         createdAt: two.createdAt,
       },
     ])
-    expect((await loadCollections()).collections).toEqual(
-      result.current.collections
-    )
+    expect(savedCollections().collections).toEqual(result.current.collections)
   })
 
   it('keeps a group created just before moving collections into it', async () => {
@@ -350,37 +342,39 @@ describe('useCollections', () => {
     })
 
     expect(result.current.groups).toEqual([group, work])
-    expect(await loadCollections()).toEqual({
+    expect(savedCollections()).toEqual({
       collections: [{ ...one, groupId: work.id }],
       groups: [group, work],
     })
   })
 
-  it('changes nothing when storing fails', async () => {
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+  it('changes nothing when saving fails', async () => {
+    failNextRequest()
     const { result } = await renderHook(() => useCollections(), {
       wrapper: Wrapper,
     })
 
     await act(async () => {
-      await expect(result.current.addGroup('Work')).rejects.toThrow('disk full')
+      await expect(result.current.addGroup('Work')).rejects.toThrow('API error')
     })
 
     expect(result.current.groups).toEqual([group])
   })
-})
 
-describe('useStoredCollections', () => {
-  beforeEach(() => AsyncStorage.clear())
+  it('explains a name taken on another phone, which only the API knows', async () => {
+    seedApi({ collections: [{ id: 'c9', name: 'Recipes' }] as never })
+    const { result } = await renderHook(() => useCollections(), {
+      wrapper: Wrapper,
+    })
 
-  it('is null until the stored collections are read', async () => {
-    await saveCollections({ collections: [], groups: [group] })
-    const { result } = await renderHook(() => useStoredCollections())
-
-    await waitFor(() =>
-      expect(result.current).toEqual({ collections: [], groups: [group] })
-    )
+    await act(async () => {
+      await expect(
+        result.current.addCollection({
+          name: 'recipes',
+          icon: 'folder',
+          color: 'blue',
+        })
+      ).rejects.toBeInstanceOf(DuplicateCollectionNameError)
+    })
   })
 })

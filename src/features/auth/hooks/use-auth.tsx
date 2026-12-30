@@ -6,8 +6,8 @@ import type { AuthState } from '../types'
 const AuthContext = createContext<AuthState | null>(null)
 
 /**
- * The current account, shared by every screen. Signing in is optional: nothing waits for the
- * session, so it's restored after the splash (`loading` until then) instead of inside its gate.
+ * The current account, shared by every screen. The saved session is restored after the splash:
+ * `loading` until then.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(() =>

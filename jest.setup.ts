@@ -4,15 +4,8 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 )
 
-// The WebView has no native module under Jest: a plain View that keeps its props, so tests can
-// fire its events (`fireEvent(webView, 'loadEnd')`) and read its `source`.
-jest.mock('react-native-webview', () => {
-  const { View } = require('react-native')
-  return { WebView: View, default: View }
-})
-
-// Capturing a view needs the native module: tests set what `captureRef` resolves with.
-jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn() }))
+// The API is an in-memory one that tests can seed and read. `api-test` tests the real module.
+jest.mock('@/lib/api', () => require('@/lib/test/fake-api'))
 
 // Swipeable link cards: Reanimated and its worklets runtime have no native module under Jest, so the
 // swipeable is a plain View that keeps its props: tests fire its events, e.g.

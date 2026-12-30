@@ -4,7 +4,7 @@ export type SavedLink = {
   id: string
   title: string
   url: string
-  /** Preview image: a web URL or a file stored on the device. Missing or broken shows a star. */
+  /** Preview image, a web URL. Missing or broken shows a star. */
   imageUrl?: string
   /** Color of the star shown instead of a missing image. Older links derive one from the id. */
   placeholderColor?: PlaceholderColor
@@ -21,7 +21,7 @@ export type LinkMetadata = {
   imageUrl?: string
 }
 
-/** What the link form saves. Id and creation date are filled in by `createLink`. */
+/** What the link form saves. The API fills in the id and creation date. */
 export type NewLink = {
   url: string
   title: string

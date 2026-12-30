@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 
 import { fetchLinkMetadata } from '../services/fetch-link-metadata'
 import { insertedText } from '../services/inserted-text'
-import { isLocalImage, storeLocalImage } from '../services/link-image'
 import { normalizeUrl } from '../services/normalize-url'
 import {
   pickPlaceholderColor,
@@ -32,7 +31,7 @@ export type UseLinkFormOptions = {
  * - The title stays editable: a title the user changed is kept when the link changes, an
  *   untouched one follows the newly loaded page.
  * - The image area appears once a link has loaded. The image is the page's, unless the user
- *   picks one (a web image link or a photo from the device) or removes it: their choice wins over
+ *   gives the link of another one or removes it: their choice wins over
  *   any page loaded later. Without an image, a star in a random color is shown.
  * - The title is required, but an empty title falls back to the page title.
  * - Editing starts from the saved link as if its page had just loaded: its title and image are
@@ -153,14 +152,6 @@ export function useLinkForm({
     return normalized !== null
   }
 
-  /**
-   * Uses an image file on the device: a picked photo or a capture of the page (a cache file,
-   * copied to the app on save).
-   */
-  function chooseDeviceImage(uri: string) {
-    setImageChoice({ kind: 'chosen', uri })
-  }
-
   /** Saves the link without an image: the star placeholder is shown instead. */
   function removeImage() {
     setImageChoice({ kind: 'chosen', uri: undefined })
@@ -208,16 +199,10 @@ export function useLinkForm({
     setSaving(true)
     setSaveFailed(false)
     try {
-      // A newly picked file lives in a cache the system may clear: keep a copy with the app's data.
-      // The saved link's own image is already stored.
-      const imageUrl =
-        image && image !== link?.imageUrl && isLocalImage(image) ?
-          await storeLocalImage(image)
-        : image
       const draft = {
         url: normalized,
         title: finalTitle,
-        imageUrl,
+        imageUrl: image,
         placeholderColor,
         collectionIds,
         tags,
@@ -248,13 +233,11 @@ export function useLinkForm({
     placeholderColor,
     /** What an empty title falls back to. */
     linkTitle: metadata.title,
-    /** The page last loaded (or being loaded), which a capture shows. */
-    pageUrl: loadedUrl ?? undefined,
     status,
     linkLoaded,
     urlInvalid,
     titleMissing,
-    /** Storing the link failed: the form keeps its values so the user can try again. */
+    /** Saving the link failed: the form keeps its values so the user can try again. */
     saveFailed,
     canSave: status !== 'loading' && !saving,
     changeUrl,
@@ -262,7 +245,6 @@ export function useLinkForm({
     loadMetadata,
     restoreTitleIfEmpty,
     chooseImageLink,
-    chooseDeviceImage,
     removeImage,
     save,
   }

@@ -11,15 +11,16 @@ import {
   type User,
 } from 'firebase/auth'
 
+import { apiRequest, isApiConfigured } from '@/lib/api'
 import { getFirebaseAuth } from '@/lib/firebase'
 
 import type { AuthUser } from '../types'
 import { AuthError, toAuthError } from './auth-errors'
 import { normalizeEmail } from './credentials'
 
-/** Whether this build has a Firebase config, so accounts can be used at all. */
+/** Whether this build knows its Firebase project and API, so accounts can be used at all. */
 export function isAuthAvailable(): boolean {
-  return getFirebaseAuth() !== null
+  return getFirebaseAuth() !== null && isApiConfigured()
 }
 
 function requireAuth(): Auth {
@@ -85,10 +86,9 @@ export function sendPasswordReset(
 }
 
 /**
- * Deletes the signed-in account for good. Firebase only deletes an account that signed in
- * recently, so the password is checked again first (a wrong one rejects with
- * `invalidCredentials`). Data saved on the device isn't touched. Signed out, rejects with
- * `unknown`.
+ * Deletes the signed-in account for good, with its data. Firebase only deletes an account that
+ * signed in recently, so the password is checked again first (a wrong one rejects with
+ * `invalidCredentials`). Signed out, rejects with `unknown`.
  */
 export function deleteAccount(password: string): Promise<void> {
   return run(async auth => {
@@ -100,6 +100,8 @@ export function deleteAccount(password: string): Promise<void> {
       user,
       EmailAuthProvider.credential(user.email, password)
     )
+    // The data first: once the account is gone, nobody can ask the API for it.
+    await apiRequest('DELETE', '/account')
     await deleteUser(user)
   })
 }

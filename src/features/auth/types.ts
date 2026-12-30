@@ -5,7 +5,7 @@ export type AuthUser = {
 }
 
 /**
- * `unavailable`: Firebase isn't configured in this build (missing `EXPO_PUBLIC_FIREBASE_*`).
+ * `unavailable`: this build lacks its settings (`EXPO_PUBLIC_FIREBASE_*` or `EXPO_PUBLIC_API_URL`).
  * `loading`: the saved session is still being restored.
  */
 export type AuthState =

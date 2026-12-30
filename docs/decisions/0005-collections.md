@@ -1,6 +1,6 @@
 # 0005 — Collections and groups
 
-- **Status:** accepted
+- **Status:** accepted; the storage was superseded by 0013
 - **Date:** 2026-11-27
 
 ## Context

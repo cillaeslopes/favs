@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   act,
   fireEvent,
@@ -27,8 +26,8 @@ import { i18n } from '@/i18n'
 
 import { LinkCard } from '../components/link-card'
 import { LinksProvider, useLinks } from '../hooks/use-links'
-import { loadLinks } from '../services/links-storage'
 import type { SavedLink } from '../types'
+import { failNextRequest, savedLinks, seedApi } from '@/lib/test/fake-api'
 
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }))
 
@@ -60,6 +59,7 @@ async function renderCard(
   onEdit = jest.fn(),
   { withNewCollectionScreen = false } = {}
 ) {
+  seedApi({ links: initialLinks, ...sampleCollections })
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <CollectionsProvider initialData={sampleCollections}>
@@ -106,7 +106,6 @@ async function pressAlertButton(alert: jest.SpyInstance, text: string) {
 
 describe('<LinkCard />', () => {
   beforeEach(async () => {
-    await AsyncStorage.clear()
     await i18n.changeLanguage('en')
   })
   afterEach(() => jest.restoreAllMocks())
@@ -257,7 +256,7 @@ describe('<LinkCard />', () => {
 
       expect(screen.queryByRole('button', { name: 'Done' })).toBeNull()
       await waitFor(async () =>
-        expect((await loadLinks())[0].collectionIds).toEqual(['c1', 'c3'])
+        expect(savedLinks()[0].collectionIds).toEqual(['c1', 'c3'])
       )
     })
 
@@ -274,7 +273,7 @@ describe('<LinkCard />', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Done' }))
 
       await waitFor(async () =>
-        expect((await loadLinks())[0]).not.toHaveProperty('collectionIds')
+        expect(savedLinks()[0]).not.toHaveProperty('collectionIds')
       )
     })
 
@@ -296,9 +295,9 @@ describe('<LinkCard />', () => {
       )
 
       await waitFor(async () =>
-        expect((await loadLinks())[0].collectionIds).toHaveLength(2)
+        expect(savedLinks()[0].collectionIds).toHaveLength(2)
       )
-      const [checked, created] = (await loadLinks())[0].collectionIds ?? []
+      const [checked, created] = savedLinks()[0].collectionIds ?? []
       expect(checked).toBe('c3')
       expect(['c1', 'c2', 'c3', 'c4', 'c5']).not.toContain(created)
     })
@@ -319,14 +318,12 @@ describe('<LinkCard />', () => {
       )
 
       expect(screen.queryByRole('button', { name: 'Done' })).toBeNull()
-      expect(await loadLinks()).toEqual([])
+      expect(savedLinks()[0]).not.toHaveProperty('collectionIds')
     })
 
     it('explains when saving the collections fails', async () => {
       const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-      jest
-        .spyOn(AsyncStorage, 'setItem')
-        .mockRejectedValueOnce(new Error('disk full'))
+      failNextRequest()
       await renderCard()
       await openCollectionPicker()
 
@@ -361,7 +358,7 @@ describe('<LinkCard />', () => {
     await waitFor(() =>
       expect(screen.queryByText('Designing calm interfaces')).toBeNull()
     )
-    expect(await loadLinks()).toEqual([])
+    expect(savedLinks()).toEqual([])
   })
 
   it('keeps the link when deletion is cancelled', async () => {
@@ -392,7 +389,7 @@ describe('<LinkCard />', () => {
       await waitFor(() =>
         expect(screen.queryByText('Designing calm interfaces')).toBeNull()
       )
-      expect(await loadLinks()).toEqual([])
+      expect(savedLinks()).toEqual([])
     })
 
     it('slides the card back and keeps the link when deleting is cancelled', async () => {
@@ -464,9 +461,7 @@ describe('<LinkCard />', () => {
 
   it('explains when deleting fails, and keeps the link', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+    failNextRequest()
     await renderCard()
     await openMenu()
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Delete' }))

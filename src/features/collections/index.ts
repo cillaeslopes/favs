@@ -9,9 +9,12 @@ export {
   CollectionsProvider,
   useCollection,
   useCollections,
-  useStoredCollections,
 } from './hooks/use-collections'
 export { mockCollections, mockGroups } from './mock-data'
-export type { StoredCollections } from './services/collections-storage'
-export type { CollectionSpec } from './services/merge-collections'
+export { fetchCollections } from './services/collections-api'
+export {
+  clearLocalCollections,
+  loadLocalCollections,
+  type CollectionsData,
+} from './services/collections-storage'
 export type { Collection, CollectionGroup } from './types'

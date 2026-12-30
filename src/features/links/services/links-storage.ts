@@ -4,19 +4,16 @@ import { toPlaceholderColor } from '@/theme'
 
 import type { SavedLink } from '../types'
 
-/** AsyncStorage key of the saved links. */
+/** Where older versions saved the links. They're now in the account. */
 export const LINKS_STORAGE_KEY = 'favs.links'
 
-/** Bump when the stored shape changes, and migrate older versions in `loadLinks`. */
 const STORAGE_VERSION = 1
 
-type StoredLinks = { version: typeof STORAGE_VERSION; links: SavedLink[] }
-
 /**
- * Reads the saved links. Never rejects: nothing stored, unreadable storage or unknown data all
+ * Reads the links an older version left on the phone. Never rejects: nothing stored, unreadable storage or unknown data all
  * give an empty list, and entries that aren't valid links are skipped.
  */
-export async function loadLinks(): Promise<SavedLink[]> {
+export async function loadLocalLinks(): Promise<SavedLink[]> {
   let raw: string | null = null
   try {
     raw = await AsyncStorage.getItem(LINKS_STORAGE_KEY)
@@ -46,10 +43,8 @@ export async function loadLinks(): Promise<SavedLink[]> {
     .map(withValidCollections)
 }
 
-/** Replaces the saved links. Rejects when storage fails, so callers can tell the user. */
-export async function saveLinks(links: SavedLink[]): Promise<void> {
-  const stored: StoredLinks = { version: STORAGE_VERSION, links }
-  await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored))
+export async function clearLocalLinks(): Promise<void> {
+  await AsyncStorage.removeItem(LINKS_STORAGE_KEY)
 }
 
 /**

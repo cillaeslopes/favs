@@ -1,6 +1,6 @@
 # 0007 — A page screenshot as a link's image
 
-- **Status:** accepted
+- **Status:** superseded by 0013
 - **Date:** 2026-11-28
 
 ## Context

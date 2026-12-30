@@ -5,14 +5,14 @@
     "title": "Você entrou",
     "email": "Conectado como {{email}}",
     "noEmail": "Conectado",
-    "localData": "Seus links e coleções continuam salvos só neste celular.",
+    "data": "Seus links e coleções ficam salvos nesta conta.",
     "signOut": "Sair",
     "signOutFailed": "Não foi possível sair. Tente de novo."
   },
   "form": {
     "titleSignIn": "Entrar",
     "titleSignUp": "Criar uma conta",
-    "intro": "A conta é opcional. Seus links e coleções continuam salvos neste celular de qualquer jeito.",
+    "intro": "Seus links e coleções ficam salvos na sua conta. Se você já tem alguns neste celular, eles vão para ela.",
     "email": "E-mail",
     "password": "Senha",
     "submitSignIn": "Entrar",
@@ -49,7 +49,7 @@
   "delete": {
     "button": "Excluir conta",
     "title": "Excluir sua conta",
-    "explanation": "Sua conta do Favs será excluída de vez e você sairá dela. Os links e coleções salvos neste celular continuam aqui.",
+    "explanation": "Sua conta do Favs será excluída de vez, com todos os links e coleções. Para guardar uma cópia, faça um backup antes.",
     "password": "Senha",
     "passwordRequired": "Digite sua senha para confirmar.",
     "confirm": "Excluir minha conta",

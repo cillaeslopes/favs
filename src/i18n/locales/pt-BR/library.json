@@ -1,0 +1,20 @@
+{
+  "welcome": "Boas-vindas ao Favs",
+  "loading": "Carregando seus links…",
+  "uploading": "Levando os links deste celular para a sua conta…",
+  "retry": "Tentar de novo",
+  "offline": {
+    "title": "Sem conexão",
+    "message": "Seus links ficam na sua conta, então o Favs precisa de internet. Verifique sua conexão e tente de novo."
+  },
+  "failed": {
+    "title": "Não foi possível carregar seus links",
+    "message": "Algo deu errado do nosso lado. Nada foi perdido. Tente de novo daqui a pouco."
+  },
+  "notUploaded": {
+    "title": "Nem tudo foi levado",
+    "message_one": "Não foi possível levar {{count, number}} item deste celular para a sua conta. Ele continua salvo neste celular.",
+    "message_many": "Não foi possível levar {{count, number}} de itens deste celular para a sua conta. Eles continuam salvos neste celular.",
+    "message_other": "Não foi possível levar {{count, number}} itens deste celular para a sua conta. Eles continuam salvos neste celular."
+  }
+}

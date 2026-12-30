@@ -1,6 +1,6 @@
 # 0004 — Persist saved links with AsyncStorage
 
-- **Status:** accepted
+- **Status:** accepted; the storage was superseded by 0013
 - **Date:** 2026-11-27
 
 ## Context

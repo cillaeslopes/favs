@@ -32,10 +32,9 @@ export type CollectionsOverviewProps = {
   onCreate: () => void
   /**
    * After collections are deleted, so what refers to them can let go (links know their
-   * collections, so the screen wires this). If it fails, links keep ids of collections that no
-   * longer exist, which everything that reads them ignores.
+   * collections, so the screen wires this).
    */
-  onDeleted?: (collectionIds: string[]) => Promise<void>
+  onDeleted?: (collectionIds: string[]) => void
 }
 
 /**
@@ -124,11 +123,7 @@ export function CollectionsOverview({
             return
           }
           selection.clear()
-          try {
-            await onDeleted?.(ids)
-          } catch {
-            // Stale ids on links are ignored everywhere (see `onDeleted`).
-          }
+          onDeleted?.(ids)
         },
       },
     ])

@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   act,
   fireEvent,
@@ -20,8 +19,13 @@ import { i18n } from '@/i18n'
 
 import { AllLinks } from '../components/all-links'
 import { LinksProvider } from '../hooks/use-links'
-import { loadLinks } from '../services/links-storage'
 import type { SavedLink } from '../types'
+import {
+  apiRequest,
+  failNextRequest,
+  savedLinks,
+  seedApi,
+} from '@/lib/test/fake-api'
 
 const sampleCollections = { collections: mockCollections, groups: mockGroups }
 
@@ -49,6 +53,7 @@ async function renderAllLinks(
   onEdit = jest.fn(),
   { withNewCollectionScreen = false } = {}
 ) {
+  seedApi({ links: initialLinks, ...sampleCollections })
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <CollectionsProvider initialData={sampleCollections}>
@@ -75,7 +80,6 @@ async function pressAlertButton(alert: jest.SpyInstance, text: string) {
 
 describe('<AllLinks />', () => {
   beforeEach(async () => {
-    await AsyncStorage.clear()
     await i18n.changeLanguage('en')
   })
   afterEach(() => jest.restoreAllMocks())
@@ -304,7 +308,7 @@ describe('<AllLinks />', () => {
 
     await waitFor(() => expect(screen.getByText('1 link')).toBeTruthy())
     expect(screen.getAllByRole('link')).toHaveLength(1)
-    expect((await loadLinks()).map(item => item.id)).toEqual(['mid'])
+    expect(savedLinks().map(item => item.id)).toEqual(['mid'])
   })
 
   it('keeps the links and the selection when deletion is cancelled', async () => {
@@ -326,9 +330,7 @@ describe('<AllLinks />', () => {
 
   it('explains when deleting fails and keeps the selection', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+    failNextRequest()
     await renderAllLinks()
     await fireEvent(row('Newest link'), 'longPress')
 
@@ -361,7 +363,7 @@ describe('<AllLinks />', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }))
 
     await waitFor(() => expect(screen.getByText('3 links')).toBeTruthy())
-    const stored = await loadLinks()
+    const stored = savedLinks()
     expect(stored.find(item => item.id === 'old')?.collectionIds).toEqual([
       'c1',
       'c2',
@@ -392,7 +394,7 @@ describe('<AllLinks />', () => {
     )
 
     await waitFor(() => expect(screen.getByText('3 links')).toBeTruthy())
-    const stored = await loadLinks()
+    const stored = savedLinks()
     const created = stored.find(item => item.id === 'old')?.collectionIds
     expect(created).toHaveLength(1)
     expect(stored.find(item => item.id === 'new')?.collectionIds).toEqual(
@@ -404,7 +406,6 @@ describe('<AllLinks />', () => {
   })
 
   it('keeps the selection when Done is pressed with no collection checked', async () => {
-    const setItem = jest.spyOn(AsyncStorage, 'setItem')
     await renderAllLinks()
     await fireEvent(row('Newest link'), 'longPress')
 
@@ -413,7 +414,7 @@ describe('<AllLinks />', () => {
     )
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }))
 
-    expect(setItem).not.toHaveBeenCalled()
+    expect(apiRequest).not.toHaveBeenCalled()
     expect(screen.getByText('1 selected')).toBeTruthy()
   })
 })

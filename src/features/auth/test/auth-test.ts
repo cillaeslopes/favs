@@ -13,6 +13,7 @@ import {
 } from 'firebase/auth'
 
 import { getFirebaseAuth } from '@/lib/firebase'
+import { apiRequest, failNextRequest } from '@/lib/test/fake-api'
 
 import {
   deleteAccount,
@@ -109,7 +110,7 @@ describe('auth service', () => {
   describe('deleteAccount', () => {
     const signedIn = { ...auth, currentUser: user } as Auth
 
-    it('checks the password again, then deletes the account', async () => {
+    it('checks the password again, then deletes the data and the account', async () => {
       jest.mocked(getFirebaseAuth).mockReturnValue(signedIn)
       jest.mocked(reauthenticateWithCredential).mockResolvedValue(credential)
       jest.mocked(deleteUser).mockResolvedValue()
@@ -125,9 +126,22 @@ describe('auth service', () => {
         password: 'secret',
       })
       expect(deleteUser).toHaveBeenCalledWith(user)
-      expect(
-        jest.mocked(reauthenticateWithCredential).mock.invocationCallOrder[0]
-      ).toBeLessThan(jest.mocked(deleteUser).mock.invocationCallOrder[0] ?? 0)
+      const order = [reauthenticateWithCredential, apiRequest, deleteUser].map(
+        call => jest.mocked(call as jest.Mock).mock.invocationCallOrder[0] ?? 0
+      )
+      expect(apiRequest).toHaveBeenCalledWith('DELETE', '/account')
+      expect(order).toEqual([...order].sort((a, b) => a - b))
+    })
+
+    it('keeps the account when its data could not be deleted', async () => {
+      jest.mocked(getFirebaseAuth).mockReturnValue(signedIn)
+      jest.mocked(reauthenticateWithCredential).mockResolvedValue(credential)
+      failNextRequest()
+
+      await expect(deleteAccount('secret')).rejects.toMatchObject({
+        code: 'network',
+      })
+      expect(deleteUser).not.toHaveBeenCalled()
     })
 
     it("doesn't delete anything when the password is wrong", async () => {
@@ -139,6 +153,7 @@ describe('auth service', () => {
       await expect(deleteAccount('wrong!')).rejects.toMatchObject({
         code: 'invalidCredentials',
       })
+      expect(apiRequest).not.toHaveBeenCalled()
       expect(deleteUser).not.toHaveBeenCalled()
     })
 

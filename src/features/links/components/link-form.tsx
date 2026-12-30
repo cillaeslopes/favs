@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -26,10 +25,8 @@ import {
 import { colors, radius, spacing } from '@/theme'
 
 import { useLinkForm } from '../hooks/use-link-form'
-import { pickImageFromLibrary } from '../services/link-image'
 import type { SavedLink } from '../types'
 import { ImageSourceSheet } from './image-source-sheet'
-import { PageCaptureModal } from './page-capture-modal'
 import { TagChip } from './tag-chip'
 import { TagsSheet } from './tags-sheet'
 
@@ -56,23 +53,11 @@ export function LinkForm({
   const insets = useSafeAreaInsets()
   const form = useLinkForm({ link, initialCollectionIds, onSaved })
   const [imageSheetOpen, setImageSheetOpen] = useState(false)
-  const [captureOpen, setCaptureOpen] = useState(false)
   const [collectionPickerOpen, setCollectionPickerOpen] = useState(false)
   const [tagsSheetOpen, setTagsSheetOpen] = useState(false)
   const selectedCollections = useCollections().collections.filter(collection =>
     form.collectionIds.includes(collection.id)
   )
-
-  async function uploadImage() {
-    try {
-      const uri = await pickImageFromLibrary()
-      if (uri) {
-        form.chooseDeviceImage(uri)
-      }
-    } catch {
-      Alert.alert(t('image.pickFailed'))
-    }
-  }
 
   return (
     // Android is edge-to-edge: the window doesn't resize for the keyboard, so pad the view instead.
@@ -225,19 +210,8 @@ export function LinkForm({
         visible={imageSheetOpen}
         onClose={() => setImageSheetOpen(false)}
         onChooseLink={form.chooseImageLink}
-        onChooseFromDevice={uploadImage}
-        onCapturePage={form.pageUrl ? () => setCaptureOpen(true) : undefined}
         onRemove={form.imageUrl ? form.removeImage : undefined}
       />
-
-      {captureOpen && form.pageUrl ?
-        <PageCaptureModal
-          visible
-          url={form.pageUrl}
-          onClose={() => setCaptureOpen(false)}
-          onCaptured={form.chooseDeviceImage}
-        />
-      : null}
 
       {tagsSheetOpen ?
         <TagsSheet

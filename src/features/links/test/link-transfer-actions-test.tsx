@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   fireEvent,
   render,
@@ -22,6 +21,7 @@ import { LinksProvider, useLinks } from '../hooks/use-links'
 import { pickImportFile, shareExportFile } from '../services/links-file'
 import type { ExportedLink } from '../services/links-transfer'
 import type { SavedLink } from '../types'
+import { seedApi } from '@/lib/test/fake-api'
 
 // The device side (files, share sheet, file picker) is native: the tests stand in for it.
 jest.mock('../services/links-file', () => ({
@@ -70,6 +70,11 @@ function State() {
 }
 
 async function renderActions(initialLinks: SavedLink[] = links) {
+  seedApi({
+    links: initialLinks,
+    collections: mockCollections,
+    groups: mockGroups,
+  })
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <CollectionsProvider
@@ -98,7 +103,6 @@ const exported = (): ExportedLink[] =>
 
 describe('<LinkTransferActions />', () => {
   beforeEach(async () => {
-    await AsyncStorage.clear()
     await i18n.changeLanguage('en')
   })
   afterEach(() => jest.restoreAllMocks())

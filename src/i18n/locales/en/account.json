@@ -5,14 +5,14 @@
     "title": "You're signed in",
     "email": "Signed in as {{email}}",
     "noEmail": "Signed in",
-    "localData": "Your links and collections are still saved only on this phone.",
+    "data": "Your links and collections are saved in this account.",
     "signOut": "Sign out",
     "signOutFailed": "Couldn't sign out. Try again."
   },
   "form": {
     "titleSignIn": "Sign in",
     "titleSignUp": "Create an account",
-    "intro": "An account is optional. Your links and collections stay saved on this phone either way.",
+    "intro": "Your links and collections are saved in your account. If you already have some on this phone, they'll be moved to it.",
     "email": "Email",
     "password": "Password",
     "submitSignIn": "Sign in",
@@ -48,7 +48,7 @@
   "delete": {
     "button": "Delete account",
     "title": "Delete your account",
-    "explanation": "Your Favs account will be deleted for good and you'll be signed out. Links and collections saved on this phone stay here.",
+    "explanation": "Your Favs account will be deleted for good, with all its links and collections. To keep a copy, make a backup first.",
     "password": "Password",
     "passwordRequired": "Enter your password to confirm.",
     "confirm": "Delete my account",

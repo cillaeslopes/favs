@@ -10,15 +10,11 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useUpdatePrompt } from '@/features/about'
 import { AuthProvider } from '@/features/auth'
 import { useBackupReminderResponse } from '@/features/backup'
-import {
-  CollectionsProvider,
-  useStoredCollections,
-} from '@/features/collections'
-import { LinksProvider, useStoredLinks } from '@/features/links'
+import { LibraryGate } from '@/features/library'
 import { loadLanguagePreference, syncWithDeviceLanguage } from '@/i18n'
 import { fontAssets, navigationTheme } from '@/theme'
 
-// Keep the splash screen visible until fonts, the language preference and saved data are ready.
+// Keep the splash screen visible until the fonts and the language preference are ready.
 SplashScreen.preventAutoHideAsync()
 
 function useLanguageReady() {
@@ -50,24 +46,16 @@ function useLanguageReady() {
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets)
   const languageReady = useLanguageReady()
-  const storedLinks = useStoredLinks()
-  const storedCollections = useStoredCollections()
-  const { t } = useTranslation()
-  const ready =
-    (fontsLoaded || !!fontError) &&
-    languageReady &&
-    storedLinks !== null &&
-    storedCollections !== null
+  const ready = (fontsLoaded || !!fontError) && languageReady
 
   useEffect(() => {
     if (ready) {
       SplashScreen.hideAsync()
     }
   }, [ready])
-  useBackupReminderResponse(ready)
   useUpdatePrompt(ready)
 
-  if (!ready || storedLinks === null || storedCollections === null) {
+  if (!ready) {
     return null
   }
 
@@ -76,47 +64,47 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <ThemeProvider value={navigationTheme}>
         <AuthProvider>
-          <CollectionsProvider initialData={storedCollections}>
-            <LinksProvider initialLinks={storedLinks}>
-              <StatusBar style="dark" />
-              <Stack>
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen
-                  name="add-link"
-                  options={{ title: t('screens.addLink') }}
-                />
-                <Stack.Screen
-                  name="edit-link/[id]"
-                  options={{ title: t('screens.editLink') }}
-                />
-                <Stack.Screen
-                  name="all-links"
-                  options={{ title: t('screens.allLinks') }}
-                />
-                <Stack.Screen
-                  name="new-collection"
-                  options={{ title: t('screens.newCollection') }}
-                />
-                <Stack.Screen
-                  name="edit-collection/[id]"
-                  options={{ title: t('screens.editCollection') }}
-                />
-                <Stack.Screen name="collection/[id]" options={{ title: '' }} />
-                <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
-                <Stack.Screen
-                  name="about"
-                  options={{ title: t('screens.about') }}
-                />
-                <Stack.Screen
-                  name="backup"
-                  options={{ title: t('screens.backup') }}
-                />
-              </Stack>
-            </LinksProvider>
-          </CollectionsProvider>
+          <StatusBar style="dark" />
+          <LibraryGate>
+            <AppNavigator />
+          </LibraryGate>
         </AuthProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
+  )
+}
+
+/** The app's screens, once there's an account and its data. */
+function AppNavigator() {
+  const { t } = useTranslation()
+  // Here because it navigates, which needs the navigator below.
+  useBackupReminderResponse(true)
+
+  return (
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="add-link" options={{ title: t('screens.addLink') }} />
+      <Stack.Screen
+        name="edit-link/[id]"
+        options={{ title: t('screens.editLink') }}
+      />
+      <Stack.Screen
+        name="all-links"
+        options={{ title: t('screens.allLinks') }}
+      />
+      <Stack.Screen
+        name="new-collection"
+        options={{ title: t('screens.newCollection') }}
+      />
+      <Stack.Screen
+        name="edit-collection/[id]"
+        options={{ title: t('screens.editCollection') }}
+      />
+      <Stack.Screen name="collection/[id]" options={{ title: '' }} />
+      <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
+      <Stack.Screen name="about" options={{ title: t('screens.about') }} />
+      <Stack.Screen name="backup" options={{ title: t('screens.backup') }} />
+    </Stack>
   )
 }
 

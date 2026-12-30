@@ -1,3 +1,5 @@
+import { ApiError } from '@/lib/api'
+
 import type { AuthErrorCode } from '../types'
 
 /** An auth request that failed, with a reason the UI can explain. */
@@ -31,6 +33,9 @@ const FIREBASE_CODES: Record<string, AuthErrorCode> = {
 export function toAuthError(error: unknown): AuthError {
   if (error instanceof AuthError) {
     return error
+  }
+  if (error instanceof ApiError) {
+    return new AuthError(error.status === null ? 'network' : 'unknown')
   }
   const code =
     typeof error === 'object' && error !== null && 'code' in error ?

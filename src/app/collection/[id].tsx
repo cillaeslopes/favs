@@ -43,13 +43,9 @@ export default function CollectionScreen() {
               />
               <DeleteCollectionButton
                 collection={collection}
-                onDeleted={async collectionId => {
+                onDeleted={collectionId => {
                   router.back()
-                  try {
-                    await removeFromCollections([collectionId])
-                  } catch {
-                    // The links stay; stale collection ids on them are ignored anyway.
-                  }
+                  removeFromCollections([collectionId])
                 }}
               />
             </View>

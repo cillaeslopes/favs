@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   fireEvent,
   render,
@@ -12,8 +11,8 @@ import { i18n } from '@/i18n'
 
 import { TagsOverview } from '../components/tags-overview'
 import { LinksProvider } from '../hooks/use-links'
-import { loadLinks } from '../services/links-storage'
 import type { SavedLink } from '../types'
+import { failNextRequest, savedLinks, seedApi } from '@/lib/test/fake-api'
 
 const link = (id: string, tags: string[]): SavedLink => ({
   id,
@@ -36,6 +35,7 @@ const metrics = {
 
 async function renderOverview(initialLinks: SavedLink[] = links) {
   const onOpen = jest.fn()
+  seedApi({ links: initialLinks })
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <LinksProvider initialLinks={initialLinks}>
@@ -61,7 +61,6 @@ async function pressAlertButton(alert: jest.SpyInstance, text: string) {
 
 describe('<TagsOverview />', () => {
   beforeEach(async () => {
-    await AsyncStorage.clear()
     await i18n.changeLanguage('en')
   })
   afterEach(() => jest.restoreAllMocks())
@@ -135,7 +134,7 @@ describe('<TagsOverview />', () => {
 
     await waitFor(() => expect(rowLabels()).toEqual(['Café, 1 link']))
     expect(screen.getByText('1 tag')).toBeTruthy()
-    expect((await loadLinks()).map(({ id, tags }) => [id, tags])).toEqual([
+    expect(savedLinks().map(({ id, tags }) => [id, tags])).toEqual([
       ['a', ['Café']],
       ['b', []],
       ['c', []],
@@ -160,9 +159,7 @@ describe('<TagsOverview />', () => {
 
   it('keeps the tags and the selection when deleting fails', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+    failNextRequest()
     await renderOverview()
     await fireEvent(row('travel'), 'longPress')
 

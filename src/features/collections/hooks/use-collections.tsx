@@ -2,58 +2,44 @@ import {
   createContext,
   use,
   useCallback,
-  useEffect,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
 
-import { createCollection, createGroup } from '../services/create-collection'
-import {
-  mergeCollections,
-  type CollectionSpec,
-} from '../services/merge-collections'
+import { ApiError } from '@/lib/api'
+
+import * as api from '../services/collections-api'
+import type { CollectionsData } from '../services/collections-storage'
 import { findByName } from '../services/names'
-import {
-  loadCollections,
-  saveCollections,
-  type StoredCollections,
-} from '../services/collections-storage'
 import type { Collection, CollectionGroup, NewCollection } from '../types'
 
+/** Every action saves to the API first and rejects if that fails, leaving the data as it was. */
 type CollectionsContextValue = {
   collections: Collection[]
   groups: CollectionGroup[]
   /**
    * Saves a new collection and returns it. Rejects with `DuplicateCollectionNameError` if a
-   * collection already has that name (see `nameKey`), or with the storage error.
+   * collection already has that name (see `nameKey`).
    */
   addCollection: (draft: NewCollection) => Promise<Collection>
   /**
    * Replaces a collection's name, icon, color and group, keeping its id and date, and returns it.
-   * Rejects with `DuplicateCollectionNameError` if another collection has that name, or with the
-   * storage error.
+   * Rejects with `DuplicateCollectionNameError` if another collection has that name.
    */
   updateCollection: (id: string, draft: NewCollection) => Promise<Collection>
   /**
    * Returns the group with that name (see `nameKey`), creating and saving it only if none exists.
-   * Rejects if storage fails.
    */
   addGroup: (name: string) => Promise<CollectionGroup>
   /**
    * Removes these collections. Links still list them until told otherwise (links know their
-   * collections; see `removeFromCollections` in the links feature). Rejects if storage fails.
+   * collections; see `removeFromCollections` in the links feature).
    */
   deleteCollections: (ids: readonly string[]) => Promise<void>
-  /**
-   * Makes sure these collections exist (e.g. from an imported file), creating the missing ones
-   * and their groups in one write (see `mergeCollections`). Resolves with the id for a name.
-   * Rejects if storage fails.
-   */
-  importCollections: (
-    specs: readonly CollectionSpec[]
-  ) => Promise<(name: string) => string | undefined>
-  /** Puts these collections in a group (undefined = no group). Rejects if storage fails. */
+  /** Reads the collections and groups again (e.g. an import created some). */
+  reloadCollections: () => Promise<void>
+  /** Puts these collections in a group (undefined = no group). */
   moveToGroup: (
     ids: readonly string[],
     groupId: string | undefined
@@ -71,19 +57,19 @@ const CollectionsContext = createContext<CollectionsContextValue | null>(null)
 
 /** Collection names are unique: another collection already uses this one. */
 export class DuplicateCollectionNameError extends Error {
-  constructor(readonly existing: Collection) {
-    super(`A collection named "${existing.name}" already exists.`)
+  constructor(name: string) {
+    super(`A collection named "${name}" already exists.`)
     this.name = 'DuplicateCollectionNameError'
   }
 }
 
 export type CollectionsProviderProps = {
   children: ReactNode
-  /** Collections and groups read from storage at startup (see `useStoredCollections`). */
-  initialData: StoredCollections
+  /** The account's collections and groups, already loaded from the API. */
+  initialData: CollectionsData
 }
 
-/** Collections and their groups, shared by every screen and persisted with AsyncStorage. */
+/** The account's collections and groups, shared by every screen and saved in favs-api. */
 export function CollectionsProvider({
   children,
   initialData,
@@ -96,24 +82,24 @@ export function CollectionsProvider({
     null
   )
 
-  // Store first: the lists only change once the data is safe.
-  async function commit(next: StoredCollections) {
-    await saveCollections(next)
-    latest.current = next
-    setData(next)
+  // The data may change while a request runs, so every update starts from the latest.
+  function update(change: (current: CollectionsData) => CollectionsData) {
+    latest.current = change(latest.current)
+    setData(latest.current)
   }
 
   async function addCollection(draft: NewCollection) {
-    const current = latest.current
-    const existing = findByName(current.collections, draft.name)
-    if (existing) {
-      throw new DuplicateCollectionNameError(existing)
+    if (findByName(latest.current.collections, draft.name)) {
+      throw new DuplicateCollectionNameError(draft.name)
     }
-    const collection = createCollection(draft)
-    await commit({
+    const collection = await rejectTakenName(
+      draft.name,
+      api.createCollection(draft)
+    )
+    update(current => ({
       ...current,
       collections: [...current.collections, collection],
-    })
+    }))
     const callback = afterNextCreate.current
     afterNextCreate.current = null
     callback?.(collection)
@@ -121,73 +107,57 @@ export function CollectionsProvider({
   }
 
   async function updateCollection(id: string, draft: NewCollection) {
-    const current = latest.current
-    const previous = current.collections.find(
-      collection => collection.id === id
+    const others = latest.current.collections.filter(item => item.id !== id)
+    if (findByName(others, draft.name)) {
+      throw new DuplicateCollectionNameError(draft.name)
+    }
+    const collection = await rejectTakenName(
+      draft.name,
+      api.updateCollection(id, draft)
     )
-    if (!previous) {
-      throw new Error(`No collection with id ${id}.`)
-    }
-    const others = current.collections.filter(
-      collection => collection.id !== id
-    )
-    const existing = findByName(others, draft.name)
-    if (existing) {
-      throw new DuplicateCollectionNameError(existing)
-    }
-    const { groupId: _previousGroup, ...unchanged } = previous
-    const collection: Collection = {
-      ...unchanged,
-      name: draft.name,
-      icon: draft.icon,
-      color: draft.color,
-      ...(draft.groupId === undefined ? {} : { groupId: draft.groupId }),
-    }
-    await commit({
+    update(current => ({
       ...current,
       collections: current.collections.map(item =>
         item.id === id ? collection : item
       ),
-    })
+    }))
     return collection
   }
 
   async function addGroup(name: string) {
-    const current = latest.current
-    const existing = findByName(current.groups, name)
+    const existing = findByName(latest.current.groups, name)
     if (existing) {
       return existing
     }
-    const group = createGroup(name)
-    await commit({ ...current, groups: [...current.groups, group] })
+    const group = await api.findOrCreateGroup(name)
+    update(current => ({
+      ...current,
+      groups: [...current.groups.filter(({ id }) => id !== group.id), group],
+    }))
     return group
   }
 
   async function deleteCollections(ids: readonly string[]) {
-    const removed = new Set(ids)
-    const current = latest.current
-    await commit({
+    await api.deleteCollections(ids)
+    const deleted = new Set(ids)
+    update(current => ({
       ...current,
-      collections: current.collections.filter(c => !removed.has(c.id)),
-    })
+      collections: current.collections.filter(({ id }) => !deleted.has(id)),
+    }))
   }
 
-  async function importCollections(specs: readonly CollectionSpec[]) {
-    const current = latest.current
-    const merged = mergeCollections(current, specs)
-    if (merged.data !== current) {
-      await commit(merged.data)
-    }
-    return merged.idFor
+  async function reloadCollections() {
+    const data = await api.fetchCollections()
+    update(() => data)
   }
 
   async function moveToGroup(
     ids: readonly string[],
     groupId: string | undefined
   ) {
+    await api.moveCollections(ids, groupId)
     const moved = new Set(ids)
-    const current = latest.current
-    await commit({
+    update(current => ({
       ...current,
       collections: current.collections.map(collection => {
         if (!moved.has(collection.id)) {
@@ -196,7 +166,7 @@ export function CollectionsProvider({
         const { groupId: _previous, ...rest } = collection
         return groupId === undefined ? rest : { ...rest, groupId }
       }),
-    })
+    }))
   }
 
   // Stable identities on purpose: the new-collection form cancels in an effect cleanup, which
@@ -220,7 +190,7 @@ export function CollectionsProvider({
         updateCollection,
         addGroup,
         deleteCollections,
-        importCollections,
+        reloadCollections,
         moveToGroup,
         whenNextCreated,
         cancelWhenNextCreated,
@@ -244,16 +214,17 @@ export function useCollection(id: string | undefined): Collection | undefined {
   return useCollections().collections.find(collection => collection.id === id)
 }
 
-/** Reads the stored collections once. `null` until loaded: keep the splash screen up until then. */
-export function useStoredCollections(): StoredCollections | null {
-  const [data, setData] = useState<StoredCollections | null>(null)
-
-  useEffect(() => {
-    async function load() {
-      setData(await loadCollections())
+/** The app may not know yet about a collection created on another phone: the API does. */
+async function rejectTakenName<T>(
+  name: string,
+  request: Promise<T>
+): Promise<T> {
+  try {
+    return await request
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      throw new DuplicateCollectionNameError(name)
     }
-    load()
-  }, [])
-
-  return data
+    throw error
+  }
 }

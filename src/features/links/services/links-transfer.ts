@@ -1,8 +1,4 @@
-import type {
-  Collection,
-  CollectionGroup,
-  CollectionSpec,
-} from '@/features/collections'
+import type { Collection, CollectionGroup } from '@/features/collections'
 
 import type { SavedLink } from '../types'
 import { normalizeUrl } from './normalize-url'
@@ -18,8 +14,7 @@ export type ExportedCollection = {
 }
 
 /**
- * One link in an export file. The file is a JSON array of these. Images stored on the device
- * aren't portable, so only web image URLs are exported.
+ * One link in an export file. The file is a JSON array of these.
  */
 export type ExportedLink = {
   url: string
@@ -72,9 +67,7 @@ export function buildExport(
       title: link.title,
       tags: [...link.tags],
       createdAt: link.createdAt,
-      ...(link.imageUrl && /^https?:\/\//i.test(link.imageUrl) ?
-        { imageUrl: link.imageUrl }
-      : {}),
+      ...(link.imageUrl ? { imageUrl: link.imageUrl } : {}),
       ...(inCollections.length > 0 ? { collections: inCollections } : {}),
     }
   })
@@ -182,65 +175,8 @@ function parseLink(entry: unknown): ImportedLink | null {
   }
 }
 
-/** The collections an import needs to exist (see `importCollections`). */
-export function collectionsToImport(
-  entries: readonly ImportedLink[]
-): CollectionSpec[] {
-  return entries.flatMap(entry => entry.collections ?? [])
-}
-
-export type ImportPlan = {
-  /** The links to add. */
-  links: SavedLink[]
-  /** Entries left out because a link with that URL is already saved (or earlier in the file). */
-  skipped: number
-}
-
-/**
- * Turns imported entries into new links. A URL that's already saved, or repeated in the file, is
- * skipped. Entries without a date get `now`. `idFor` gives the collection id for a name.
- */
-export function planImport(
-  entries: readonly ImportedLink[],
-  existing: readonly SavedLink[],
-  idFor: (name: string) => string | undefined,
-  now: Date = new Date()
-): ImportPlan {
-  const seen = new Set(existing.map(link => urlKey(link.url)))
-  const links: SavedLink[] = []
-  let skipped = 0
-
-  entries.forEach((entry, index) => {
-    const key = urlKey(entry.url)
-    if (seen.has(key)) {
-      skipped += 1
-      return
-    }
-    seen.add(key)
-    const collectionIds = [
-      ...new Set(
-        (entry.collections ?? []).flatMap(({ name }) => {
-          const id = idFor(name)
-          return id ? [id] : []
-        })
-      ),
-    ]
-    links.push({
-      id: `${now.getTime().toString(36)}-${index.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      title: entry.title,
-      url: entry.url,
-      ...(entry.imageUrl ? { imageUrl: entry.imageUrl } : {}),
-      ...(collectionIds.length > 0 ? { collectionIds } : {}),
-      tags: entry.tags,
-      createdAt: entry.createdAt ?? now.toISOString(),
-    })
-  })
-
-  return { links, skipped }
-}
-
 /** Same link: compared by URL, ignoring the case of the scheme and host and a trailing slash. */
-function urlKey(url: string): string {
+export function urlKey(url: string): string {
   const normalized = normalizeUrl(url) ?? url
   return normalized
     .replace(/^([a-z][a-z\d+.-]*:\/\/[^/?#]+)/i, origin => origin.toLowerCase())

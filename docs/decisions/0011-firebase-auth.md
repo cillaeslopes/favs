@@ -1,6 +1,6 @@
 # 0011 — Optional sign-in with Firebase Authentication (email and password)
 
-- **Status:** accepted
+- **Status:** accepted; sign-in became mandatory, and accounts hold the data, in 0013
 - **Date:** 2026-12-30
 
 ## Context

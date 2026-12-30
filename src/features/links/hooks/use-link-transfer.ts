@@ -7,10 +7,8 @@ import { getRecentLinks } from '../services/get-recent-links'
 import { pickImportFile, shareExportFile } from '../services/links-file'
 import {
   buildExport,
-  collectionsToImport,
   exportFileName,
   parseImport,
-  planImport,
 } from '../services/links-transfer'
 import { useLinks } from './use-links'
 
@@ -21,7 +19,7 @@ import { useLinks } from './use-links'
 export function useLinkTransfer() {
   const { t } = useTranslation('home')
   const { links, importLinks } = useLinks()
-  const { collections, groups, importCollections } = useCollections()
+  const { collections, groups, reloadCollections } = useCollections()
 
   /** Exports these links (newest first) and opens the share sheet. */
   async function exportLinks(ids: ReadonlySet<string>) {
@@ -62,23 +60,15 @@ export function useLinkTransfer() {
     }
 
     try {
-      // Only entries that will be added need their collections.
-      const { links: toAdd } = planImport(entries, links, () => undefined)
-      const fresh = new Set(toAdd.map(link => link.url))
-      const idFor = await importCollections(
-        collectionsToImport(entries.filter(entry => fresh.has(entry.url)))
-      )
-      const plan = planImport(entries, links, idFor)
-      await importLinks(plan.links)
+      const { imported, skipped } = await importLinks(entries)
+      await reloadCollections()
       Alert.alert(
         t('transfer.import.doneTitle'),
         [
-          plan.links.length > 0 ?
-            t('transfer.import.added', { count: plan.links.length })
+          imported > 0 ?
+            t('transfer.import.added', { count: imported })
           : t('transfer.import.nothingNew'),
-          plan.skipped > 0 ?
-            t('transfer.import.skipped', { count: plan.skipped })
-          : null,
+          skipped > 0 ? t('transfer.import.skipped', { count: skipped }) : null,
         ]
           .filter(Boolean)
           .join('\n')

@@ -15,6 +15,7 @@ export const NAMESPACES = [
   'about',
   'backup',
   'account',
+  'library',
 ] as const
 export const DEFAULT_NAMESPACE = 'common'
 

@@ -16,6 +16,7 @@ import enCollections from './locales/en/collections.json'
 import enTags from './locales/en/tags.json'
 import enCommon from './locales/en/common.json'
 import enHome from './locales/en/home.json'
+import enLibrary from './locales/en/library.json'
 import ptBRAbout from './locales/pt-BR/about.json'
 import ptBRAccount from './locales/pt-BR/account.json'
 import ptBRAddLink from './locales/pt-BR/add-link.json'
@@ -25,6 +26,7 @@ import ptBRCollections from './locales/pt-BR/collections.json'
 import ptBRTags from './locales/pt-BR/tags.json'
 import ptBRCommon from './locales/pt-BR/common.json'
 import ptBRHome from './locales/pt-BR/home.json'
+import ptBRLibrary from './locales/pt-BR/library.json'
 import {
   DEFAULT_NAMESPACE,
   FALLBACK_LANGUAGE,
@@ -47,6 +49,7 @@ export const resources = {
     about: enAbout,
     backup: enBackup,
     account: enAccount,
+    library: enLibrary,
   },
   'pt-BR': {
     common: ptBRCommon,
@@ -58,6 +61,7 @@ export const resources = {
     about: ptBRAbout,
     backup: ptBRBackup,
     account: ptBRAccount,
+    library: ptBRLibrary,
   },
 } as const
 

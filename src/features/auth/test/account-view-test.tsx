@@ -204,7 +204,7 @@ describe('<AccountView />', () => {
       expect(screen.getByText('Signed in as ana@example.com')).toBeTruthy()
       expect(
         screen.getByText(
-          'Your links and collections are still saved only on this phone.'
+          'Your links and collections are saved in this account.'
         )
       ).toBeTruthy()
       await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }))
@@ -242,7 +242,7 @@ describe('<AccountView />', () => {
         screen.getByRole('header', { name: 'Delete your account' })
       ).toBeTruthy()
       expect(
-        screen.getByText(/Links and collections saved on this phone stay here/)
+        screen.getByText(/with all its links and collections/)
       ).toBeTruthy()
       await fireEvent.changeText(screen.getByLabelText('Password'), 'secret')
       await fireEvent.press(

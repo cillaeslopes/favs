@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   fireEvent,
   render,
@@ -14,6 +13,7 @@ import { CollectionForm } from '../components/collection-form'
 import { CollectionPicker } from '../components/collection-picker'
 import { CollectionsProvider } from '../hooks/use-collections'
 import { mockCollections, mockGroups } from '../mock-data'
+import { savedCollections, seedApi } from '@/lib/test/fake-api'
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -23,6 +23,7 @@ const metrics = {
 async function renderPicker(initialSelected: string[] = []) {
   const onDone = jest.fn()
   const onClose = jest.fn()
+  seedApi({ collections: mockCollections, groups: mockGroups })
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <CollectionsProvider
@@ -199,6 +200,7 @@ describe('<CollectionPicker />', () => {
     /** The picker and, as if navigated to, the new-collection form (the push is mocked). */
     async function renderPickerThenForm(showForm = true) {
       jest.spyOn(router, 'push').mockImplementation(() => {})
+      seedApi({ collections: mockCollections, groups: mockGroups })
       const onDone = jest.fn()
       const view = await render(
         <SafeAreaProvider initialMetrics={metrics}>
@@ -312,7 +314,9 @@ describe('<CollectionPicker />', () => {
       await fireEvent.press(
         screen.getByRole('button', { name: 'Create collection' })
       )
-      await waitFor(() => expect(AsyncStorage.setItem).toHaveBeenCalled())
+      await waitFor(() =>
+        expect(savedCollections().collections.at(-1)?.name).toBe('Later')
+      )
 
       expect(onDone).not.toHaveBeenCalled()
     })

@@ -19,7 +19,7 @@ export type CollectionGroup = {
   name: string
 }
 
-/** What the new-collection form saves. Id and date are filled in by `createCollection`. */
+/** What the new-collection form saves. The API fills in the id and date. */
 export type NewCollection = {
   name: string
   icon: CollectionIconName

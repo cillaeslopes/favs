@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react-native'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native'
 import { router, Stack } from 'expo-router'
 import { renderRouter } from 'expo-router/testing-library'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -12,6 +12,7 @@ import {
 } from '@/features/collections'
 import { i18n } from '@/i18n'
 import { Text } from '@/components/ui'
+import { seedApi } from '@/lib/test/fake-api'
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -36,6 +37,7 @@ function Layout() {
 }
 
 async function openAt(url: string) {
+  seedApi({ collections: mockCollections, groups: mockGroups })
   await renderRouter(
     {
       '_layout': Layout,
@@ -59,8 +61,8 @@ describe('<EditCollectionScreen />', () => {
     await fireEvent.changeText(name, 'Books')
     await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }))
 
-    expect(await screen.findByText('Books')).toBeTruthy()
-    expect(screen.queryByLabelText('Name')).toBeNull()
+    await waitFor(() => expect(screen.queryByLabelText('Name')).toBeNull())
+    expect(screen.getByText('Books')).toBeTruthy()
   })
 
   it('says so when the collection no longer exists', async () => {

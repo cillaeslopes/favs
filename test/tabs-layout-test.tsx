@@ -1,18 +1,11 @@
 import { fireEvent, screen } from '@testing-library/react-native'
 import { Slot } from 'expo-router'
 import { renderRouter } from 'expo-router/testing-library'
-import { onAuthStateChanged, type Auth } from 'firebase/auth'
 import { View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import TabsLayout from '@/app/(tabs)/_layout'
-import { AuthProvider } from '@/features/auth'
 import { i18n } from '@/i18n'
-import { getFirebaseAuth } from '@/lib/firebase'
-
-// Whether this build has a Firebase config is up to each test. Signed out either way.
-jest.mock('@/lib/firebase', () => ({ getFirebaseAuth: jest.fn() }))
-jest.mock('firebase/auth', () => ({ onAuthStateChanged: jest.fn() }))
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -22,9 +15,7 @@ const metrics = {
 function RootLayout() {
   return (
     <SafeAreaProvider initialMetrics={metrics}>
-      <AuthProvider>
-        <Slot />
-      </AuthProvider>
+      <Slot />
     </SafeAreaProvider>
   )
 }
@@ -51,17 +42,10 @@ async function renderTabs() {
 
 describe('tabs', () => {
   beforeEach(async () => {
-    jest.mocked(onAuthStateChanged).mockImplementation((_auth, listener) => {
-      if (typeof listener === 'function') {
-        listener(null)
-      }
-      return () => {}
-    })
     await i18n.changeLanguage('en')
   })
 
   it('has an Account tab that opens the account screen', async () => {
-    jest.mocked(getFirebaseAuth).mockReturnValue({} as Auth)
     await renderTabs()
 
     expect(
@@ -77,17 +61,7 @@ describe('tabs', () => {
     })
   })
 
-  it('has no Account tab when this build has no Firebase config', async () => {
-    jest.mocked(getFirebaseAuth).mockReturnValue(null)
-    await renderTabs()
-
-    expect(screen.getByTestId('home-screen')).toBeTruthy()
-    expect(screen.getAllByRole('tab')).toHaveLength(3)
-    expect(screen.queryByRole('tab', { name: 'Account' })).toBeNull()
-  })
-
   it('speaks Portuguese', async () => {
-    jest.mocked(getFirebaseAuth).mockReturnValue({} as Auth)
     await i18n.changeLanguage('pt-BR')
     await renderTabs()
 

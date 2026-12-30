@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   fireEvent,
   render,
@@ -17,6 +16,7 @@ import {
 } from '@/features/collections'
 import { LinksProvider, type SavedLink } from '@/features/links'
 import { i18n } from '@/i18n'
+import { savedLinks, seedApi } from '@/lib/test/fake-api'
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -43,6 +43,11 @@ const links: SavedLink[] = [
 ]
 
 async function renderScreen() {
+  seedApi({
+    links,
+    collections: mockCollections,
+    groups: mockGroups,
+  })
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <CollectionsProvider
@@ -58,7 +63,6 @@ async function renderScreen() {
 
 describe('<CollectionsScreen />', () => {
   beforeEach(async () => {
-    await AsyncStorage.clear()
     await i18n.changeLanguage('en')
   })
   afterEach(() => jest.restoreAllMocks())
@@ -107,14 +111,12 @@ describe('<CollectionsScreen />', () => {
     const buttons: AlertButton[] = alert.mock.calls.at(-1)?.[2] ?? []
     await buttons.find(button => button.text === 'Delete')?.onPress?.()
 
-    await waitFor(async () => {
-      const stored = await AsyncStorage.getItem('favs.links')
-      expect(
-        JSON.parse(stored ?? '{}').links.map(
-          (link: SavedLink) => link.collectionIds
-        )
-      ).toEqual([['c3'], undefined])
-    })
+    await waitFor(() =>
+      expect(savedLinks().map(link => link.collectionIds)).toEqual([
+        ['c3'],
+        undefined,
+      ])
+    )
     expect(screen.queryByLabelText(/^Recipes to try/)).toBeNull()
     expect(screen.getByLabelText('Reading list, 1 link')).toBeTruthy()
   })

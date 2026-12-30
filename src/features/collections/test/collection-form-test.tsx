@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   fireEvent,
   render,
@@ -12,8 +11,8 @@ import { i18n } from '@/i18n'
 
 import { CollectionForm } from '../components/collection-form'
 import { CollectionsProvider } from '../hooks/use-collections'
-import { loadCollections } from '../services/collections-storage'
 import type { Collection } from '../types'
+import { failNextRequest, savedCollections, seedApi } from '@/lib/test/fake-api'
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -35,14 +34,14 @@ async function renderForm(
     others = [],
   }: { collection?: Collection; others?: Collection[] } = {}
 ) {
+  const initialData = {
+    collections: [existing, ...others],
+    groups: [{ id: 'g1', name: 'Weekend' }],
+  }
+  seedApi(initialData)
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <CollectionsProvider
-        initialData={{
-          collections: [existing, ...others],
-          groups: [{ id: 'g1', name: 'Weekend' }],
-        }}
-      >
+      <CollectionsProvider initialData={initialData}>
         <CollectionForm collection={collection} onSaved={onSaved} />
       </CollectionsProvider>
     </SafeAreaProvider>
@@ -55,7 +54,6 @@ const create = () =>
 
 describe('<CollectionForm />', () => {
   beforeEach(async () => {
-    await AsyncStorage.clear()
     await i18n.changeLanguage('en')
   })
   afterEach(() => jest.restoreAllMocks())
@@ -111,7 +109,7 @@ describe('<CollectionForm />', () => {
       screen.getByText("There's already a collection called “READING list”.")
     ).toBeTruthy()
     expect(onSaved).not.toHaveBeenCalled()
-    expect(await loadCollections()).toEqual({ collections: [], groups: [] })
+    expect(savedCollections().collections).toEqual([existing])
 
     await fireEvent.changeText(nameField(), 'Reading list 2')
     expect(screen.queryByText(/already a collection/)).toBeNull()
@@ -144,7 +142,7 @@ describe('<CollectionForm />', () => {
       })
     )
     expect(saved).not.toHaveProperty('groupId')
-    expect((await loadCollections()).collections).toEqual([existing, saved])
+    expect(savedCollections().collections).toEqual([existing, saved])
   })
 
   it('puts the collection in an existing group', async () => {
@@ -183,7 +181,7 @@ describe('<CollectionForm />', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Create group' }))
 
     expect(await screen.findByText('In Cooking')).toBeTruthy()
-    const { groups } = await loadCollections()
+    const { groups } = savedCollections()
     expect(groups.map(group => group.name)).toEqual(['Weekend', 'Cooking'])
 
     await create()
@@ -207,16 +205,14 @@ describe('<CollectionForm />', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Create group' }))
 
     expect(await screen.findByText('In Weekend')).toBeTruthy()
-    expect((await loadCollections()).groups).toEqual([])
+    expect(savedCollections().groups).toHaveLength(1)
     await create()
     await waitFor(() =>
       expect(onSaved).toHaveBeenCalledWith(
         expect.objectContaining({ groupId: 'g1' })
       )
     )
-    expect((await loadCollections()).groups).toEqual([
-      { id: 'g1', name: 'Weekend' },
-    ])
+    expect(savedCollections().groups).toEqual([{ id: 'g1', name: 'Weekend' }])
   })
 
   it('can take the collection out of a group', async () => {
@@ -238,9 +234,7 @@ describe('<CollectionForm />', () => {
   })
 
   it('explains when creating fails and keeps the form', async () => {
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+    failNextRequest()
     const onSaved = jest.fn()
     await renderForm(onSaved)
     await fireEvent.changeText(nameField(), 'Recipes')
@@ -255,9 +249,7 @@ describe('<CollectionForm />', () => {
   })
 
   it('explains when creating a group fails and stays on the name field', async () => {
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+    failNextRequest()
     await renderForm()
     await fireEvent.press(
       screen.getByRole('button', { name: 'Add to a group' })
@@ -276,7 +268,6 @@ describe('<CollectionForm />', () => {
 
 describe('<CollectionForm /> editing', () => {
   beforeEach(async () => {
-    await AsyncStorage.clear()
     await i18n.changeLanguage('en')
   })
   afterEach(() => jest.restoreAllMocks())
@@ -310,7 +301,7 @@ describe('<CollectionForm /> editing', () => {
       color: 'navy',
     }
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(expected))
-    expect((await loadCollections()).collections).toEqual([expected])
+    expect(savedCollections().collections).toEqual([expected])
   })
 
   it('keeps its own name, but not the name of another collection', async () => {
@@ -343,9 +334,7 @@ describe('<CollectionForm /> editing', () => {
   })
 
   it('explains when saving fails and keeps the form', async () => {
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+    failNextRequest()
     const onSaved = jest.fn()
     await renderForm(onSaved, { collection: existing })
 

@@ -5,25 +5,24 @@ import { DEFAULT_COLLECTION_COLOR, toCollectionColor } from '@/theme'
 import { DEFAULT_COLLECTION_ICON, toCollectionIcon } from '../icons'
 import type { Collection, CollectionGroup } from '../types'
 
-/** AsyncStorage key of the collections and their groups. */
+/** Where older versions saved the collections and groups. They're now in the account. */
 export const COLLECTIONS_STORAGE_KEY = 'favs.collections'
 
-/** Bump when the stored shape changes, and migrate older versions in `loadCollections`. */
 const STORAGE_VERSION = 1
 
-export type StoredCollections = {
+export type CollectionsData = {
   collections: Collection[]
   groups: CollectionGroup[]
 }
 
-const EMPTY: StoredCollections = { collections: [], groups: [] }
+const EMPTY: CollectionsData = { collections: [], groups: [] }
 
 /**
- * Reads the collections and groups. Never rejects: nothing stored, unreadable storage or unknown
+ * Reads the collections and groups an older version left on the phone. Never rejects: nothing stored, unreadable storage or unknown
  * data give empty lists. Invalid entries are skipped; an unknown icon or color falls back to the
  * default, and a group that no longer exists is dropped from its collections.
  */
-export async function loadCollections(): Promise<StoredCollections> {
+export async function loadLocalCollections(): Promise<CollectionsData> {
   let raw: string | null = null
   try {
     raw = await AsyncStorage.getItem(COLLECTIONS_STORAGE_KEY)
@@ -57,12 +56,8 @@ export async function loadCollections(): Promise<StoredCollections> {
   return { collections, groups }
 }
 
-/** Replaces the stored collections and groups. Rejects when storage fails. */
-export async function saveCollections(data: StoredCollections): Promise<void> {
-  await AsyncStorage.setItem(
-    COLLECTIONS_STORAGE_KEY,
-    JSON.stringify({ version: STORAGE_VERSION, ...data })
-  )
+export async function clearLocalCollections(): Promise<void> {
+  await AsyncStorage.removeItem(COLLECTIONS_STORAGE_KEY)
 }
 
 type CollectionShape = Record<string, unknown> & {

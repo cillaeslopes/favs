@@ -1,22 +1,15 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { act, renderHook, waitFor } from '@testing-library/react-native'
+import { act, renderHook } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
 
-import {
-  LinksProvider,
-  useLink,
-  useLinks,
-  useStoredLinks,
-} from '../hooks/use-links'
-import { deleteStoredImage } from '../services/link-image'
-import { loadLinks, saveLinks } from '../services/links-storage'
+import { LinksProvider, useLink, useLinks } from '../hooks/use-links'
 import type { NewLink, SavedLink } from '../types'
+import {
+  apiRequest,
+  failNextRequest,
+  savedLinks,
+  seedApi,
+} from '@/lib/test/fake-api'
 import { palette } from '@/theme'
-
-jest.mock('../services/link-image', () => ({
-  ...jest.requireActual('../services/link-image'),
-  deleteStoredImage: jest.fn(),
-}))
 
 const existing: SavedLink = {
   id: 'old',
@@ -27,16 +20,16 @@ const existing: SavedLink = {
 }
 
 function withLinks(initialLinks: SavedLink[]) {
+  seedApi({ links: initialLinks })
   return function Wrapper({ children }: { children: ReactNode }) {
     return <LinksProvider initialLinks={initialLinks}>{children}</LinksProvider>
   }
 }
 
 describe('useLinks', () => {
-  beforeEach(() => AsyncStorage.clear())
   afterEach(() => jest.restoreAllMocks())
 
-  it('adds a link to the top of the list and stores the whole list', async () => {
+  it('saves a link and adds it to the top of the list', async () => {
     const { result } = await renderHook(() => useLinks(), {
       wrapper: withLinks([existing]),
     })
@@ -50,13 +43,11 @@ describe('useLinks', () => {
     )
 
     expect(result.current.links.map(link => link.id)).toEqual([added.id, 'old'])
-    expect(await loadLinks()).toEqual([added, existing])
+    expect(savedLinks()).toEqual([added, existing])
   })
 
-  it('keeps the list unchanged when storing fails', async () => {
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+  it('keeps the list unchanged when saving fails', async () => {
+    failNextRequest()
     const { result } = await renderHook(() => useLinks(), {
       wrapper: withLinks([existing]),
     })
@@ -68,7 +59,7 @@ describe('useLinks', () => {
           title: 'New one',
           placeholderColor: palette.teal,
         })
-      ).rejects.toThrow('disk full')
+      ).rejects.toThrow('API error')
     })
 
     expect(result.current.links).toEqual([existing])
@@ -80,7 +71,7 @@ describe('updating and deleting', () => {
     id: 'pic',
     title: 'With a photo',
     url: 'https://example.com/pic',
-    imageUrl: 'file:///documents/link-images/pic.jpg',
+    imageUrl: 'https://example.com/pic.jpg',
     placeholderColor: palette.pink,
     tags: ['keep'],
     createdAt: '2026-11-21T09:00:00Z',
@@ -92,8 +83,6 @@ describe('updating and deleting', () => {
     imageUrl: stored.imageUrl,
     placeholderColor: palette.pink,
   }
-
-  beforeEach(() => AsyncStorage.clear())
 
   it('replaces a link in place, keeping id, tags and date', async () => {
     const { result } = await renderHook(() => useLinks(), {
@@ -117,10 +106,7 @@ describe('updating and deleting', () => {
       placeholderColor: palette.blue,
     })
     expect(result.current.links).toEqual([existing, updated])
-    expect(await loadLinks()).toEqual([existing, updated])
-    expect(deleteStoredImage).toHaveBeenCalledWith(
-      'file:///documents/link-images/pic.jpg'
-    )
+    expect(savedLinks()).toEqual([existing, updated])
   })
 
   it('removes the image field when the image is removed', async () => {
@@ -135,19 +121,7 @@ describe('updating and deleting', () => {
     expect(updated).not.toHaveProperty('imageUrl')
   })
 
-  it('keeps the stored file when the image is unchanged', async () => {
-    const { result } = await renderHook(() => useLinks(), {
-      wrapper: withLinks([stored]),
-    })
-
-    await act(() =>
-      result.current.updateLink('pic', { ...draft, title: 'Renamed' })
-    )
-
-    expect(deleteStoredImage).not.toHaveBeenCalled()
-  })
-
-  it('deletes a link and its stored image', async () => {
+  it('deletes a link', async () => {
     const { result } = await renderHook(() => useLinks(), {
       wrapper: withLinks([existing, stored]),
     })
@@ -155,52 +129,39 @@ describe('updating and deleting', () => {
     await act(() => result.current.deleteLink('pic'))
 
     expect(result.current.links).toEqual([existing])
-    expect(await loadLinks()).toEqual([existing])
-    expect(deleteStoredImage).toHaveBeenCalledWith(
-      'file:///documents/link-images/pic.jpg'
-    )
+    expect(savedLinks()).toEqual([existing])
   })
 
-  it('deletes several links in one write, with their stored images', async () => {
+  it('deletes several links in one request', async () => {
     const other: SavedLink = {
       ...stored,
       id: 'pic2',
-      imageUrl: 'file:///documents/link-images/2.jpg',
+      imageUrl: 'https://example.com/2.jpg',
     }
     const { result } = await renderHook(() => useLinks(), {
       wrapper: withLinks([existing, stored, other]),
     })
-    const setItem = jest.spyOn(AsyncStorage, 'setItem')
 
     await act(() => result.current.deleteLinks(['pic', 'pic2']))
 
-    expect(setItem).toHaveBeenCalledTimes(1)
+    expect(apiRequest).toHaveBeenCalledTimes(1)
     expect(result.current.links).toEqual([existing])
-    expect(await loadLinks()).toEqual([existing])
-    expect(deleteStoredImage).toHaveBeenCalledWith(
-      'file:///documents/link-images/pic.jpg'
-    )
-    expect(deleteStoredImage).toHaveBeenCalledWith(
-      'file:///documents/link-images/2.jpg'
-    )
+    expect(savedLinks()).toEqual([existing])
   })
 
-  it('keeps everything when storing the deletion fails', async () => {
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+  it('keeps everything when the deletion fails', async () => {
+    failNextRequest()
     const { result } = await renderHook(() => useLinks(), {
       wrapper: withLinks([stored]),
     })
 
     await act(async () => {
       await expect(result.current.deleteLink('pic')).rejects.toThrow(
-        'disk full'
+        'API error'
       )
     })
 
     expect(result.current.links).toEqual([stored])
-    expect(deleteStoredImage).not.toHaveBeenCalled()
   })
 
   it("sets one link's collections, and removes the field when there are none", async () => {
@@ -213,21 +174,20 @@ describe('updating and deleting', () => {
 
     await act(() => result.current.setLinkCollections('pic', []))
     expect(result.current.links[0]).not.toHaveProperty('collectionIds')
-    expect(await loadLinks()).toEqual([stored])
+    expect(savedLinks()).toEqual([stored])
   })
 
-  it('adds several links to collections without duplicates, in one write', async () => {
+  it('adds several links to collections without duplicates, in one request', async () => {
     const inOne = { ...existing, collectionIds: ['c1'] }
     const { result } = await renderHook(() => useLinks(), {
       wrapper: withLinks([inOne, stored]),
     })
-    const setItem = jest.spyOn(AsyncStorage, 'setItem')
 
     await act(() =>
       result.current.addToCollections(['old', 'pic'], ['c1', 'c3'])
     )
 
-    expect(setItem).toHaveBeenCalledTimes(1)
+    expect(apiRequest).toHaveBeenCalledTimes(1)
     expect(result.current.links.map(link => link.collectionIds)).toEqual([
       ['c1', 'c3'],
       ['c1', 'c3'],
@@ -288,7 +248,6 @@ describe('updating and deleting', () => {
 })
 
 describe('deleting tags and leaving collections', () => {
-  beforeEach(() => AsyncStorage.clear())
   afterEach(() => jest.restoreAllMocks())
 
   const tagged = (
@@ -302,7 +261,7 @@ describe('deleting tags and leaving collections', () => {
     ...(collectionIds ? { collectionIds } : {}),
   })
 
-  it('removes tags from every link, ignoring case, in one write', async () => {
+  it('removes tags from every link, ignoring case, in one request', async () => {
     const links = [
       tagged('a', ['Recipes', 'travel']),
       tagged('b', ['recipes']),
@@ -311,7 +270,6 @@ describe('deleting tags and leaving collections', () => {
     const { result } = await renderHook(() => useLinks(), {
       wrapper: withLinks(links),
     })
-    const setItem = jest.spyOn(AsyncStorage, 'setItem')
 
     await act(() => result.current.deleteTags(['recipes', 'WORK']))
 
@@ -320,22 +278,20 @@ describe('deleting tags and leaving collections', () => {
       [],
       [],
     ])
-    expect(setItem).toHaveBeenCalledTimes(1)
-    expect(await loadLinks()).toEqual(result.current.links)
+    expect(apiRequest).toHaveBeenCalledTimes(1)
+    expect(savedLinks()).toEqual(result.current.links)
   })
 
-  it('keeps the tags when storing fails', async () => {
+  it('keeps the tags when saving fails', async () => {
     const links = [tagged('a', ['recipes'])]
     const { result } = await renderHook(() => useLinks(), {
       wrapper: withLinks(links),
     })
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
+    failNextRequest()
 
     await act(async () => {
       await expect(result.current.deleteTags(['recipes'])).rejects.toThrow(
-        'disk full'
+        'API error'
       )
     })
 
@@ -352,24 +308,27 @@ describe('deleting tags and leaving collections', () => {
       wrapper: withLinks(links),
     })
 
-    await act(() => result.current.removeFromCollections(['c1']))
+    await act(async () => result.current.removeFromCollections(['c1']))
 
     expect(result.current.links).toEqual([
       tagged('a', [], ['c2']),
       tagged('b', []),
       tagged('c', []),
     ])
-    expect(await loadLinks()).toEqual(result.current.links)
+    // The API already did it when it deleted the collections.
+    expect(apiRequest).not.toHaveBeenCalled()
   })
 })
 
-describe('useStoredLinks', () => {
-  beforeEach(() => AsyncStorage.clear())
-
-  it('is null until the saved links are read', async () => {
-    await saveLinks([existing])
-    const { result } = await renderHook(() => useStoredLinks())
-
-    await waitFor(() => expect(result.current).toEqual([existing]))
+it('keeps changes made while another request runs', async () => {
+  const other = { ...existing, id: 'other' }
+  const { result } = await renderHook(() => useLinks(), {
+    wrapper: withLinks([existing, other]),
   })
+
+  // Both start from the same render.
+  const { deleteLink } = result.current
+  await act(() => Promise.all([deleteLink('old'), deleteLink('other')]))
+
+  expect(result.current.links).toEqual([])
 })

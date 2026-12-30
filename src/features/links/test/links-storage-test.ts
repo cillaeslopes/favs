@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import {
   LINKS_STORAGE_KEY,
-  loadLinks,
-  saveLinks,
+  clearLocalLinks,
+  loadLocalLinks,
 } from '../services/links-storage'
 import type { SavedLink } from '../types'
 import { palette } from '@/theme'
@@ -21,17 +21,17 @@ describe('links storage', () => {
   beforeEach(() => AsyncStorage.clear())
   afterEach(() => jest.restoreAllMocks())
 
-  it('round-trips saved links', async () => {
-    await saveLinks([link, { ...link, id: 'l2', imageUrl: undefined }])
+  it('reads the saved links, and clears them', async () => {
+    const stored = { version: 1, links: [link, { ...link, id: 'l2' }] }
+    await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored))
 
-    expect(await loadLinks()).toEqual([
-      link,
-      { ...link, id: 'l2', imageUrl: undefined },
-    ])
+    expect(await loadLocalLinks()).toEqual(stored.links)
+    await clearLocalLinks()
+    expect(await loadLocalLinks()).toEqual([])
   })
 
   it('is empty when nothing was saved', async () => {
-    expect(await loadLinks()).toEqual([])
+    expect(await loadLocalLinks()).toEqual([])
   })
 
   it.each([
@@ -41,7 +41,7 @@ describe('links storage', () => {
   ])('is empty for %s', async (_case, raw) => {
     await AsyncStorage.setItem(LINKS_STORAGE_KEY, raw)
 
-    expect(await loadLinks()).toEqual([])
+    expect(await loadLocalLinks()).toEqual([])
   })
 
   it('skips entries that are not valid links', async () => {
@@ -51,7 +51,7 @@ describe('links storage', () => {
     }
     await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored))
 
-    expect(await loadLinks()).toEqual([link])
+    expect(await loadLocalLinks()).toEqual([link])
   })
 
   it("drops a star color it can't read", async () => {
@@ -61,7 +61,7 @@ describe('links storage', () => {
     }
     await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored))
 
-    expect(await loadLinks()).toEqual([link])
+    expect(await loadLocalLinks()).toEqual([link])
   })
 
   it('keeps star colors as #RRGGBB: named ones from before become their exact color', async () => {
@@ -75,7 +75,7 @@ describe('links storage', () => {
     await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored))
 
     expect(
-      (await loadLinks()).map(({ placeholderColor }) => placeholderColor)
+      (await loadLocalLinks()).map(({ placeholderColor }) => placeholderColor)
     ).toEqual([palette.teal, palette.purple])
   })
 
@@ -90,7 +90,7 @@ describe('links storage', () => {
     }
     await AsyncStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(stored))
 
-    expect(await loadLinks()).toEqual([
+    expect(await loadLocalLinks()).toEqual([
       { ...link, collectionIds: ['c1', 'c2'] },
       { ...link, id: 'l2' },
       { ...link, id: 'l3' },
@@ -100,14 +100,6 @@ describe('links storage', () => {
   it('is empty when storage cannot be read', async () => {
     jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('disk'))
 
-    expect(await loadLinks()).toEqual([])
-  })
-
-  it('rejects when storage cannot be written', async () => {
-    jest
-      .spyOn(AsyncStorage, 'setItem')
-      .mockRejectedValueOnce(new Error('disk full'))
-
-    await expect(saveLinks([link])).rejects.toThrow('disk full')
+    expect(await loadLocalLinks()).toEqual([])
   })
 })
