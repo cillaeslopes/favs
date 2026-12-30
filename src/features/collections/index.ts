@@ -9,6 +9,7 @@ export {
   CollectionsProvider,
   useCollection,
   useCollections,
+  useGroup,
 } from './hooks/use-collections'
 export { mockCollections, mockGroups } from './mock-data'
 export { fetchCollections } from './services/collections-api'

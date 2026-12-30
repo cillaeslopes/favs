@@ -15,6 +15,9 @@ export default function CollectionsScreen() {
       onOpen={({ id }) =>
         router.push({ pathname: '/collection/[id]', params: { id } })
       }
+      onOpenGroup={({ id }) =>
+        router.push({ pathname: '/group/[id]', params: { id } })
+      }
       onCreate={() => router.push('/new-collection')}
       // Links know their collections: take them out of the deleted ones.
       onDeleted={removeFromCollections}

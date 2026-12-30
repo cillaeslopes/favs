@@ -19,5 +19,11 @@
     "failed_other": "Couldn't delete the links. Try again."
   },
   "emptyCollection": "No links in this collection yet.",
-  "emptyTag": "No links with this tag."
+  "emptyTag": "No links with this tag.",
+  "emptyGroup": "No links in this group yet.",
+  "filter": {
+    "byTag": "Filter by {{tag}}",
+    "clear": "Clear filter",
+    "noMatches": "No links with all these tags."
+  }
 }

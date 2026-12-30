@@ -206,6 +206,11 @@ export function useCollection(id: string | undefined): Collection | undefined {
   return useCollections().collections.find(collection => collection.id === id)
 }
 
+/** The group with this id, or undefined (e.g. a stale link). */
+export function useGroup(id: string | undefined): CollectionGroup | undefined {
+  return useCollections().groups.find(group => group.id === id)
+}
+
 /** The app may not know yet about a collection created on another phone: the API does. */
 async function rejectTakenName<T>(
   name: string,

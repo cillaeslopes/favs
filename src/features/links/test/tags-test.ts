@@ -1,9 +1,11 @@
 import {
   addTag,
+  filterByTags,
   hasTag,
   matchTags,
   normalizeTag,
   suggestTags,
+  tagFilterOptions,
   tagKey,
   tagUsage,
   TAG_MAX_LENGTH,
@@ -118,6 +120,42 @@ describe('hasTag', () => {
   it('ignores case', () => {
     expect(hasTag({ tags: ['Recipes'] }, 'recipes')).toBe(true)
     expect(hasTag({ tags: ['Recipes'] }, 'recipe')).toBe(false)
+  })
+})
+
+describe('filtering by tags', () => {
+  const links = [
+    link('bread', ['Recipes', 'Baking']),
+    link('soup', ['recipes', 'Quick']),
+    link('desk', ['Home']),
+    link('plain', []),
+  ]
+  const ids = (tags: string[]) => filterByTags(links, tags).map(({ id }) => id)
+
+  it('keeps the links with every chosen tag, ignoring case', () => {
+    expect(ids(['RECIPES'])).toEqual(['bread', 'soup'])
+    expect(ids(['Recipes', 'Quick'])).toEqual(['soup'])
+    expect(ids(['Recipes', 'Home'])).toEqual([])
+  })
+
+  it('keeps every link when no tag is chosen', () => {
+    expect(ids([])).toEqual(['bread', 'soup', 'desk', 'plain'])
+  })
+
+  it('offers every tag at first, most used first', () => {
+    expect(tagFilterOptions(links, [])).toEqual([
+      { tag: 'Recipes', selected: false },
+      { tag: 'Baking', selected: false },
+      { tag: 'Home', selected: false },
+      { tag: 'Quick', selected: false },
+    ])
+  })
+
+  it('then only the chosen tags and those found along with them', () => {
+    expect(tagFilterOptions(links, ['quick'])).toEqual([
+      { tag: 'Recipes', selected: false },
+      { tag: 'Quick', selected: true },
+    ])
   })
 })
 

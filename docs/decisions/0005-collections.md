@@ -55,6 +55,11 @@ were mock data until now.
   leave the new-collection form without saving.
 - The Collections tab lists collections by group (groups A→Z, then the ungrouped; names A→Z);
   `/collection/[id]` shows a collection's links with the All links list (`collectionId` filter).
+- A group's name on the Collections tab opens `/group/[id]`: the links of all its collections, each
+  once, in the same list (`groupId`). It has no add button, since a link goes into a collection.
+- Collections and groups can be filtered by tag (since 2026-12-30). Several tags narrow the list
+  (a link needs all of them), and only tags that still leave some link are offered. The filter
+  runs on the phone, isn't saved, and is locked while selecting, so no selected link is hidden.
 - Editing a collection (`/edit-collection/[id]`, from the edit button in a collection's header)
   reuses the new-collection form. `updateCollection` keeps the id and date and applies the same
   unique-name rule, ignoring the collection itself (so changing only the case of its name is

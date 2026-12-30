@@ -586,7 +586,8 @@
     "create": "Nova coleção",
     "count_one": "{{count, number}} coleção",
     "count_many": "{{count, number}} coleções",
-    "count_other": "{{count, number}} coleções"
+    "count_other": "{{count, number}} coleções",
+    "openGroupHint": "Abre todos os links das coleções do grupo"
   },
   "row": {
     "hint": "Abre a coleção",

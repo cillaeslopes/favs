@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, StyleSheet, View } from 'react-native'
+import { Alert, Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import {
@@ -9,6 +9,7 @@ import {
   Button,
   Fab,
   FAB_SIZE,
+  Icon,
   SelectionToolbar,
   TabPage,
   Text,
@@ -18,7 +19,7 @@ import { colors, radius, spacing } from '@/theme'
 
 import { useCollections } from '../hooks/use-collections'
 import { groupCollections } from '../services/group-collections'
-import type { Collection } from '../types'
+import type { Collection, CollectionGroup } from '../types'
 import { CollectionRow } from './collection-row'
 import { GroupPicker } from './group-picker'
 
@@ -28,6 +29,8 @@ export type CollectionsOverviewProps = {
   /** Links per collection id (links know their collections, so the screen counts them). */
   linkCounts: ReadonlyMap<string, number>
   onOpen: (collection: Collection) => void
+  /** Opens a group's links, from its name. */
+  onOpenGroup: (group: CollectionGroup) => void
   /** Starts creating a collection (the + button and the empty state). */
   onCreate: () => void
   /**
@@ -47,6 +50,7 @@ export function CollectionsOverview({
   title,
   linkCounts,
   onOpen,
+  onOpenGroup,
   onCreate,
   onDeleted,
 }: CollectionsOverviewProps) {
@@ -203,10 +207,11 @@ export function CollectionsOverview({
           {sections.map(section => (
             <View key={section.key} style={styles.section}>
               {showHeaders ?
-                // `body`, not `eyebrow`: the eyebrow's uppercase would restyle the user's group name.
-                <Text color="textSecondary" accessibilityRole="header">
-                  {section.group?.name ?? t('list.ungrouped')}
-                </Text>
+                <SectionTitle
+                  group={section.group}
+                  // While selecting, a press must not leave the page.
+                  onOpen={selection.active ? undefined : onOpenGroup}
+                />
               : null}
               <View style={styles.card}>
                 {section.collections.map((collection, index) => (
@@ -242,6 +247,48 @@ export function CollectionsOverview({
   )
 }
 
+type SectionTitleProps = {
+  /** Undefined for the collections without a group, which can't be opened together. */
+  group?: CollectionGroup
+  onOpen?: (group: CollectionGroup) => void
+}
+
+/** A section's title: the group's name, which opens the group. */
+function SectionTitle({ group, onOpen }: SectionTitleProps) {
+  const { t } = useTranslation('collections')
+  // `body`, not `eyebrow`: the eyebrow's uppercase would restyle the user's group name.
+  const title = (
+    <Text
+      color="textSecondary"
+      accessibilityRole="header"
+      style={styles.titleText}
+    >
+      {group?.name ?? t('list.ungrouped')}
+    </Text>
+  )
+
+  if (!group) {
+    return title
+  }
+
+  return (
+    <Pressable
+      onPress={() => onOpen?.(group)}
+      disabled={!onOpen}
+      accessibilityRole="button"
+      accessibilityLabel={group.name}
+      accessibilityHint={t('list.openGroupHint')}
+      hitSlop={spacing.sm}
+      style={({ pressed }) => [styles.title, pressed && styles.pressed]}
+    >
+      {title}
+      {onOpen ?
+        <Icon name="chevron_right" color="textSecondary" size={24} />
+      : null}
+    </Pressable>
+  )
+}
+
 const styles = StyleSheet.create({
   empty: {
     gap: spacing.lg,
@@ -255,6 +302,19 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: spacing.sm,
+  },
+  title: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    // The chevron's height, so nothing moves when it hides.
+    minHeight: 24,
+  },
+  titleText: {
+    flexShrink: 1,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   card: {
     borderRadius: radius.lg,

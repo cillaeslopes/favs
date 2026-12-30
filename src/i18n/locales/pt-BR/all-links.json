@@ -24,5 +24,11 @@
     "failed_other": "Não foi possível excluir os links. Tente de novo."
   },
   "emptyCollection": "Nenhum link nesta coleção ainda.",
-  "emptyTag": "Nenhum link com esta tag."
+  "emptyTag": "Nenhum link com esta tag.",
+  "emptyGroup": "Nenhum link neste grupo ainda.",
+  "filter": {
+    "byTag": "Filtrar por {{tag}}",
+    "clear": "Limpar filtro",
+    "noMatches": "Nenhum link com todas essas tags."
+  }
 }

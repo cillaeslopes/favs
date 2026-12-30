@@ -114,6 +114,34 @@ export function hasTag(
   return link.tags.some(item => tagKey(item) === key)
 }
 
+/** A tag offered as a filter, and whether it's on. */
+export type TagFilterOption = { tag: string; selected: boolean }
+
+/** The links that have every one of these tags. No tags: all the links. */
+export function filterByTags(
+  links: readonly SavedLink[],
+  tags: readonly string[]
+): SavedLink[] {
+  return links.filter(link => tags.every(tag => hasTag(link, tag)))
+}
+
+/**
+ * The tags to offer as filters for these links, most used first: the chosen ones, and those that
+ * still leave some link if added to them.
+ */
+export function tagFilterOptions(
+  links: readonly SavedLink[],
+  chosen: readonly string[]
+): TagFilterOption[] {
+  const chosenKeys = new Set(chosen.map(tagKey))
+  const matchingKeys = new Set(
+    filterByTags(links, chosen).flatMap(link => link.tags.map(tagKey))
+  )
+  return tagUsage(links)
+    .map(({ tag }) => ({ tag, selected: chosenKeys.has(tagKey(tag)) }))
+    .filter(({ tag, selected }) => selected || matchingKeys.has(tagKey(tag)))
+}
+
 /**
  * Adds a typed tag to `chosen`. Reuses the spelling of a known tag with the same identity, and
  * ignores empty input and tags already chosen.

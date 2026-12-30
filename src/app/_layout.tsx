@@ -98,6 +98,7 @@ function AppNavigator() {
         options={{ title: t('screens.editCollection') }}
       />
       <Stack.Screen name="collection/[id]" options={{ title: '' }} />
+      <Stack.Screen name="group/[id]" options={{ title: '' }} />
       <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
       <Stack.Screen name="about" options={{ title: t('screens.about') }} />
     </Stack>

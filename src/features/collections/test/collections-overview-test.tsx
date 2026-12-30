@@ -25,6 +25,7 @@ async function renderOverview(
   groups: CollectionGroup[] = mockGroups
 ) {
   const onOpen = jest.fn()
+  const onOpenGroup = jest.fn()
   const onCreate = jest.fn()
   const onDeleted = jest.fn().mockResolvedValue(undefined)
   seedApi({ collections, groups })
@@ -35,13 +36,14 @@ async function renderOverview(
           title="Collections"
           linkCounts={new Map([['c1', 3]])}
           onOpen={onOpen}
+          onOpenGroup={onOpenGroup}
           onCreate={onCreate}
           onDeleted={onDeleted}
         />
       </CollectionsProvider>
     </SafeAreaProvider>
   )
-  return { onOpen, onCreate, onDeleted }
+  return { onOpen, onOpenGroup, onCreate, onDeleted }
 }
 
 /** Collection rows (buttons, or checkboxes while selecting), by accessibility label. */
@@ -96,6 +98,17 @@ describe('<CollectionsOverview />', () => {
     await fireEvent.press(row('Reading list'))
 
     expect(onOpen).toHaveBeenCalledWith(mockCollections[2])
+  })
+
+  it('opens a group from its name, but not while selecting', async () => {
+    const { onOpenGroup } = await renderOverview()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Weekend' }))
+    expect(onOpenGroup).toHaveBeenCalledWith(mockGroups[0])
+
+    await fireEvent(row('Reading list'), 'longPress')
+    await fireEvent.press(screen.getByRole('button', { name: 'Weekend' }))
+    expect(onOpenGroup).toHaveBeenCalledTimes(1)
   })
 
   it('creates a collection from the + button', async () => {

@@ -40,5 +40,6 @@
     "edit": "Editar coleção",
     "share": "Compartilhar coleção",
     "shareFailed": "Não foi possível compartilhar a coleção. Tente de novo."
-  }
+  },
+  "groupNotFound": "Este grupo não existe mais."
 }

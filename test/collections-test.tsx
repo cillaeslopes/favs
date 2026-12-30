@@ -88,6 +88,18 @@ describe('<CollectionsScreen />', () => {
     })
   })
 
+  it('opens a group', async () => {
+    const push = jest.spyOn(router, 'push').mockImplementation(() => {})
+    await renderScreen()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Weekend' }))
+
+    expect(push).toHaveBeenCalledWith({
+      pathname: '/group/[id]',
+      params: { id: 'g1' },
+    })
+  })
+
   it('creates a collection from the + button', async () => {
     const push = jest.spyOn(router, 'push').mockImplementation(() => {})
     await renderScreen()
