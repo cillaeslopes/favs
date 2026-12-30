@@ -1,5 +1,5 @@
-import { File, Paths } from 'expo-file-system';
-import { shareAsync } from 'expo-sharing';
+import { File, Paths } from 'expo-file-system'
+import { shareAsync } from 'expo-sharing'
 
 /**
  * Writes an export to the cache and opens the system share sheet, where the user can save it to
@@ -8,14 +8,17 @@ import { shareAsync } from 'expo-sharing';
 export async function shareExportFile(
   contents: string,
   name: string,
-  dialogTitle: string,
+  dialogTitle: string
 ): Promise<void> {
-  const file = new File(Paths.cache, name);
-  if (file.exists) file.delete();
-  file.create();
-  await file.write(contents);
+  const file = new File(Paths.cache, name)
+  if (file.exists) file.delete()
+  file.create()
+  await file.write(contents)
   // A generic type, not JSON: apps that save shared files may otherwise add `.json` to the name.
-  await shareAsync(file.uri, { mimeType: 'application/octet-stream', dialogTitle });
+  await shareAsync(file.uri, {
+    mimeType: 'application/octet-stream',
+    dialogTitle,
+  })
 }
 
 /**
@@ -25,7 +28,7 @@ export async function shareExportFile(
  * where it is (Storage Access Framework), with no copy. Rejects if it can't be read.
  */
 export async function pickImportFile(): Promise<string | null> {
-  const picked = await File.pickFileAsync({ mimeTypes: '*/*' });
-  if (picked.canceled) return null;
-  return picked.result.text();
+  const picked = await File.pickFileAsync({ mimeTypes: '*/*' })
+  if (picked.canceled) return null
+  return picked.result.text()
 }

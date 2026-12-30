@@ -1,4 +1,4 @@
-import type { NewLink, SavedLink } from '../types';
+import type { NewLink, SavedLink } from '../types'
 
 /** Builds a saved link from the form values. `now` is injectable for tests. */
 export function createLink(draft: NewLink, now: Date = new Date()): SavedLink {
@@ -8,8 +8,10 @@ export function createLink(draft: NewLink, now: Date = new Date()): SavedLink {
     url: draft.url,
     ...(draft.imageUrl ? { imageUrl: draft.imageUrl } : {}),
     placeholderColor: draft.placeholderColor,
-    ...(draft.collectionIds?.length ? { collectionIds: draft.collectionIds } : {}),
+    ...(draft.collectionIds?.length ?
+      { collectionIds: draft.collectionIds }
+    : {}),
     tags: draft.tags ?? [],
     createdAt: now.toISOString(),
-  };
+  }
 }

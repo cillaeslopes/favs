@@ -1,13 +1,13 @@
-import type { AuthErrorCode } from '../types';
+import type { AuthErrorCode } from '../types'
 
 /** An auth request that failed, with a reason the UI can explain. */
 export class AuthError extends Error {
-  readonly code: AuthErrorCode;
+  readonly code: AuthErrorCode
 
   constructor(code: AuthErrorCode) {
-    super(code);
-    this.name = 'AuthError';
-    this.code = code;
+    super(code)
+    this.name = 'AuthError'
+    this.code = code
   }
 }
 
@@ -25,12 +25,16 @@ const FIREBASE_CODES: Record<string, AuthErrorCode> = {
   'auth/too-many-requests': 'tooManyRequests',
   'auth/requires-recent-login': 'requiresRecentLogin',
   'auth/network-request-failed': 'network',
-};
+}
 
 /** Turns anything an auth request threw into an `AuthError`. Unknown failures are `unknown`. */
 export function toAuthError(error: unknown): AuthError {
-  if (error instanceof AuthError) return error;
+  if (error instanceof AuthError) return error
   const code =
-    typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
-  return new AuthError((typeof code === 'string' && FIREBASE_CODES[code]) || 'unknown');
+    typeof error === 'object' && error !== null && 'code' in error ?
+      error.code
+    : undefined
+  return new AuthError(
+    (typeof code === 'string' && FIREBASE_CODES[code]) || 'unknown'
+  )
 }

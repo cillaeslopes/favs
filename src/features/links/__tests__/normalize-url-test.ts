@@ -1,4 +1,4 @@
-import { normalizeUrl, resolveUrl } from '../services/normalize-url';
+import { normalizeUrl, resolveUrl } from '../services/normalize-url'
 
 describe('normalizeUrl', () => {
   it.each([
@@ -10,8 +10,8 @@ describe('normalizeUrl', () => {
     ['https://192.168.0.10:3000/x', 'https://192.168.0.10:3000/x'],
     ['https://café.com.br', 'https://café.com.br'],
   ])('accepts %p', (input, expected) => {
-    expect(normalizeUrl(input)).toBe(expected);
-  });
+    expect(normalizeUrl(input)).toBe(expected)
+  })
 
   it.each([
     '',
@@ -22,13 +22,13 @@ describe('normalizeUrl', () => {
     'tel:+5511999999999',
     'ftp://example.com',
     'https://',
-  ])('rejects %p', (input) => {
-    expect(normalizeUrl(input)).toBeNull();
-  });
-});
+  ])('rejects %p', input => {
+    expect(normalizeUrl(input)).toBeNull()
+  })
+})
 
 describe('resolveUrl', () => {
-  const base = 'https://example.com/blog/post/index.html?x=1#top';
+  const base = 'https://example.com/blog/post/index.html?x=1#top'
 
   it.each([
     ['https://cdn.example.com/a.png', 'https://cdn.example.com/a.png'],
@@ -39,14 +39,19 @@ describe('resolveUrl', () => {
     ['../a.png', 'https://example.com/blog/a.png'],
     ['../../../../a.png', 'https://example.com/a.png'],
   ])('resolves %p', (reference, expected) => {
-    expect(resolveUrl(reference, base)).toBe(expected);
-  });
+    expect(resolveUrl(reference, base)).toBe(expected)
+  })
 
   it('resolves against a host without a path', () => {
-    expect(resolveUrl('a.png', 'https://example.com')).toBe('https://example.com/a.png');
-  });
+    expect(resolveUrl('a.png', 'https://example.com')).toBe(
+      'https://example.com/a.png'
+    )
+  })
 
-  it.each(['', 'data:image/png;base64,AAAA', 'javascript:alert(1)'])('rejects %p', (reference) => {
-    expect(resolveUrl(reference, base)).toBeNull();
-  });
-});
+  it.each(['', 'data:image/png;base64,AAAA', 'javascript:alert(1)'])(
+    'rejects %p',
+    reference => {
+      expect(resolveUrl(reference, base)).toBeNull()
+    }
+  )
+})

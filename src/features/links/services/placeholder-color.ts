@@ -3,13 +3,15 @@ import {
   randomPlaceholderColor,
   toPlaceholderColor,
   type PlaceholderColor,
-} from '@/theme';
+} from '@/theme'
 
-import type { SavedLink } from '../types';
+import type { SavedLink } from '../types'
 
 /** A random star color for a new link: any color. `random` is injectable for tests. */
-export function pickPlaceholderColor(random: () => number = Math.random): PlaceholderColor {
-  return randomPlaceholderColor(random);
+export function pickPlaceholderColor(
+  random: () => number = Math.random
+): PlaceholderColor {
+  return randomPlaceholderColor(random)
 }
 
 /**
@@ -18,11 +20,12 @@ export function pickPlaceholderColor(random: () => number = Math.random): Placeh
  * change between renders or restarts.
  */
 export function placeholderColorOf(
-  link: Pick<SavedLink, 'id' | 'placeholderColor'>,
+  link: Pick<SavedLink, 'id' | 'placeholderColor'>
 ): PlaceholderColor {
-  const stored = toPlaceholderColor(link.placeholderColor);
-  if (stored) return stored;
-  let hash = 0;
-  for (const character of link.id) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
-  return placeholderColorFromSeed(hash);
+  const stored = toPlaceholderColor(link.placeholderColor)
+  if (stored) return stored
+  let hash = 0
+  for (const character of link.id)
+    hash = (hash * 31 + character.charCodeAt(0)) >>> 0
+  return placeholderColorFromSeed(hash)
 }

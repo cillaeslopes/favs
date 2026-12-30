@@ -26,7 +26,12 @@ so only bundled native modules are available.
       "createdAt": "2026-11-20T09:00:00.000Z",
       "imageUrl": "https://example.com/bread.jpg",
       "collections": [
-        { "name": "Recipes", "icon": "restaurant", "color": "red", "group": "Weekend" }
+        {
+          "name": "Recipes",
+          "icon": "restaurant",
+          "color": "red",
+          "group": "Weekend"
+        }
       ]
     }
   ]

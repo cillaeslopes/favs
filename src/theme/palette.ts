@@ -57,4 +57,4 @@ export const palette = {
   gray: '#716B7C',
   lightGray: '#E9E5F0',
   inkScrim: 'rgba(33, 27, 45, 0.5)', // ink at 50%
-} as const;
+} as const

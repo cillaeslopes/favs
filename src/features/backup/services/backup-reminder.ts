@@ -8,22 +8,22 @@ import {
   setNotificationChannelAsync,
   type Notification,
   type SchedulableNotificationTriggerInput,
-} from 'expo-notifications';
+} from 'expo-notifications'
 
-import type { BackupSettings } from '../types';
+import type { BackupSettings } from '../types'
 
 /** The one scheduled reminder: scheduling again replaces it. */
-export const BACKUP_REMINDER_ID = 'favs-backup-reminder';
+export const BACKUP_REMINDER_ID = 'favs-backup-reminder'
 /** Marks the reminder, to recognize a tap on it. */
-export const BACKUP_REMINDER_KIND = 'backup-reminder';
-const CHANNEL_ID = 'backup';
+export const BACKUP_REMINDER_KIND = 'backup-reminder'
+const CHANNEL_ID = 'backup'
 
 /** When the reminder repeats, as a notification trigger. */
 export function backupReminderTrigger(
-  settings: BackupSettings,
+  settings: BackupSettings
 ): SchedulableNotificationTriggerInput {
-  const { frequency, hour, minute } = settings;
-  const channelId = CHANNEL_ID;
+  const { frequency, hour, minute } = settings
+  const channelId = CHANNEL_ID
   switch (frequency) {
     case 'weekly':
       return {
@@ -32,7 +32,7 @@ export function backupReminderTrigger(
         hour,
         minute,
         channelId,
-      };
+      }
     case 'monthly':
       return {
         type: SchedulableTriggerInputTypes.MONTHLY,
@@ -40,15 +40,20 @@ export function backupReminderTrigger(
         hour,
         minute,
         channelId,
-      };
+      }
     default:
-      return { type: SchedulableTriggerInputTypes.DAILY, hour, minute, channelId };
+      return {
+        type: SchedulableTriggerInputTypes.DAILY,
+        hour,
+        minute,
+        channelId,
+      }
   }
 }
 
 /** True when the tapped notification is the backup reminder. */
 export function isBackupReminder(notification: Notification): boolean {
-  return notification.request.content.data?.kind === BACKUP_REMINDER_KIND;
+  return notification.request.content.data?.kind === BACKUP_REMINDER_KIND
 }
 
 /**
@@ -56,15 +61,17 @@ export function isBackupReminder(notification: Notification): boolean {
  * reminder's channel first, which Android needs before it can ask. Resolves with whether
  * notifications are allowed.
  */
-export async function ensureReminderPermission(channelName: string): Promise<boolean> {
+export async function ensureReminderPermission(
+  channelName: string
+): Promise<boolean> {
   await setNotificationChannelAsync(CHANNEL_ID, {
     name: channelName,
     importance: AndroidImportance.DEFAULT,
-  });
-  const current = await getPermissionsAsync();
-  if (current.granted) return true;
-  if (!current.canAskAgain) return false;
-  return (await requestPermissionsAsync()).granted;
+  })
+  const current = await getPermissionsAsync()
+  if (current.granted) return true
+  if (!current.canAskAgain) return false
+  return (await requestPermissionsAsync()).granted
 }
 
 /**
@@ -73,13 +80,13 @@ export async function ensureReminderPermission(channelName: string): Promise<boo
  */
 export async function scheduleBackupReminder(
   settings: BackupSettings,
-  content: { title: string; body: string },
+  content: { title: string; body: string }
 ): Promise<void> {
-  await cancelScheduledNotificationAsync(BACKUP_REMINDER_ID);
-  if (!settings.enabled) return;
+  await cancelScheduledNotificationAsync(BACKUP_REMINDER_ID)
+  if (!settings.enabled) return
   await scheduleNotificationAsync({
     identifier: BACKUP_REMINDER_ID,
     content: { ...content, data: { kind: BACKUP_REMINDER_KIND } },
     trigger: backupReminderTrigger(settings),
-  });
+  })
 }

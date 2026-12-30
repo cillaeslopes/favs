@@ -9,66 +9,77 @@ import {
   signOut as firebaseSignOut,
   type Auth,
   type User,
-} from 'firebase/auth';
+} from 'firebase/auth'
 
-import { getFirebaseAuth } from '@/lib/firebase';
+import { getFirebaseAuth } from '@/lib/firebase'
 
-import type { AuthUser } from '../types';
-import { AuthError, toAuthError } from './auth-errors';
-import { normalizeEmail } from './credentials';
+import type { AuthUser } from '../types'
+import { AuthError, toAuthError } from './auth-errors'
+import { normalizeEmail } from './credentials'
 
 /** Whether this build has a Firebase config, so accounts can be used at all. */
 export function isAuthAvailable(): boolean {
-  return getFirebaseAuth() !== null;
+  return getFirebaseAuth() !== null
 }
 
 function requireAuth(): Auth {
-  const auth = getFirebaseAuth();
-  if (!auth) throw new AuthError('unavailable');
-  return auth;
+  const auth = getFirebaseAuth()
+  if (!auth) throw new AuthError('unavailable')
+  return auth
 }
 
 function toAuthUser(user: User): AuthUser {
-  return { uid: user.uid, email: user.email };
+  return { uid: user.uid, email: user.email }
 }
 
 /** Runs a Firebase call and turns whatever it throws into an `AuthError`. */
 async function run<T>(request: (auth: Auth) => Promise<T>): Promise<T> {
   try {
-    return await request(requireAuth());
+    return await request(requireAuth())
   } catch (error) {
-    throw toAuthError(error);
+    throw toAuthError(error)
   }
 }
 
 export function signIn(email: string, password: string): Promise<AuthUser> {
-  return run(async (auth) => {
-    const { user } = await signInWithEmailAndPassword(auth, normalizeEmail(email), password);
-    return toAuthUser(user);
-  });
+  return run(async auth => {
+    const { user } = await signInWithEmailAndPassword(
+      auth,
+      normalizeEmail(email),
+      password
+    )
+    return toAuthUser(user)
+  })
 }
 
 /** Creates the account and signs in with it. */
 export function signUp(email: string, password: string): Promise<AuthUser> {
-  return run(async (auth) => {
-    const { user } = await createUserWithEmailAndPassword(auth, normalizeEmail(email), password);
-    return toAuthUser(user);
-  });
+  return run(async auth => {
+    const { user } = await createUserWithEmailAndPassword(
+      auth,
+      normalizeEmail(email),
+      password
+    )
+    return toAuthUser(user)
+  })
 }
 
 export function signOut(): Promise<void> {
-  return run((auth) => firebaseSignOut(auth));
+  return run(auth => firebaseSignOut(auth))
 }
 
 /**
  * Emails a link to choose a new password, written in `language` (an app language tag). With
  * email enumeration protection it succeeds whether or not the account exists.
  */
-export function sendPasswordReset(email: string, language: string): Promise<void> {
-  return run((auth) => {
-    auth.languageCode = language;
-    return sendPasswordResetEmail(auth, normalizeEmail(email));
-  });
+export function sendPasswordReset(
+  email: string,
+  language: string
+): Promise<void> {
+  return run(auth => {
+    auth.languageCode = language
+    return sendPasswordResetEmail(auth, normalizeEmail(email))
+  })
 }
 
 /**
@@ -78,12 +89,15 @@ export function sendPasswordReset(email: string, language: string): Promise<void
  * `unknown`.
  */
 export function deleteAccount(password: string): Promise<void> {
-  return run(async (auth) => {
-    const user = auth.currentUser;
-    if (!user?.email) throw new AuthError('unknown');
-    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
-    await deleteUser(user);
-  });
+  return run(async auth => {
+    const user = auth.currentUser
+    if (!user?.email) throw new AuthError('unknown')
+    await reauthenticateWithCredential(
+      user,
+      EmailAuthProvider.credential(user.email, password)
+    )
+    await deleteUser(user)
+  })
 }
 
 /**
@@ -91,8 +105,12 @@ export function deleteAccount(password: string): Promise<void> {
  * restored, and again whenever it changes. Returns the unsubscribe function. Without Firebase,
  * does nothing.
  */
-export function subscribeToAuth(listener: (user: AuthUser | null) => void): () => void {
-  const auth = getFirebaseAuth();
-  if (!auth) return () => {};
-  return onAuthStateChanged(auth, (user) => listener(user ? toAuthUser(user) : null));
+export function subscribeToAuth(
+  listener: (user: AuthUser | null) => void
+): () => void {
+  const auth = getFirebaseAuth()
+  if (!auth) return () => {}
+  return onAuthStateChanged(auth, user =>
+    listener(user ? toAuthUser(user) : null)
+  )
 }

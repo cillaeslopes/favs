@@ -1,14 +1,14 @@
-import type { SavedLink } from '../types';
-import { searchKey } from './search-key';
+import type { SavedLink } from '../types'
+import { searchKey } from './search-key'
 
-export const TAG_MAX_LENGTH = 30;
+export const TAG_MAX_LENGTH = 30
 
 /** A tag in use, with how many links have it. */
-export type TagUsage = { tag: string; count: number };
+export type TagUsage = { tag: string; count: number }
 
 function compose(text: string): string {
   // Guarded in case the JS engine lacks `normalize`.
-  return typeof text.normalize === 'function' ? text.normalize('NFC') : text;
+  return typeof text.normalize === 'function' ? text.normalize('NFC') : text
 }
 
 /**
@@ -22,13 +22,13 @@ export function normalizeTag(input: string): string | null {
     .trim()
     .replace(/\s+/g, ' ')
     .slice(0, TAG_MAX_LENGTH)
-    .trim();
-  return tag || null;
+    .trim()
+  return tag || null
 }
 
 /** Identity of a tag: case doesn't count, accents do ("Café" = "café" ≠ "cafe"). */
 export function tagKey(tag: string): string {
-  return compose(tag).toLowerCase();
+  return compose(tag).toLowerCase()
 }
 
 /**
@@ -36,27 +36,27 @@ export function tagKey(tag: string): string {
  * spelled as the most used spelling.
  */
 export function tagUsage(links: readonly SavedLink[]): TagUsage[] {
-  const byKey = new Map<string, Map<string, number>>();
+  const byKey = new Map<string, Map<string, number>>()
   for (const link of links) {
     // A link counts once per tag, even if it lists it twice in different cases.
-    const linkTags = new Map<string, string>();
+    const linkTags = new Map<string, string>()
     for (const spelling of link.tags) {
-      const key = tagKey(spelling);
-      if (!linkTags.has(key)) linkTags.set(key, spelling);
+      const key = tagKey(spelling)
+      if (!linkTags.has(key)) linkTags.set(key, spelling)
     }
     for (const [key, spelling] of linkTags) {
-      const spellings = byKey.get(key) ?? new Map<string, number>();
-      spellings.set(spelling, (spellings.get(spelling) ?? 0) + 1);
-      byKey.set(key, spellings);
+      const spellings = byKey.get(key) ?? new Map<string, number>()
+      spellings.set(spelling, (spellings.get(spelling) ?? 0) + 1)
+      byKey.set(key, spellings)
     }
   }
   return [...byKey.values()]
-    .map((spellings) => {
-      const [tag] = [...spellings.entries()].sort((a, b) => b[1] - a[1])[0];
-      const count = [...spellings.values()].reduce((sum, n) => sum + n, 0);
-      return { tag, count };
+    .map(spellings => {
+      const [tag] = [...spellings.entries()].sort((a, b) => b[1] - a[1])[0]
+      const count = [...spellings.values()].reduce((sum, n) => sum + n, 0)
+      return { tag, count }
     })
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
 }
 
 /**
@@ -64,18 +64,21 @@ export function tagUsage(links: readonly SavedLink[]): TagUsage[] {
  * then those containing it, each group in `known`'s order (most used first). An empty search
  * matches everything.
  */
-export function matchTags(query: string, known: readonly TagUsage[]): TagUsage[] {
-  const q = searchKey(normalizeTag(query) ?? '');
-  if (!q) return [...known];
+export function matchTags(
+  query: string,
+  known: readonly TagUsage[]
+): TagUsage[] {
+  const q = searchKey(normalizeTag(query) ?? '')
+  if (!q) return [...known]
 
-  const starts: TagUsage[] = [];
-  const contains: TagUsage[] = [];
+  const starts: TagUsage[] = []
+  const contains: TagUsage[] = []
   for (const usage of known) {
-    const key = searchKey(usage.tag);
-    if (key.startsWith(q)) starts.push(usage);
-    else if (key.includes(q)) contains.push(usage);
+    const key = searchKey(usage.tag)
+    if (key.startsWith(q)) starts.push(usage)
+    else if (key.includes(q)) contains.push(usage)
   }
-  return [...starts, ...contains];
+  return [...starts, ...contains]
 }
 
 /**
@@ -86,19 +89,22 @@ export function suggestTags(
   query: string,
   known: readonly TagUsage[],
   chosen: readonly string[],
-  limit = 6,
+  limit = 6
 ): string[] {
-  const taken = new Set(chosen.map(tagKey));
+  const taken = new Set(chosen.map(tagKey))
   return matchTags(query, known)
     .filter(({ tag }) => !taken.has(tagKey(tag)))
     .slice(0, limit)
-    .map(({ tag }) => tag);
+    .map(({ tag }) => tag)
 }
 
 /** Whether the link has this tag (case doesn't count, see `tagKey`). */
-export function hasTag(link: { tags: readonly string[] }, tag: string): boolean {
-  const key = tagKey(tag);
-  return link.tags.some((item) => tagKey(item) === key);
+export function hasTag(
+  link: { tags: readonly string[] },
+  tag: string
+): boolean {
+  const key = tagKey(tag)
+  return link.tags.some(item => tagKey(item) === key)
 }
 
 /**
@@ -108,12 +114,12 @@ export function hasTag(link: { tags: readonly string[] }, tag: string): boolean 
 export function addTag(
   chosen: readonly string[],
   input: string,
-  known: readonly TagUsage[],
+  known: readonly TagUsage[]
 ): string[] {
-  const tag = normalizeTag(input);
-  if (!tag) return [...chosen];
-  const key = tagKey(tag);
-  if (chosen.some((existing) => tagKey(existing) === key)) return [...chosen];
-  const spelling = known.find((usage) => tagKey(usage.tag) === key)?.tag ?? tag;
-  return [...chosen, spelling];
+  const tag = normalizeTag(input)
+  if (!tag) return [...chosen]
+  const key = tagKey(tag)
+  if (chosen.some(existing => tagKey(existing) === key)) return [...chosen]
+  const spelling = known.find(usage => tagKey(usage.tag) === key)?.tag ?? tag
+  return [...chosen, spelling]
 }

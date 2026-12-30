@@ -1,24 +1,36 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ReactNode } from 'react'
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing } from '@/theme'
 
-import { Text } from './text';
+import { Text } from './text'
 
 export type SheetProps = {
-  visible: boolean;
+  visible: boolean
   /** Called on backdrop tap and on the Android back button. */
-  onClose: () => void;
-  title: string;
+  onClose: () => void
+  title: string
   /** Accessibility label of the backdrop, which closes the sheet. */
-  closeLabel: string;
-  children: ReactNode;
-};
+  closeLabel: string
+  children: ReactNode
+}
 
 /** Modal panel that slides up from the bottom, over a dimmed backdrop. */
-export function Sheet({ visible, onClose, title, closeLabel, children }: SheetProps) {
-  const insets = useSafeAreaInsets();
+export function Sheet({
+  visible,
+  onClose,
+  title,
+  closeLabel,
+  children,
+}: SheetProps) {
+  const insets = useSafeAreaInsets()
 
   return (
     <Modal
@@ -27,7 +39,8 @@ export function Sheet({ visible, onClose, title, closeLabel, children }: SheetPr
       transparent
       animationType="fade"
       statusBarTranslucent
-      navigationBarTranslucent>
+      navigationBarTranslucent
+    >
       {/* Edge-to-edge: the window doesn't resize for the keyboard, so lift the panel instead. */}
       <KeyboardAvoidingView behavior="padding" style={styles.root}>
         <Pressable
@@ -38,7 +51,8 @@ export function Sheet({ visible, onClose, title, closeLabel, children }: SheetPr
         />
         <View
           style={[styles.panel, { paddingBottom: insets.bottom + spacing.xl }]}
-          accessibilityViewIsModal>
+          accessibilityViewIsModal
+        >
           <Text variant="subtitle" accessibilityRole="header">
             {title}
           </Text>
@@ -46,7 +60,7 @@ export function Sheet({ visible, onClose, title, closeLabel, children }: SheetPr
         </View>
       </KeyboardAvoidingView>
     </Modal>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -66,4 +80,4 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.xl,
     backgroundColor: colors.surface,
   },
-});
+})

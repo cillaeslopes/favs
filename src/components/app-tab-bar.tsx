@@ -1,31 +1,45 @@
-import type { TabListProps, TabTriggerSlotProps } from 'expo-router/ui';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { TabListProps, TabTriggerSlotProps } from 'expo-router/ui'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Icon, type IconName, Text } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { Icon, type IconName, Text } from '@/components/ui'
+import { colors, radius, spacing } from '@/theme'
 
 /** Bottom bar container. Rendered by `<TabList asChild>`, which passes the triggers as children. */
 export function AppTabBar({ children, style, ...props }: TabListProps) {
-  const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets()
 
   return (
     <View
       {...props}
       accessibilityRole="tablist"
-      style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.md) }, style]}>
+      style={[
+        styles.bar,
+        { paddingBottom: Math.max(insets.bottom, spacing.md) },
+        style,
+      ]}
+    >
       {children}
     </View>
-  );
+  )
 }
 
-type TabButtonProps = Pick<TabTriggerSlotProps, 'isFocused' | 'onPress' | 'onLongPress'> & {
-  icon: IconName;
-  label: string;
-};
+type TabButtonProps = Pick<
+  TabTriggerSlotProps,
+  'isFocused' | 'onPress' | 'onLongPress'
+> & {
+  icon: IconName
+  label: string
+}
 
 /** One tab. Rendered by `<TabTrigger asChild>`, which passes `isFocused` and the press handlers. */
-export function TabButton({ icon, label, isFocused, onPress, onLongPress }: TabButtonProps) {
+export function TabButton({
+  icon,
+  label,
+  isFocused,
+  onPress,
+  onLongPress,
+}: TabButtonProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -33,15 +47,20 @@ export function TabButton({ icon, label, isFocused, onPress, onLongPress }: TabB
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!isFocused }}
-      style={styles.tab}>
+      style={styles.tab}
+    >
       <View style={[styles.pill, isFocused && styles.pillActive]}>
-        <Icon name={icon} color={isFocused ? 'primary' : 'textSecondary'} size={24} />
+        <Icon
+          name={icon}
+          color={isFocused ? 'primary' : 'textSecondary'}
+          size={24}
+        />
         <Text variant="label" color={isFocused ? 'primary' : 'textSecondary'}>
           {label}
         </Text>
       </View>
     </Pressable>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -73,4 +92,4 @@ const styles = StyleSheet.create({
   pillActive: {
     backgroundColor: colors.primarySubtle,
   },
-});
+})

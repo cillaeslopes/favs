@@ -1,22 +1,22 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { StyleSheet, View } from 'react-native'
 
-import { Button, Sheet, TextField } from '@/components/ui';
-import { spacing } from '@/theme';
+import { Button, Sheet, TextField } from '@/components/ui'
+import { spacing } from '@/theme'
 
 export type ImageSourceSheetProps = {
-  visible: boolean;
-  onClose: () => void;
+  visible: boolean
+  onClose: () => void
   /** Uses a web image link. Returns false if it isn't a valid link, to show an error. */
-  onChooseLink: (url: string) => boolean;
+  onChooseLink: (url: string) => boolean
   /** Opens the device's photo picker. The sheet closes first. */
-  onChooseFromDevice: () => void;
+  onChooseFromDevice: () => void
   /** Opens the page to capture part of it. The sheet closes first. Omit when there's no page. */
-  onCapturePage?: () => void;
+  onCapturePage?: () => void
   /** Removes the current image. Omit when there's no image to remove. */
-  onRemove?: () => void;
-};
+  onRemove?: () => void
+}
 
 /**
  * Lets the user change a link's image: an image link, a photo from the device, a capture of the
@@ -30,23 +30,23 @@ export function ImageSourceSheet({
   onCapturePage,
   onRemove,
 }: ImageSourceSheetProps) {
-  const { t } = useTranslation('addLink');
-  const [step, setStep] = useState<'choose' | 'link'>('choose');
-  const [imageLink, setImageLink] = useState('');
-  const [invalid, setInvalid] = useState(false);
+  const { t } = useTranslation('addLink')
+  const [step, setStep] = useState<'choose' | 'link'>('choose')
+  const [imageLink, setImageLink] = useState('')
+  const [invalid, setInvalid] = useState(false)
 
   function close() {
-    setStep('choose');
-    setImageLink('');
-    setInvalid(false);
-    onClose();
+    setStep('choose')
+    setImageLink('')
+    setInvalid(false)
+    onClose()
   }
 
   function submitImageLink() {
     if (onChooseLink(imageLink)) {
-      close();
+      close()
     } else {
-      setInvalid(true);
+      setInvalid(true)
     }
   }
 
@@ -55,8 +55,9 @@ export function ImageSourceSheet({
       visible={visible}
       onClose={close}
       title={t('image.sheetTitle')}
-      closeLabel={t('image.close')}>
-      {step === 'choose' ? (
+      closeLabel={t('image.close')}
+    >
+      {step === 'choose' ?
         <View style={styles.actions}>
           <Button
             variant="secondary"
@@ -69,42 +70,41 @@ export function ImageSourceSheet({
             icon="upload"
             label={t('image.fromDevice')}
             onPress={() => {
-              close();
-              onChooseFromDevice();
+              close()
+              onChooseFromDevice()
             }}
           />
-          {onCapturePage ? (
+          {onCapturePage ?
             <Button
               variant="secondary"
               icon="screenshot_region"
               label={t('image.fromPage')}
               onPress={() => {
-                close();
-                onCapturePage();
+                close()
+                onCapturePage()
               }}
             />
-          ) : null}
-          {onRemove ? (
+          : null}
+          {onRemove ?
             <Button
               variant="secondary"
               icon="delete"
               label={t('image.remove')}
               onPress={() => {
-                onRemove();
-                close();
+                onRemove()
+                close()
               }}
             />
-          ) : null}
+          : null}
         </View>
-      ) : (
-        <View style={styles.actions}>
+      : <View style={styles.actions}>
           <TextField
             label={t('image.linkLabel')}
             placeholder={t('image.linkPlaceholder')}
             value={imageLink}
-            onChangeText={(value) => {
-              setImageLink(value);
-              setInvalid(false);
+            onChangeText={value => {
+              setImageLink(value)
+              setInvalid(false)
             }}
             onSubmitEditing={submitImageLink}
             error={invalid ? t('image.linkInvalid') : undefined}
@@ -114,16 +114,24 @@ export function ImageSourceSheet({
             returnKeyType="done"
             autoFocus
           />
-          <Button label={t('image.useLink')} onPress={submitImageLink} dismissesKeyboard />
-          <Button variant="secondary" label={t('image.back')} onPress={() => setStep('choose')} />
+          <Button
+            label={t('image.useLink')}
+            onPress={submitImageLink}
+            dismissesKeyboard
+          />
+          <Button
+            variant="secondary"
+            label={t('image.back')}
+            onPress={() => setStep('choose')}
+          />
         </View>
-      )}
+      }
     </Sheet>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   actions: {
     gap: spacing.md,
   },
-});
+})

@@ -1,14 +1,32 @@
-import type { Collection } from '@/features/collections';
-import { palette } from '@/theme';
+import type { Collection } from '@/features/collections'
+import { palette } from '@/theme'
 
-import { buildExport, exportFileName, parseImport, planImport } from '../services/links-transfer';
-import type { SavedLink } from '../types';
+import {
+  buildExport,
+  exportFileName,
+  parseImport,
+  planImport,
+} from '../services/links-transfer'
+import type { SavedLink } from '../types'
 
 const collections: Collection[] = [
-  { id: 'c1', name: 'Recipes', icon: 'utensils', color: 'red', groupId: 'g1', createdAt: '' },
-  { id: 'c2', name: 'Reading', icon: 'book-open', color: 'green', createdAt: '' },
-];
-const groups = [{ id: 'g1', name: 'Weekend' }];
+  {
+    id: 'c1',
+    name: 'Recipes',
+    icon: 'utensils',
+    color: 'red',
+    groupId: 'g1',
+    createdAt: '',
+  },
+  {
+    id: 'c2',
+    name: 'Reading',
+    icon: 'book-open',
+    color: 'green',
+    createdAt: '',
+  },
+]
+const groups = [{ id: 'g1', name: 'Weekend' }]
 
 const bread: SavedLink = {
   id: 'l1',
@@ -19,7 +37,7 @@ const bread: SavedLink = {
   collectionIds: ['c1', 'c2', 'gone'],
   tags: ['baking'],
   createdAt: '2026-11-20T09:00:00.000Z',
-};
+}
 const photo: SavedLink = {
   id: 'l2',
   title: 'Photo',
@@ -27,7 +45,7 @@ const photo: SavedLink = {
   imageUrl: 'file:///data/link-images/a.jpg',
   tags: [],
   createdAt: '2026-11-21T09:00:00.000Z',
-};
+}
 
 describe('buildExport', () => {
   it('lists each link with its collections (and their group), leaving out device images', () => {
@@ -49,37 +67,39 @@ describe('buildExport', () => {
         tags: [],
         createdAt: '2026-11-21T09:00:00.000Z',
       },
-    ]);
-  });
-});
+    ])
+  })
+})
 
 describe('exportFileName', () => {
   it("is dated with the device's local date", () => {
-    expect(exportFileName(new Date(2026, 0, 5, 12))).toBe('favs-links-2026-01-05.fav');
-  });
-});
+    expect(exportFileName(new Date(2026, 0, 5, 12))).toBe(
+      'favs-links-2026-01-05.fav'
+    )
+  })
+})
 
 describe('parseImport', () => {
   it('rejects text that is not a JSON array', () => {
-    expect(parseImport('not json')).toBeNull();
-    expect(parseImport('{"links": []}')).toBeNull();
-  });
+    expect(parseImport('not json')).toBeNull()
+    expect(parseImport('{"links": []}')).toBeNull()
+  })
 
   it('rejects a list with no links in it, but not an empty list', () => {
-    expect(parseImport('[{"title": "No URL"}, 3]')).toBeNull();
-    expect(parseImport('[]')).toEqual([]);
-  });
+    expect(parseImport('[{"title": "No URL"}, 3]')).toBeNull()
+    expect(parseImport('[]')).toEqual([])
+  })
 
   it('reads files saved with a byte order mark', () => {
-    expect(parseImport('\uFEFF[{"url": "https://example.com/a", "title": "A"}]')).toEqual([
-      { url: 'https://example.com/a', title: 'A', tags: [] },
-    ]);
-  });
+    expect(
+      parseImport('\uFEFF[{"url": "https://example.com/a", "title": "A"}]')
+    ).toEqual([{ url: 'https://example.com/a', title: 'A', tags: [] }])
+  })
 
   it('reads its own exports back', () => {
-    const exported = buildExport([bread], collections, groups);
-    expect(parseImport(JSON.stringify(exported))).toEqual(exported);
-  });
+    const exported = buildExport([bread], collections, groups)
+    expect(parseImport(JSON.stringify(exported))).toEqual(exported)
+  })
 
   it('skips entries without a web URL and cleans up the rest', () => {
     const entries = parseImport(
@@ -91,10 +111,14 @@ describe('parseImport', () => {
           tags: ['#Travel', 'travel', 3, '  '],
           createdAt: 'yesterday',
           imageUrl: 'file:///secret.jpg',
-          collections: [{ name: ' Trips ', group: 'Weekend' }, { name: '' }, 'Recipes'],
+          collections: [
+            { name: ' Trips ', group: 'Weekend' },
+            { name: '' },
+            'Recipes',
+          ],
         },
-      ]),
-    );
+      ])
+    )
 
     expect(entries).toEqual([
       {
@@ -103,13 +127,14 @@ describe('parseImport', () => {
         tags: ['Travel', 'travel'],
         collections: [{ name: 'Trips', icon: '', color: '', group: 'Weekend' }],
       },
-    ]);
-  });
-});
+    ])
+  })
+})
 
 describe('planImport', () => {
-  const now = new Date('2026-11-27T10:00:00Z');
-  const idFor = (name: string) => ({ recipes: 'c1', trips: 'c9' })[name.toLowerCase()];
+  const now = new Date('2026-11-27T10:00:00Z')
+  const idFor = (name: string) =>
+    ({ recipes: 'c1', trips: 'c9' })[name.toLowerCase()]
 
   it('adds new links with their collections, skipping URLs already saved or repeated', () => {
     const plan = planImport(
@@ -131,10 +156,10 @@ describe('planImport', () => {
       ],
       [bread],
       idFor,
-      now,
-    );
+      now
+    )
 
-    expect(plan.skipped).toBe(2);
+    expect(plan.skipped).toBe(2)
     expect(plan.links).toEqual([
       {
         id: expect.any(String),
@@ -151,7 +176,7 @@ describe('planImport', () => {
         tags: [],
         createdAt: '2026-11-27T10:00:00.000Z',
       },
-    ]);
-    expect(plan.links[0]?.id).not.toBe(plan.links[1]?.id);
-  });
-});
+    ])
+    expect(plan.links[0]?.id).not.toBe(plan.links[1]?.id)
+  })
+})

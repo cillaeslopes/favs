@@ -1,32 +1,32 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { StyleSheet, View } from 'react-native'
 
-import { Button } from '@/components/ui';
-import { spacing } from '@/theme';
+import { Button } from '@/components/ui'
+import { spacing } from '@/theme'
 
-import { useLinkTransfer } from '../hooks/use-link-transfer';
-import { useLinks } from '../hooks/use-links';
-import { ExportSheet } from './export-sheet';
+import { useLinkTransfer } from '../hooks/use-link-transfer'
+import { useLinks } from '../hooks/use-links'
+import { ExportSheet } from './export-sheet'
 
 /**
  * "Export" and "Import" buttons. Export opens a sheet to choose collections or links and shares a
  * JSON file; Import reads one (see `links-transfer` for the format).
  */
 export function LinkTransferActions() {
-  const { t } = useTranslation('home');
-  const { links } = useLinks();
-  const { exportLinks, importFromFile } = useLinkTransfer();
-  const [exportOpen, setExportOpen] = useState(false);
-  const [importing, setImporting] = useState(false);
+  const { t } = useTranslation('home')
+  const { links } = useLinks()
+  const { exportLinks, importFromFile } = useLinkTransfer()
+  const [exportOpen, setExportOpen] = useState(false)
+  const [importing, setImporting] = useState(false)
 
   async function importLinks() {
-    if (importing) return;
-    setImporting(true);
+    if (importing) return
+    setImporting(true)
     try {
-      await importFromFile();
+      await importFromFile()
     } finally {
-      setImporting(false);
+      setImporting(false)
     }
   }
 
@@ -49,11 +49,15 @@ export function LinkTransferActions() {
         style={styles.button}
       />
 
-      {exportOpen ? (
-        <ExportSheet visible onClose={() => setExportOpen(false)} onExport={exportLinks} />
-      ) : null}
+      {exportOpen ?
+        <ExportSheet
+          visible
+          onClose={() => setExportOpen(false)}
+          onExport={exportLinks}
+        />
+      : null}
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -65,4 +69,4 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: spacing.md,
   },
-});
+})

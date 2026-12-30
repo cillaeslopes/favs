@@ -1,28 +1,33 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native'
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing } from '@/theme'
 
-import { Icon, type IconName } from './icon';
+import { Icon, type IconName } from './icon'
 
 export type HeaderButtonProps = {
-  icon: IconName;
+  icon: IconName
   /** Required: the button shows only an icon. */
-  accessibilityLabel: string;
-  onPress: () => void;
-};
+  accessibilityLabel: string
+  onPress: () => void
+}
 
 /** Icon button for a navigation header (e.g. `headerRight`), with a 48dp touch target. */
-export function HeaderButton({ icon, accessibilityLabel, onPress }: HeaderButtonProps) {
+export function HeaderButton({
+  icon,
+  accessibilityLabel,
+  onPress,
+}: HeaderButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       hitSlop={spacing.xs}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+    >
       <Icon name={icon} color="primary" />
     </Pressable>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -36,4 +41,4 @@ const styles = StyleSheet.create({
   pressed: {
     backgroundColor: colors.primarySubtle,
   },
-});
+})

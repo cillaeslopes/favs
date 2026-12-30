@@ -1,7 +1,7 @@
 // https://docs.expo.dev/guides/using-eslint/
-const { defineConfig, globalIgnores } = require('eslint/config');
-const expoConfig = require('eslint-config-expo/flat');
-const eslintPluginPrettierRecommended = require('eslint-plugin-prettier/recommended');
+const { defineConfig, globalIgnores } = require('eslint/config')
+const expoConfig = require('eslint-config-expo/flat')
+const eslintPluginPrettierRecommended = require('eslint-plugin-prettier/recommended')
 
 module.exports = defineConfig([
   globalIgnores(['dist/*', '.expo/*', 'coverage/*', 'example/*']),
@@ -21,7 +21,13 @@ module.exports = defineConfig([
               message: 'Only routes may import from src/app.',
             },
             {
-              target: ['./src/components', './src/theme', './src/lib', './src/hooks', './src/i18n'],
+              target: [
+                './src/components',
+                './src/theme',
+                './src/lib',
+                './src/hooks',
+                './src/i18n',
+              ],
               from: './src/features',
               message: 'Shared layers must not depend on features.',
             },
@@ -35,13 +41,15 @@ module.exports = defineConfig([
             {
               name: 'react-native',
               importNames: ['Text'],
-              message: "Use Text from '@/components/ui' so the app font is applied.",
+              message:
+                "Use Text from '@/components/ui' so the app font is applied.",
             },
           ],
           patterns: [
             {
               group: ['@/features/*/*'],
-              message: 'Import a feature through its public API: @/features/<name>.',
+              message:
+                'Import a feature through its public API: @/features/<name>.',
             },
           ],
         },
@@ -56,7 +64,8 @@ module.exports = defineConfig([
       'no-restricted-syntax': [
         'error',
         {
-          selector: 'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
+          selector:
+            'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
           message: "Hard-coded color: use a token from '@/theme' (colors.*).",
         },
         {
@@ -75,4 +84,4 @@ module.exports = defineConfig([
       'react/jsx-no-literals': ['error', { noStrings: false }],
     },
   },
-]);
+])

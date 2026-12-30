@@ -7,7 +7,7 @@ export const spacing = {
   xl: 24,
   xxl: 32,
   xxxl: 48,
-} as const;
+} as const
 
 /** Corner radii (dp). */
 export const radius = {
@@ -16,4 +16,4 @@ export const radius = {
   lg: 16,
   xl: 24,
   full: 999,
-} as const;
+} as const

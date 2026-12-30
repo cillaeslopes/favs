@@ -1,5 +1,5 @@
-import type { TextStyle } from 'react-native';
-import materialSymbols from 'expo-symbols/androidWeights/regular';
+import type { TextStyle } from 'react-native'
+import materialSymbols from 'expo-symbols/androidWeights/regular'
 
 /**
  * Font families used by the app.
@@ -15,7 +15,7 @@ export const FontFamily = {
   meta: 'Kedebideri-Regular',
   /** Lucide's icon font, for collection icons (each icon is a character). */
   icons: 'lucide',
-} as const;
+} as const
 
 /**
  * Fonts loaded at startup by `useFonts` in the root layout, before the splash screen hides.
@@ -27,7 +27,7 @@ export const fontAssets = {
   [FontFamily.meta]: require('../../assets/fonts/Kedebideri-Regular.ttf'),
   [materialSymbols.name]: materialSymbols.font,
   [FontFamily.icons]: require('lucide-static/font/lucide.ttf'),
-};
+}
 
 /**
  * Type scale. Both fonts have a single weight, so hierarchy comes from size, color and case —
@@ -49,6 +49,6 @@ export const typography = {
   },
   meta: { fontFamily: FontFamily.meta, fontSize: 12, lineHeight: 18 },
   label: { fontFamily: FontFamily.meta, fontSize: 11, lineHeight: 16 },
-} as const satisfies Record<string, TextStyle>;
+} as const satisfies Record<string, TextStyle>
 
-export type TypographyVariant = keyof typeof typography;
+export type TypographyVariant = keyof typeof typography

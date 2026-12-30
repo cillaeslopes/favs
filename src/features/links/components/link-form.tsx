@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   ActivityIndicator,
   Alert,
@@ -8,32 +8,42 @@ import {
   ScrollView,
   StyleSheet,
   View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+} from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Button, Icon, ImageWithFallback, Text, TextField } from '@/components/ui';
-import { CollectionChip, CollectionPicker, useCollections } from '@/features/collections';
-import { colors, radius, spacing } from '@/theme';
+import {
+  Button,
+  Icon,
+  ImageWithFallback,
+  Text,
+  TextField,
+} from '@/components/ui'
+import {
+  CollectionChip,
+  CollectionPicker,
+  useCollections,
+} from '@/features/collections'
+import { colors, radius, spacing } from '@/theme'
 
-import { useLinkForm } from '../hooks/use-link-form';
-import { pickImageFromLibrary } from '../services/link-image';
-import type { SavedLink } from '../types';
-import { ImageSourceSheet } from './image-source-sheet';
-import { PageCaptureModal } from './page-capture-modal';
-import { TagChip } from './tag-chip';
-import { TagsSheet } from './tags-sheet';
+import { useLinkForm } from '../hooks/use-link-form'
+import { pickImageFromLibrary } from '../services/link-image'
+import type { SavedLink } from '../types'
+import { ImageSourceSheet } from './image-source-sheet'
+import { PageCaptureModal } from './page-capture-modal'
+import { TagChip } from './tag-chip'
+import { TagsSheet } from './tags-sheet'
 
-const PREVIEW_ASPECT_RATIO = 1.91;
+const PREVIEW_ASPECT_RATIO = 1.91
 
 export type LinkFormProps = {
   /** The link to edit. Omit to add a new one. */
-  link?: SavedLink;
+  link?: SavedLink
   /** Adding: collections the new link starts in, already selected (e.g. the one it's added from). */
-  initialCollectionIds?: readonly string[];
-  onSaved: (link: SavedLink) => void;
+  initialCollectionIds?: readonly string[]
+  onSaved: (link: SavedLink) => void
   /** Height of anything above the form (e.g. the navigation header), for keyboard avoidance. */
-  keyboardVerticalOffset?: number;
-};
+  keyboardVerticalOffset?: number
+}
 
 /** Form to add or edit a link: the link, its title and image (prefilled from the page), Save. */
 export function LinkForm({
@@ -42,23 +52,23 @@ export function LinkForm({
   onSaved,
   keyboardVerticalOffset = 0,
 }: LinkFormProps) {
-  const { t } = useTranslation(['addLink', 'common']);
-  const insets = useSafeAreaInsets();
-  const form = useLinkForm({ link, initialCollectionIds, onSaved });
-  const [imageSheetOpen, setImageSheetOpen] = useState(false);
-  const [captureOpen, setCaptureOpen] = useState(false);
-  const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
-  const [tagsSheetOpen, setTagsSheetOpen] = useState(false);
-  const selectedCollections = useCollections().collections.filter((collection) =>
-    form.collectionIds.includes(collection.id),
-  );
+  const { t } = useTranslation(['addLink', 'common'])
+  const insets = useSafeAreaInsets()
+  const form = useLinkForm({ link, initialCollectionIds, onSaved })
+  const [imageSheetOpen, setImageSheetOpen] = useState(false)
+  const [captureOpen, setCaptureOpen] = useState(false)
+  const [collectionPickerOpen, setCollectionPickerOpen] = useState(false)
+  const [tagsSheetOpen, setTagsSheetOpen] = useState(false)
+  const selectedCollections = useCollections().collections.filter(collection =>
+    form.collectionIds.includes(collection.id)
+  )
 
   async function uploadImage() {
     try {
-      const uri = await pickImageFromLibrary();
-      if (uri) form.chooseDeviceImage(uri);
+      const uri = await pickImageFromLibrary()
+      if (uri) form.chooseDeviceImage(uri)
     } catch {
-      Alert.alert(t('image.pickFailed'));
+      Alert.alert(t('image.pickFailed'))
     }
   }
 
@@ -67,11 +77,16 @@ export function LinkForm({
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={keyboardVerticalOffset}
-      style={styles.flex}>
+      style={styles.flex}
+    >
       <ScrollView
         style={styles.flex}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
-        keyboardShouldPersistTaps="handled">
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + spacing.xl },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.group}>
           <TextField
             label={t('fields.url.label')}
@@ -89,19 +104,23 @@ export function LinkForm({
             // Adding starts with the link; editing usually changes something else.
             autoFocus={!link}
           />
-          {form.status === 'loading' ? (
+          {form.status === 'loading' ?
             <View style={styles.status} accessibilityLiveRegion="polite">
               <ActivityIndicator color={colors.primary} />
               <Text variant="meta" color="textSecondary">
                 {t('metadata.loading')}
               </Text>
             </View>
-          ) : null}
-          {form.status === 'failed' ? (
-            <Text variant="meta" color="textSecondary" accessibilityLiveRegion="polite">
+          : null}
+          {form.status === 'failed' ?
+            <Text
+              variant="meta"
+              color="textSecondary"
+              accessibilityLiveRegion="polite"
+            >
               {t('metadata.failed')}
             </Text>
-          ) : null}
+          : null}
         </View>
 
         <TextField
@@ -117,13 +136,14 @@ export function LinkForm({
           returnKeyType="done"
         />
 
-        {form.linkLoaded ? (
+        {form.linkLoaded ?
           <Pressable
             onPress={() => setImageSheetOpen(true)}
             accessibilityRole="button"
             accessibilityLabel={t('image.changeLabel')}
             accessibilityHint={t('image.changeHint')}
-            style={({ pressed }) => pressed && styles.pressed}>
+            style={({ pressed }) => pressed && styles.pressed}
+          >
             <ImageWithFallback
               // Remount on a new image so a previous load error doesn't stick.
               key={form.imageUrl ?? 'none'}
@@ -136,7 +156,7 @@ export function LinkForm({
               <Icon name="edit" color="onPrimary" size={20} />
             </View>
           </Pressable>
-        ) : null}
+        : null}
 
         <View style={styles.group}>
           <Button
@@ -145,28 +165,30 @@ export function LinkForm({
             label={t('actions.addToCollection')}
             onPress={() => setCollectionPickerOpen(true)}
           />
-          {selectedCollections.length > 0 ? (
+          {selectedCollections.length > 0 ?
             <View style={styles.chips}>
-              {selectedCollections.map((collection) => (
+              {selectedCollections.map(collection => (
                 <CollectionChip
                   key={collection.id}
                   collection={collection}
                   onRemove={() => form.removeCollection(collection.id)}
                   // Names are user content: inserted as-is into a translated sentence.
-                  removeLabel={t('collections.remove', { name: collection.name })}
+                  removeLabel={t('collections.remove', {
+                    name: collection.name,
+                  })}
                 />
               ))}
             </View>
-          ) : null}
+          : null}
           <Button
             variant="secondary"
             icon="sell"
             label={t('actions.addTags')}
             onPress={() => setTagsSheetOpen(true)}
           />
-          {form.tags.length > 0 ? (
+          {form.tags.length > 0 ?
             <View style={styles.tags}>
-              {form.tags.map((tag) => (
+              {form.tags.map(tag => (
                 <TagChip
                   key={tag}
                   tag={tag}
@@ -175,15 +197,19 @@ export function LinkForm({
                 />
               ))}
             </View>
-          ) : null}
+          : null}
         </View>
 
         <View style={styles.group}>
-          {form.saveFailed ? (
-            <Text variant="meta" color="danger" accessibilityLiveRegion="polite">
+          {form.saveFailed ?
+            <Text
+              variant="meta"
+              color="danger"
+              accessibilityLiveRegion="polite"
+            >
               {t('actions.saveFailed')}
             </Text>
-          ) : null}
+          : null}
           <Button
             label={t('actions.save')}
             onPress={form.save}
@@ -202,34 +228,34 @@ export function LinkForm({
         onRemove={form.imageUrl ? form.removeImage : undefined}
       />
 
-      {captureOpen && form.pageUrl ? (
+      {captureOpen && form.pageUrl ?
         <PageCaptureModal
           visible
           url={form.pageUrl}
           onClose={() => setCaptureOpen(false)}
           onCaptured={form.chooseDeviceImage}
         />
-      ) : null}
+      : null}
 
-      {tagsSheetOpen ? (
+      {tagsSheetOpen ?
         <TagsSheet
           visible
           initialTags={form.tags}
           onClose={() => setTagsSheetOpen(false)}
           onDone={form.chooseTags}
         />
-      ) : null}
+      : null}
 
-      {collectionPickerOpen ? (
+      {collectionPickerOpen ?
         <CollectionPicker
           visible
           initialSelected={form.collectionIds}
           onClose={() => setCollectionPickerOpen(false)}
           onDone={form.chooseCollections}
         />
-      ) : null}
+      : null}
     </KeyboardAvoidingView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -275,4 +301,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: colors.primary,
   },
-});
+})

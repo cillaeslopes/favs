@@ -1,66 +1,86 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
+import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  View,
+} from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Button, Icon, Text } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { Button, Icon, Text } from '@/components/ui'
+import { colors, radius, spacing } from '@/theme'
 
-import { useBackup } from '../hooks/use-backup';
-import { BACKUP_FREQUENCIES, type BackupSettings } from '../types';
+import { useBackup } from '../hooks/use-backup'
+import { BACKUP_FREQUENCIES, type BackupSettings } from '../types'
 
 /** A known Sunday: weekday `n` (1 = Sunday) is `n - 1` days after it. For weekday names only. */
-const SUNDAY = new Date(2024, 0, 7);
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
-const MIN_DAY = 1;
-const MAX_DAY = 28;
+const SUNDAY = new Date(2024, 0, 7)
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
+const MIN_DAY = 1
+const MAX_DAY = 28
 
 const weekdayDate = (weekday: number) =>
-  new Date(SUNDAY.getFullYear(), SUNDAY.getMonth(), SUNDAY.getDate() + weekday - 1);
+  new Date(
+    SUNDAY.getFullYear(),
+    SUNDAY.getMonth(),
+    SUNDAY.getDate() + weekday - 1
+  )
 
-const timeDate = ({ hour, minute }: Pick<BackupSettings, 'hour' | 'minute'>) => {
-  const date = new Date();
-  date.setHours(hour, minute, 0, 0);
-  return date;
-};
+const timeDate = ({
+  hour,
+  minute,
+}: Pick<BackupSettings, 'hour' | 'minute'>) => {
+  const date = new Date()
+  date.setHours(hour, minute, 0, 0)
+  return date
+}
 
 export type BackupSettingsViewProps = {
   /** Start a backup as soon as the screen is ready (e.g. opened from the reminder). */
-  startNow?: boolean;
-};
+  startNow?: boolean
+}
 
 /**
  * The Backup screen: make a backup now, and schedule a reminder (daily, weekly or monthly, at a
  * chosen time) that opens Favs to make one. A backup is a `.fav` export of every link with its
  * collections and groups, handed to the share sheet so the user saves it to Google Drive.
  */
-export function BackupSettingsView({ startNow = false }: BackupSettingsViewProps) {
-  const { t } = useTranslation('backup');
-  const insets = useSafeAreaInsets();
-  const { settings, loaded, backingUp, change, backUpNow } = useBackup();
-  const started = useRef(false);
+export function BackupSettingsView({
+  startNow = false,
+}: BackupSettingsViewProps) {
+  const { t } = useTranslation('backup')
+  const insets = useSafeAreaInsets()
+  const { settings, loaded, backingUp, change, backUpNow } = useBackup()
+  const started = useRef(false)
 
   async function backUp() {
-    if (!(await backUpNow())) Alert.alert(t('now.failed'));
+    if (!(await backUpNow())) Alert.alert(t('now.failed'))
   }
 
   // Opened from the reminder: back up once, as soon as the settings are loaded.
   useEffect(() => {
-    if (!startNow || !loaded || started.current) return;
-    started.current = true;
-    void backUp();
-  });
+    if (!startNow || !loaded || started.current) return
+    started.current = true
+    void backUp()
+  })
 
   async function update(patch: Partial<BackupSettings>) {
-    const result = await change(patch);
+    const result = await change(patch)
     if (result === 'notificationsBlocked') {
       Alert.alert(t('schedule.blockedTitle'), t('schedule.blockedMessage'), [
         { text: t('schedule.notNow'), style: 'cancel' },
-        { text: t('schedule.openSettings'), onPress: () => void Linking.openSettings() },
-      ]);
+        {
+          text: t('schedule.openSettings'),
+          onPress: () => void Linking.openSettings(),
+        },
+      ])
     } else if (result === 'failed') {
-      Alert.alert(t('schedule.failed'));
+      Alert.alert(t('schedule.failed'))
     }
   }
 
@@ -69,29 +89,39 @@ export function BackupSettingsView({ startNow = false }: BackupSettingsViewProps
       value: timeDate(settings),
       mode: 'time',
       onChange: (event, date) => {
-        if (event.type !== 'set' || !date) return;
-        void update({ hour: date.getHours(), minute: date.getMinutes() });
+        if (event.type !== 'set' || !date) return
+        void update({ hour: date.getHours(), minute: date.getMinutes() })
       },
-    });
+    })
   }
 
   const time = t('time', {
     time: timeDate(settings),
     formatParams: { time: { timeStyle: 'short' } },
-  });
+  })
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}>
+      contentContainerStyle={[
+        styles.content,
+        { paddingBottom: insets.bottom + spacing.xl },
+      ]}
+    >
       <View style={styles.section}>
         <Text color="textSecondary">{t('intro')}</Text>
-        <Text variant="meta" color="textSecondary" accessibilityLiveRegion="polite">
-          {settings.lastBackupAt
-            ? t('last', {
-                date: new Date(settings.lastBackupAt),
-                formatParams: { date: { dateStyle: 'medium', timeStyle: 'short' } },
-              })
-            : t('never')}
+        <Text
+          variant="meta"
+          color="textSecondary"
+          accessibilityLiveRegion="polite"
+        >
+          {settings.lastBackupAt ?
+            t('last', {
+              date: new Date(settings.lastBackupAt),
+              formatParams: {
+                date: { dateStyle: 'medium', timeStyle: 'short' },
+              },
+            })
+          : t('never')}
         </Text>
         <Button
           icon="cloud_upload"
@@ -109,7 +139,7 @@ export function BackupSettingsView({ startNow = false }: BackupSettingsViewProps
           <Text style={styles.switchLabel}>{t('schedule.enabled')}</Text>
           <Switch
             value={settings.enabled}
-            onValueChange={(enabled) => void update({ enabled })}
+            onValueChange={enabled => void update({ enabled })}
             disabled={!loaded}
             accessibilityLabel={t('schedule.enabled')}
             trackColor={{ true: colors.primary, false: colors.border }}
@@ -120,14 +150,14 @@ export function BackupSettingsView({ startNow = false }: BackupSettingsViewProps
           {t('schedule.explanation')}
         </Text>
 
-        {settings.enabled ? (
+        {settings.enabled ?
           <>
             <View style={styles.group}>
               <Text variant="meta" color="textSecondary">
                 {t('schedule.frequencyLabel')}
               </Text>
               <View style={styles.choices} accessibilityRole="radiogroup">
-                {BACKUP_FREQUENCIES.map((frequency) => (
+                {BACKUP_FREQUENCIES.map(frequency => (
                   <Choice
                     key={frequency}
                     label={t(`schedule.frequency.${frequency}`)}
@@ -138,13 +168,13 @@ export function BackupSettingsView({ startNow = false }: BackupSettingsViewProps
               </View>
             </View>
 
-            {settings.frequency === 'weekly' ? (
+            {settings.frequency === 'weekly' ?
               <View style={styles.group}>
                 <Text variant="meta" color="textSecondary">
                   {t('schedule.weekdayLabel')}
                 </Text>
                 <View style={styles.choices} accessibilityRole="radiogroup">
-                  {WEEKDAYS.map((weekday) => (
+                  {WEEKDAYS.map(weekday => (
                     <Choice
                       key={weekday}
                       // Weekday names follow the current language.
@@ -162,9 +192,9 @@ export function BackupSettingsView({ startNow = false }: BackupSettingsViewProps
                   ))}
                 </View>
               </View>
-            ) : null}
+            : null}
 
-            {settings.frequency === 'monthly' ? (
+            {settings.frequency === 'monthly' ?
               <View style={styles.group}>
                 <Text variant="meta" color="textSecondary">
                   {t('schedule.dayLabel')}
@@ -174,17 +204,28 @@ export function BackupSettingsView({ startNow = false }: BackupSettingsViewProps
                   accessible
                   accessibilityRole="adjustable"
                   accessibilityLabel={t('schedule.dayLabel')}
-                  accessibilityValue={{ text: t('schedule.day', { day: settings.dayOfMonth }) }}
-                  accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+                  accessibilityValue={{
+                    text: t('schedule.day', { day: settings.dayOfMonth }),
+                  }}
+                  accessibilityActions={[
+                    { name: 'increment' },
+                    { name: 'decrement' },
+                  ]}
                   onAccessibilityAction={({ nativeEvent }) => {
-                    const step = nativeEvent.actionName === 'increment' ? 1 : -1;
-                    const day = Math.min(MAX_DAY, Math.max(MIN_DAY, settings.dayOfMonth + step));
-                    void update({ dayOfMonth: day });
-                  }}>
+                    const step = nativeEvent.actionName === 'increment' ? 1 : -1
+                    const day = Math.min(
+                      MAX_DAY,
+                      Math.max(MIN_DAY, settings.dayOfMonth + step)
+                    )
+                    void update({ dayOfMonth: day })
+                  }}
+                >
                   <StepButton
                     icon="remove"
                     disabled={settings.dayOfMonth <= MIN_DAY}
-                    onPress={() => void update({ dayOfMonth: settings.dayOfMonth - 1 })}
+                    onPress={() =>
+                      void update({ dayOfMonth: settings.dayOfMonth - 1 })
+                    }
                   />
                   <Text style={styles.stepperValue}>
                     {t('schedule.day', { day: settings.dayOfMonth })}
@@ -192,11 +233,13 @@ export function BackupSettingsView({ startNow = false }: BackupSettingsViewProps
                   <StepButton
                     icon="add"
                     disabled={settings.dayOfMonth >= MAX_DAY}
-                    onPress={() => void update({ dayOfMonth: settings.dayOfMonth + 1 })}
+                    onPress={() =>
+                      void update({ dayOfMonth: settings.dayOfMonth + 1 })
+                    }
                   />
                 </View>
               </View>
-            ) : null}
+            : null}
 
             <View style={styles.group}>
               <Text variant="meta" color="textSecondary">
@@ -206,16 +249,20 @@ export function BackupSettingsView({ startNow = false }: BackupSettingsViewProps
                 onPress={pickTime}
                 accessibilityRole="button"
                 accessibilityLabel={t('schedule.timeButton', { time })}
-                style={({ pressed }) => [styles.time, pressed && styles.pressed]}>
+                style={({ pressed }) => [
+                  styles.time,
+                  pressed && styles.pressed,
+                ]}
+              >
                 <Icon name="schedule" color="primary" />
                 <Text>{time}</Text>
               </Pressable>
             </View>
           </>
-        ) : null}
+        : null}
       </View>
     </ScrollView>
-  );
+  )
 }
 
 function Choice({
@@ -224,10 +271,10 @@ function Choice({
   onPress,
   accessibilityLabel,
 }: {
-  label: string;
-  checked: boolean;
-  onPress: () => void;
-  accessibilityLabel?: string;
+  label: string
+  checked: boolean
+  onPress: () => void
+  accessibilityLabel?: string
 }) {
   return (
     <Pressable
@@ -239,12 +286,13 @@ function Choice({
         styles.choice,
         checked && styles.choiceChecked,
         pressed && !checked && styles.pressed,
-      ]}>
+      ]}
+    >
       <Text variant="label" color={checked ? 'onPrimary' : 'text'}>
         {label}
       </Text>
     </Pressable>
-  );
+  )
 }
 
 function StepButton({
@@ -252,9 +300,9 @@ function StepButton({
   disabled,
   onPress,
 }: {
-  icon: 'add' | 'remove';
-  disabled: boolean;
-  onPress: () => void;
+  icon: 'add' | 'remove'
+  disabled: boolean
+  onPress: () => void
 }) {
   return (
     <Pressable
@@ -267,10 +315,11 @@ function StepButton({
         styles.step,
         pressed && styles.pressed,
         disabled && styles.disabled,
-      ]}>
+      ]}
+    >
       <Icon name={icon} color={disabled ? 'textSecondary' : 'primary'} />
     </Pressable>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -347,4 +396,4 @@ const styles = StyleSheet.create({
   disabled: {
     opacity: 0.5,
   },
-});
+})

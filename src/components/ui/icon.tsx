@@ -1,17 +1,17 @@
-import { SymbolView, type AndroidSymbol } from 'expo-symbols';
-import type { StyleProp, ViewStyle } from 'react-native';
+import { SymbolView, type AndroidSymbol } from 'expo-symbols'
+import type { StyleProp, ViewStyle } from 'react-native'
 
-import { colors, type ColorToken } from '@/theme';
+import { colors, type ColorToken } from '@/theme'
 
-export type IconName = AndroidSymbol;
+export type IconName = AndroidSymbol
 
 export type IconProps = {
   /** Material Symbols name, e.g. `search`, `add`, `chevron_right`. */
-  name: IconName;
-  size?: number;
-  color?: ColorToken;
-  style?: StyleProp<ViewStyle>;
-};
+  name: IconName
+  size?: number
+  color?: ColorToken
+  style?: StyleProp<ViewStyle>
+}
 
 /**
  * App icon. Renders Material Symbols through expo-symbols (pure JS on Android, works in Expo Go).
@@ -30,5 +30,5 @@ export function Icon({ name, size = 24, color = 'text', style }: IconProps) {
       accessible={false}
       importantForAccessibility="no"
     />
-  );
+  )
 }

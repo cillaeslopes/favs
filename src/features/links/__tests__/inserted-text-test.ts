@@ -1,4 +1,4 @@
-import { insertedText } from '../services/inserted-text';
+import { insertedText } from '../services/inserted-text'
 
 describe('insertedText', () => {
   it.each([
@@ -11,6 +11,6 @@ describe('insertedText', () => {
     ['example.com', 'example.co', ''],
     ['same', 'same', ''],
   ])('%p → %p inserts %p', (previous, next, expected) => {
-    expect(insertedText(previous, next)).toBe(expected);
-  });
-});
+    expect(insertedText(previous, next)).toBe(expected)
+  })
+})

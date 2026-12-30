@@ -1,17 +1,17 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router'
+import { useTranslation } from 'react-i18next'
+import { StyleSheet, View } from 'react-native'
 
-import { HeaderButton, Text } from '@/components/ui';
-import { DeleteCollectionButton, useCollection } from '@/features/collections';
-import { AllLinks, ShareCollectionButton, useLinks } from '@/features/links';
-import { spacing } from '@/theme';
+import { HeaderButton, Text } from '@/components/ui'
+import { DeleteCollectionButton, useCollection } from '@/features/collections'
+import { AllLinks, ShareCollectionButton, useLinks } from '@/features/links'
+import { spacing } from '@/theme'
 
 export default function CollectionScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const collection = useCollection(id);
-  const { removeFromCollections } = useLinks();
-  const { t } = useTranslation();
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const collection = useCollection(id)
+  const { removeFromCollections } = useLinks()
+  const { t } = useTranslation()
 
   // A stale link or deep link.
   if (!collection) {
@@ -19,7 +19,7 @@ export default function CollectionScreen() {
       <View style={styles.notFound}>
         <Text color="textSecondary">{t('collectionNotFound')}</Text>
       </View>
-    );
+    )
   }
 
   return (
@@ -35,15 +35,18 @@ export default function CollectionScreen() {
                 icon="edit"
                 accessibilityLabel={t('collection.edit')}
                 onPress={() =>
-                  router.push({ pathname: '/edit-collection/[id]', params: { id: collection.id } })
+                  router.push({
+                    pathname: '/edit-collection/[id]',
+                    params: { id: collection.id },
+                  })
                 }
               />
               <DeleteCollectionButton
                 collection={collection}
-                onDeleted={async (collectionId) => {
-                  router.back();
+                onDeleted={async collectionId => {
+                  router.back()
                   try {
-                    await removeFromCollections([collectionId]);
+                    await removeFromCollections([collectionId])
                   } catch {
                     // The links stay; stale collection ids on them are ignored anyway.
                   }
@@ -56,12 +59,17 @@ export default function CollectionScreen() {
       <AllLinks
         collectionId={collection.id}
         onAdd={() =>
-          router.push({ pathname: '/add-link', params: { collectionId: collection.id } })
+          router.push({
+            pathname: '/add-link',
+            params: { collectionId: collection.id },
+          })
         }
-        onEdit={(link) => router.push({ pathname: '/edit-link/[id]', params: { id: link.id } })}
+        onEdit={link =>
+          router.push({ pathname: '/edit-link/[id]', params: { id: link.id } })
+        }
       />
     </>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -72,4 +80,4 @@ const styles = StyleSheet.create({
   notFound: {
     padding: spacing.xl,
   },
-});
+})

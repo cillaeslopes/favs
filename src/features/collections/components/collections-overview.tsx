@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Alert, StyleSheet, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import {
   ActionBar,
@@ -12,31 +12,31 @@ import {
   SelectionToolbar,
   TabPage,
   Text,
-} from '@/components/ui';
-import { useLeaveSelectionOnBack, useSelection } from '@/hooks/use-selection';
-import { colors, radius, spacing } from '@/theme';
+} from '@/components/ui'
+import { useLeaveSelectionOnBack, useSelection } from '@/hooks/use-selection'
+import { colors, radius, spacing } from '@/theme'
 
-import { useCollections } from '../hooks/use-collections';
-import { groupCollections } from '../services/group-collections';
-import type { Collection } from '../types';
-import { CollectionRow } from './collection-row';
-import { GroupPicker } from './group-picker';
+import { useCollections } from '../hooks/use-collections'
+import { groupCollections } from '../services/group-collections'
+import type { Collection } from '../types'
+import { CollectionRow } from './collection-row'
+import { GroupPicker } from './group-picker'
 
 export type CollectionsOverviewProps = {
   /** The page title (the tab's name). */
-  title: string;
+  title: string
   /** Links per collection id (links know their collections, so the screen counts them). */
-  linkCounts: ReadonlyMap<string, number>;
-  onOpen: (collection: Collection) => void;
+  linkCounts: ReadonlyMap<string, number>
+  onOpen: (collection: Collection) => void
   /** Starts creating a collection (the + button and the empty state). */
-  onCreate: () => void;
+  onCreate: () => void
   /**
    * After collections are deleted, so what refers to them can let go (links know their
    * collections, so the screen wires this). If it fails, links keep ids of collections that no
    * longer exist, which everything that reads them ignores.
    */
-  onDeleted?: (collectionIds: string[]) => Promise<void>;
-};
+  onDeleted?: (collectionIds: string[]) => Promise<void>
+}
 
 /**
  * The Collections page: every collection, grouped (one section per group A→Z, then the ones
@@ -51,13 +51,14 @@ export function CollectionsOverview({
   onCreate,
   onDeleted,
 }: CollectionsOverviewProps) {
-  const { t } = useTranslation(['collections', 'common']);
-  const insets = useSafeAreaInsets();
-  const { collections, groups, deleteCollections, moveToGroup } = useCollections();
-  const selection = useSelection();
-  const [groupPickerOpen, setGroupPickerOpen] = useState(false);
-  const sections = groupCollections(collections, groups);
-  useLeaveSelectionOnBack(selection);
+  const { t } = useTranslation(['collections', 'common'])
+  const insets = useSafeAreaInsets()
+  const { collections, groups, deleteCollections, moveToGroup } =
+    useCollections()
+  const selection = useSelection()
+  const [groupPickerOpen, setGroupPickerOpen] = useState(false)
+  const sections = groupCollections(collections, groups)
+  useLeaveSelectionOnBack(selection)
 
   if (sections.length === 0) {
     return (
@@ -67,46 +68,46 @@ export function CollectionsOverview({
           <Button icon="add" label={t('list.create')} onPress={onCreate} />
         </View>
       </TabPage>
-    );
+    )
   }
 
   // A lone section of ungrouped collections needs no header.
-  const showHeaders = sections.some((section) => section.group);
-  const allSelected = selection.count === collections.length;
+  const showHeaders = sections.some(section => section.group)
+  const allSelected = selection.count === collections.length
 
   function longPressRow(collection: Collection) {
-    if (selection.active) selection.toggle(collection.id);
-    else selection.start(collection.id);
+    if (selection.active) selection.toggle(collection.id)
+    else selection.start(collection.id)
   }
 
   /** The selected collections' group if they share one (undefined = none), else null. */
   function sharedGroupId(): string | undefined | null {
-    const known = new Set(groups.map((group) => group.id));
+    const known = new Set(groups.map(group => group.id))
     const groupIds = new Set(
       collections
-        .filter((collection) => selection.isSelected(collection.id))
-        .map((collection) =>
-          collection.groupId !== undefined && known.has(collection.groupId)
-            ? collection.groupId
-            : undefined,
-        ),
-    );
-    return groupIds.size === 1 ? [...groupIds][0] : null;
+        .filter(collection => selection.isSelected(collection.id))
+        .map(collection =>
+          collection.groupId !== undefined && known.has(collection.groupId) ?
+            collection.groupId
+          : undefined
+        )
+    )
+    return groupIds.size === 1 ? [...groupIds][0] : null
   }
 
   async function moveSelection(groupId: string | undefined) {
-    const ids = [...selection.selected];
+    const ids = [...selection.selected]
     try {
-      await moveToGroup(ids, groupId);
-      selection.clear();
+      await moveToGroup(ids, groupId)
+      selection.clear()
     } catch {
-      Alert.alert(t('actions.moveFailed', { count: ids.length }));
+      Alert.alert(t('actions.moveFailed', { count: ids.length }))
     }
   }
 
   function confirmDelete() {
-    const ids = [...selection.selected];
-    const count = ids.length;
+    const ids = [...selection.selected]
+    const count = ids.length
     Alert.alert(t('delete.title', { count }), t('delete.message', { count }), [
       { text: t('common:actions.cancel'), style: 'cancel' },
       {
@@ -114,91 +115,101 @@ export function CollectionsOverview({
         style: 'destructive',
         onPress: async () => {
           try {
-            await deleteCollections(ids);
+            await deleteCollections(ids)
           } catch {
-            Alert.alert(t('delete.failed', { count }));
-            return;
+            Alert.alert(t('delete.failed', { count }))
+            return
           }
-          selection.clear();
+          selection.clear()
           try {
-            await onDeleted?.(ids);
+            await onDeleted?.(ids)
           } catch {
             // Stale ids on links are ignored everywhere (see `onDeleted`).
           }
         },
       },
-    ]);
+    ])
   }
 
-  const footer = selection.active ? (
-    <ActionBar>
-      <Button
-        variant="secondary"
-        icon="drive_file_move"
-        label={t('actions.moveToGroup')}
-        disabled={selection.count === 0}
-        onPress={() => setGroupPickerOpen(true)}
-        style={actionBarButtonStyle}
+  const footer =
+    selection.active ?
+      <ActionBar>
+        <Button
+          variant="secondary"
+          icon="drive_file_move"
+          label={t('actions.moveToGroup')}
+          disabled={selection.count === 0}
+          onPress={() => setGroupPickerOpen(true)}
+          style={actionBarButtonStyle}
+        />
+        <Button
+          icon="delete"
+          label={t('actions.delete')}
+          disabled={selection.count === 0}
+          onPress={confirmDelete}
+          style={actionBarButtonStyle}
+        />
+      </ActionBar>
+    : <Fab
+        icon="create_new_folder"
+        variant="primary"
+        accessibilityLabel={t('list.create')}
+        onPress={onCreate}
+        style={[styles.fab, { right: spacing.xl + insets.right }]}
       />
-      <Button
-        icon="delete"
-        label={t('actions.delete')}
-        disabled={selection.count === 0}
-        onPress={confirmDelete}
-        style={actionBarButtonStyle}
-      />
-    </ActionBar>
-  ) : (
-    <Fab
-      icon="create_new_folder"
-      variant="primary"
-      accessibilityLabel={t('list.create')}
-      onPress={onCreate}
-      style={[styles.fab, { right: spacing.xl + insets.right }]}
-    />
-  );
 
   return (
-    <TabPage title={title} footer={footer} bottomSpace={selection.active ? 0 : FAB_SIZE}>
+    <TabPage
+      title={title}
+      footer={footer}
+      bottomSpace={selection.active ? 0 : FAB_SIZE}
+    >
       <View style={styles.list}>
         <SelectionToolbar
           summary={
-            selection.active
-              ? t('common:selection.selectedCount', { count: selection.count })
-              : t('list.count', { count: collections.length })
+            selection.active ?
+              t('common:selection.selectedCount', { count: selection.count })
+            : t('list.count', { count: collections.length })
           }
           actions={
-            selection.active
-              ? [
-                  {
-                    key: 'all',
-                    label: allSelected
-                      ? t('common:selection.selectNone')
-                      : t('common:selection.selectAll'),
-                    onPress: () =>
-                      selection.selectAll(allSelected ? [] : collections.map(({ id }) => id)),
-                  },
-                  { key: 'cancel', label: t('common:actions.cancel'), onPress: selection.clear },
-                ]
-              : [
-                  {
-                    key: 'select',
-                    label: t('common:selection.select'),
-                    onPress: () => selection.start(),
-                  },
-                ]
+            selection.active ?
+              [
+                {
+                  key: 'all',
+                  label:
+                    allSelected ?
+                      t('common:selection.selectNone')
+                    : t('common:selection.selectAll'),
+                  onPress: () =>
+                    selection.selectAll(
+                      allSelected ? [] : collections.map(({ id }) => id)
+                    ),
+                },
+                {
+                  key: 'cancel',
+                  label: t('common:actions.cancel'),
+                  onPress: selection.clear,
+                },
+              ]
+            : [
+                {
+                  key: 'select',
+                  label: t('common:selection.select'),
+                  onPress: () => selection.start(),
+                },
+              ]
           }
         />
 
         <View style={styles.sections}>
-          {sections.map((section) => (
+          {sections.map(section => (
             <View key={section.key} style={styles.section}>
-              {showHeaders ? (
+              {showHeaders ?
                 // `body`, not `eyebrow`: the eyebrow's uppercase would restyle the user's group name.
                 <Text color="textSecondary" accessibilityRole="header">
                   {section.group?.name ?? t('list.ungrouped')}
                 </Text>
-              ) : null}
+              : null}
               <View style={styles.card}>
                 {section.collections.map((collection, index) => (
                   <View key={collection.id} style={index > 0 && styles.divider}>
@@ -221,16 +232,16 @@ export function CollectionsOverview({
         </View>
       </View>
 
-      {groupPickerOpen ? (
+      {groupPickerOpen ?
         <GroupPicker
           visible
           selectedGroupId={sharedGroupId()}
           onClose={() => setGroupPickerOpen(false)}
           onSelect={moveSelection}
         />
-      ) : null}
+      : null}
     </TabPage>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -262,4 +273,4 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: spacing.xl,
   },
-});
+})

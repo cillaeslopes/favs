@@ -1,11 +1,11 @@
-import type { SavedLink } from '../types';
-import { getDomain } from './get-domain';
-import { getRecentLinks } from './get-recent-links';
-import { searchKey } from './search-key';
+import type { SavedLink } from '../types'
+import { getDomain } from './get-domain'
+import { getRecentLinks } from './get-recent-links'
+import { searchKey } from './search-key'
 
 /** The words of a search, as search keys (case and accents ignored). Empty for a blank search. */
 export function searchWords(query: string): string[] {
-  return searchKey(query).split(/\s+/).filter(Boolean);
+  return searchKey(query).split(/\s+/).filter(Boolean)
 }
 
 /**
@@ -18,21 +18,21 @@ export function searchWords(query: string): string[] {
 export function searchLinks(
   links: readonly SavedLink[],
   query: string,
-  collectionNames: ReadonlyMap<string, string> = new Map(),
+  collectionNames: ReadonlyMap<string, string> = new Map()
 ): SavedLink[] {
-  const words = searchWords(query);
-  if (words.length === 0) return [];
+  const words = searchWords(query)
+  if (words.length === 0) return []
 
-  const matches = links.filter((link) => {
+  const matches = links.filter(link => {
     const haystack = searchKey(
       [
         link.title,
         getDomain(link.url),
         ...link.tags,
-        ...(link.collectionIds ?? []).map((id) => collectionNames.get(id) ?? ''),
-      ].join('\n'),
-    );
-    return words.every((word) => haystack.includes(word));
-  });
-  return getRecentLinks(matches);
+        ...(link.collectionIds ?? []).map(id => collectionNames.get(id) ?? ''),
+      ].join('\n')
+    )
+    return words.every(word => haystack.includes(word))
+  })
+  return getRecentLinks(matches)
 }

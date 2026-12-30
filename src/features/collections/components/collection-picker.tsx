@@ -1,25 +1,25 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
-import { Button, Icon, Sheet, Text } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { Button, Icon, Sheet, Text } from '@/components/ui'
+import { colors, radius, spacing } from '@/theme'
 
-import { useCollections } from '../hooks/use-collections';
-import { groupCollections } from '../services/group-collections';
-import { CollectionIcon } from './collection-icon';
+import { useCollections } from '../hooks/use-collections'
+import { groupCollections } from '../services/group-collections'
+import { CollectionIcon } from './collection-icon'
 
-const LIST_MAX_HEIGHT = 360;
+const LIST_MAX_HEIGHT = 360
 
 export type CollectionPickerProps = {
-  visible: boolean;
+  visible: boolean
   /** Collections checked when the picker opens. */
-  initialSelected: readonly string[];
-  onClose: () => void;
+  initialSelected: readonly string[]
+  onClose: () => void
   /** "Done": the checked collection ids. The picker closes itself first. */
-  onDone: (collectionIds: string[]) => void;
-};
+  onDone: (collectionIds: string[]) => void
+}
 
 /**
  * Sheet to choose collections: a checklist of the existing ones, "New collection" and "Done".
@@ -37,41 +37,43 @@ export function CollectionPicker({
   onClose,
   onDone,
 }: CollectionPickerProps) {
-  const { t } = useTranslation('collections');
-  const { collections, groups, whenNextCreated } = useCollections();
-  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(initialSelected));
+  const { t } = useTranslation('collections')
+  const { collections, groups, whenNextCreated } = useCollections()
+  const [selected, setSelected] = useState<ReadonlySet<string>>(
+    () => new Set(initialSelected)
+  )
 
   function toggle(id: string) {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    setSelected(current => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   }
 
-  const sections = groupCollections(collections, groups);
+  const sections = groupCollections(collections, groups)
   // A lone section of ungrouped collections needs no header.
-  const showHeaders = sections.some((section) => section.group);
+  const showHeaders = sections.some(section => section.group)
 
   // Keep the list's order, not the order of the taps.
   const checkedIds = () =>
-    sections.flatMap((section) =>
-      section.collections.filter((c) => selected.has(c.id)).map((c) => c.id),
-    );
+    sections.flatMap(section =>
+      section.collections.filter(c => selected.has(c.id)).map(c => c.id)
+    )
 
   function done() {
-    onClose();
-    onDone(checkedIds());
+    onClose()
+    onDone(checkedIds())
   }
 
   function createCollection() {
     // Creating a collection from here counts as "Done" with it checked too, once it exists.
-    const checked = checkedIds();
-    whenNextCreated((collection) => onDone([...checked, collection.id]));
+    const checked = checkedIds()
+    whenNextCreated(collection => onDone([...checked, collection.id]))
     // The picker sits over another screen: close it, then open the form on top.
-    onClose();
-    router.push('/new-collection');
+    onClose()
+    router.push('/new-collection')
   }
 
   return (
@@ -79,21 +81,21 @@ export function CollectionPicker({
       visible={visible}
       onClose={onClose}
       title={t('picker.title')}
-      closeLabel={t('picker.close')}>
-      {collections.length === 0 ? (
+      closeLabel={t('picker.close')}
+    >
+      {collections.length === 0 ?
         <Text color="textSecondary">{t('picker.empty')}</Text>
-      ) : (
-        <ScrollView style={styles.list} contentContainerStyle={styles.sections}>
-          {sections.map((section) => (
+      : <ScrollView style={styles.list} contentContainerStyle={styles.sections}>
+          {sections.map(section => (
             <View key={section.key}>
-              {showHeaders ? (
+              {showHeaders ?
                 // `body`, not `eyebrow`: the eyebrow's uppercase would restyle the user's group name.
                 <Text color="textSecondary" accessibilityRole="header">
                   {section.group?.name ?? t('list.ungrouped')}
                 </Text>
-              ) : null}
-              {section.collections.map((collection) => {
-                const checked = selected.has(collection.id);
+              : null}
+              {section.collections.map(collection => {
+                const checked = selected.has(collection.id)
                 return (
                   <Pressable
                     key={collection.id}
@@ -101,8 +103,16 @@ export function CollectionPicker({
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked }}
                     accessibilityLabel={collection.name}
-                    style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-                    <CollectionIcon icon={collection.icon} color={collection.color} size={40} />
+                    style={({ pressed }) => [
+                      styles.row,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <CollectionIcon
+                      icon={collection.icon}
+                      color={collection.color}
+                      size={40}
+                    />
                     <Text style={styles.name} numberOfLines={1}>
                       {collection.name}
                     </Text>
@@ -111,12 +121,12 @@ export function CollectionPicker({
                       color={checked ? 'primary' : 'textSecondary'}
                     />
                   </Pressable>
-                );
+                )
               })}
             </View>
           ))}
         </ScrollView>
-      )}
+      }
 
       <View style={styles.actions}>
         <Button
@@ -128,7 +138,7 @@ export function CollectionPicker({
         <Button label={t('picker.done')} onPress={done} />
       </View>
     </Sheet>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -154,4 +164,4 @@ const styles = StyleSheet.create({
   actions: {
     gap: spacing.md,
   },
-});
+})

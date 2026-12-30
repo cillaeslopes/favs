@@ -1,63 +1,82 @@
-import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next'
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Button, ImageWithFallback, Text } from '@/components/ui';
-import { colors, spacing } from '@/theme';
+import { Button, ImageWithFallback, Text } from '@/components/ui'
+import { colors, spacing } from '@/theme'
 
-import { useUpdateCheck } from '../hooks/use-update-check';
-import { useVersionLabel } from '../hooks/use-version-label';
+import { useUpdateCheck } from '../hooks/use-update-check'
+import { useVersionLabel } from '../hooks/use-version-label'
 
-const LOGO_SIZE = 128;
+const LOGO_SIZE = 128
 
-const logo = require('../../../../assets/logo.svg');
+const logo = require('../../../../assets/logo.svg')
 
 /**
  * The About page: the app's logo and installed version, and whether a newer build can be
  * downloaded. Checks each time it's shown; if the check fails, it says the version is the latest.
  */
 export function AboutFavs() {
-  const { t } = useTranslation('about');
-  const insets = useSafeAreaInsets();
-  const versionLabel = useVersionLabel();
-  const { installed, check } = useUpdateCheck();
+  const { t } = useTranslation('about')
+  const insets = useSafeAreaInsets()
+  const versionLabel = useVersionLabel()
+  const { installed, check } = useUpdateCheck()
 
   async function download(url: string) {
     try {
-      await Linking.openURL(url);
+      await Linking.openURL(url)
     } catch {
-      Alert.alert(t('downloadFailed'));
+      Alert.alert(t('downloadFailed'))
     }
   }
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}>
+      contentContainerStyle={[
+        styles.content,
+        { paddingBottom: insets.bottom + spacing.xl },
+      ]}
+    >
       <View style={styles.identity}>
         {/* Decorative: the screen title already names the app. */}
-        <ImageWithFallback source={logo} style={styles.logo} contentFit="contain" />
+        <ImageWithFallback
+          source={logo}
+          style={styles.logo}
+          contentFit="contain"
+        />
         <Text variant="meta" color="textSecondary">
           {t('installed', { version: versionLabel(installed) })}
         </Text>
       </View>
 
       <View style={styles.update} accessibilityLiveRegion="polite">
-        {check.state === 'checking' ? (
+        {check.state === 'checking' ?
           <View style={styles.row}>
             <ActivityIndicator color={colors.primary} />
             <Text color="textSecondary">{t('checking')}</Text>
           </View>
-        ) : null}
+        : null}
 
-        {check.state === 'latest' ? <Text style={styles.centered}>{t('upToDate')}</Text> : null}
+        {check.state === 'latest' ?
+          <Text style={styles.centered}>{t('upToDate')}</Text>
+        : null}
 
-        {check.state === 'outdated' || check.state === 'unknown' ? (
+        {check.state === 'outdated' || check.state === 'unknown' ?
           <>
             <Text style={styles.centered}>
-              {check.state === 'outdated'
-                ? t('updateAvailable', { version: versionLabel(check.latest) })
-                : // Expo Go: the installed build is unknown, so just say what's published.
-                  t('latestPublished', { version: versionLabel(check.latest) })}
+              {
+                check.state === 'outdated' ?
+                  t('updateAvailable', { version: versionLabel(check.latest) })
+                  // Expo Go: the installed build is unknown, so just say what's published.
+                : t('latestPublished', { version: versionLabel(check.latest) })
+              }
             </Text>
             <Button
               icon="download"
@@ -65,10 +84,10 @@ export function AboutFavs() {
               onPress={() => void download(check.latest.url)}
             />
           </>
-        ) : null}
+        : null}
       </View>
     </ScrollView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -98,4 +117,4 @@ const styles = StyleSheet.create({
   centered: {
     textAlign: 'center',
   },
-});
+})

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState } from 'react'
 import {
   Pressable,
   StyleSheet,
@@ -6,25 +6,25 @@ import {
   View,
   type TextInputInstance,
   type TextInputProps,
-} from 'react-native';
+} from 'react-native'
 
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography } from '@/theme'
 
-import { Icon } from './icon';
-import { Text } from './text';
+import { Icon } from './icon'
+import { Text } from './text'
 
-const CLEAR_SIZE = 20;
+const CLEAR_SIZE = 20
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   /** Visible label above the input; also its accessibility label. */
-  label: string;
+  label: string
   /** Validation message shown below the input. Omit when the value is valid. */
-  error?: string;
+  error?: string
   /** Shows a clear button while there's text (needs `clearLabel`). The input keeps focus. */
-  onClear?: () => void;
+  onClear?: () => void
   /** Accessibility label of the clear button. */
-  clearLabel?: string;
-};
+  clearLabel?: string
+}
 
 /**
  * Labeled single-line input with an optional error message and clear button. Behavior is up to
@@ -39,14 +39,14 @@ export function TextField({
   onBlur,
   ...props
 }: TextFieldProps) {
-  const [focused, setFocused] = useState(false);
-  const input = useRef<TextInputInstance>(null);
-  const showClear = onClear !== undefined && Boolean(props.value);
+  const [focused, setFocused] = useState(false)
+  const input = useRef<TextInputInstance>(null)
+  const showClear = onClear !== undefined && Boolean(props.value)
 
   function clear() {
-    onClear?.();
+    onClear?.()
     // Clearing is usually followed by typing a new value.
-    input.current?.focus();
+    input.current?.focus()
   }
 
   return (
@@ -61,13 +61,13 @@ export function TextField({
           placeholderTextColor={colors.textSecondary}
           cursorColor={colors.primary}
           selectionColor={colors.primarySubtle}
-          onFocus={(event) => {
-            setFocused(true);
-            onFocus?.(event);
+          onFocus={event => {
+            setFocused(true)
+            onFocus?.(event)
           }}
-          onBlur={(event) => {
-            setFocused(false);
-            onBlur?.(event);
+          onBlur={event => {
+            setFocused(false)
+            onBlur?.(event)
           }}
           style={[
             styles.input,
@@ -77,24 +77,28 @@ export function TextField({
           ]}
           {...props}
         />
-        {showClear ? (
+        {showClear ?
           <Pressable
             onPress={clear}
             accessibilityRole="button"
             accessibilityLabel={clearLabel}
             hitSlop={spacing.md}
-            style={({ pressed }) => [styles.clear, pressed && styles.clearPressed]}>
+            style={({ pressed }) => [
+              styles.clear,
+              pressed && styles.clearPressed,
+            ]}
+          >
             <Icon name="close" color="textSecondary" size={CLEAR_SIZE} />
           </Pressable>
-        ) : null}
+        : null}
       </View>
-      {error ? (
+      {error ?
         <Text variant="meta" color="danger" accessibilityLiveRegion="polite">
           {error}
         </Text>
-      ) : null}
+      : null}
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -134,4 +138,4 @@ const styles = StyleSheet.create({
   invalid: {
     borderColor: colors.danger,
   },
-});
+})

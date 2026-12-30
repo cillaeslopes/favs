@@ -1,10 +1,10 @@
 // Lucide's icon font (see `FontFamily.icons`): every icon is a character of one font file.
 // These are its name tables.
-import codepoints from 'lucide-static/font/codepoints.json';
-import iconTags from 'lucide-static/tags.json';
+import codepoints from 'lucide-static/font/codepoints.json'
+import iconTags from 'lucide-static/tags.json'
 
 /** Any icon in Lucide's font (`folder`, `paw-print`…). Only the lists below use it directly. */
-type LucideIconName = keyof typeof iconTags;
+type LucideIconName = keyof typeof iconTags
 
 /**
  * The icons users can pick for a collection, in groups of related icons: the picker's sheet shows
@@ -645,23 +645,24 @@ export const COLLECTION_ICON_GROUPS = [
       'letter-z',
     ],
   },
-] as const satisfies readonly { id: string; icons: readonly LucideIconName[] }[];
+] as const satisfies readonly { id: string; icons: readonly LucideIconName[] }[]
 
-export type CollectionIconGroup = (typeof COLLECTION_ICON_GROUPS)[number];
-export type CollectionIconGroupId = CollectionIconGroup['id'];
+export type CollectionIconGroup = (typeof COLLECTION_ICON_GROUPS)[number]
+export type CollectionIconGroupId = CollectionIconGroup['id']
 
 /** An icon a collection can have: one of the groups' icons. What a collection stores. */
-export type CollectionIconName = CollectionIconGroup['icons'][number];
+export type CollectionIconName = CollectionIconGroup['icons'][number]
 
 /** Every icon users can pick, group after group. */
 export const COLLECTION_ICON_CHOICES: readonly CollectionIconName[] =
-  COLLECTION_ICON_GROUPS.flatMap((group) => group.icons);
+  COLLECTION_ICON_GROUPS.flatMap(group => group.icons)
 
 /** The form's single row under the search: the first group. */
-export const MAIN_COLLECTION_ICONS: readonly CollectionIconName[] = COLLECTION_ICON_GROUPS[0].icons;
+export const MAIN_COLLECTION_ICONS: readonly CollectionIconName[] =
+  COLLECTION_ICON_GROUPS[0].icons
 
 /** What a collection gets when its icon isn't available (unknown, removed or missing). */
-export const DEFAULT_COLLECTION_ICON = 'folder' satisfies CollectionIconName;
+export const DEFAULT_COLLECTION_ICON = 'folder' satisfies CollectionIconName
 
 /**
  * Icons collections stored before Lucide (Material Symbols names), and the Lucide icon each
@@ -714,24 +715,25 @@ const LEGACY_ICONS: Readonly<Record<string, LucideIconName>> = {
   language: 'languages',
   newspaper: 'newspaper',
   build: 'wrench',
-};
+}
 
 /** Font character of every name, aliases included (e.g. `music`, renamed `eighth-notes`). */
-const codepointOf: Readonly<Record<string, number>> = codepoints;
-const tagsOf: Readonly<Record<string, readonly string[]>> = iconTags;
+const codepointOf: Readonly<Record<string, number>> = codepoints
+const tagsOf: Readonly<Record<string, readonly string[]>> = iconTags
 
 /** The current name of each character, to resolve an alias to it. */
 const nameOfCodepoint = new Map<number, string>(
-  Object.keys(iconTags).map((name) => [codepointOf[name] ?? -1, name]),
-);
+  Object.keys(iconTags).map(name => [codepointOf[name] ?? -1, name])
+)
 
-const has = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key);
+const has = (object: object, key: string) =>
+  Object.prototype.hasOwnProperty.call(object, key)
 
-const available: ReadonlySet<string> = new Set(COLLECTION_ICON_CHOICES);
+const available: ReadonlySet<string> = new Set(COLLECTION_ICON_CHOICES)
 
 /** True for the icons collections can have now: the groups' icons. */
 export function isCollectionIcon(value: unknown): value is CollectionIconName {
-  return typeof value === 'string' && available.has(value);
+  return typeof value === 'string' && available.has(value)
 }
 
 /** `PawPrint` → `paw-print`: icon names as Lucide's React components spell them. */
@@ -740,17 +742,17 @@ function fromComponentName(name: string): string {
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
     .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
     .replace(/([a-zA-Z])(\d)/g, '$1-$2')
-    .toLowerCase();
+    .toLowerCase()
 }
 
 /** A stored name as the current Lucide name it stands for, if any (before checking it's offered). */
 function toLucideName(value: string): string | undefined {
-  if (has(LEGACY_ICONS, value)) return LEGACY_ICONS[value];
-  const name = /^[A-Z]/.test(value) ? fromComponentName(value) : value;
-  if (has(iconTags, name)) return name;
+  if (has(LEGACY_ICONS, value)) return LEGACY_ICONS[value]
+  const name = /^[A-Z]/.test(value) ? fromComponentName(value) : value
+  if (has(iconTags, name)) return name
   // An alias of a renamed icon shares its font character.
-  const codepoint = has(codepointOf, name) ? codepointOf[name] : undefined;
-  return codepoint === undefined ? undefined : nameOfCodepoint.get(codepoint);
+  const codepoint = has(codepointOf, name) ? codepointOf[name] : undefined
+  return codepoint === undefined ? undefined : nameOfCodepoint.get(codepoint)
 }
 
 /**
@@ -761,10 +763,10 @@ function toLucideName(value: string): string | undefined {
  * never leaves a collection with an icon the app doesn't offer.
  */
 export function toCollectionIcon(value: unknown): CollectionIconName | null {
-  if (typeof value !== 'string') return null;
-  if (isCollectionIcon(value)) return value;
-  const name = toLucideName(value);
-  return isCollectionIcon(name) ? name : null;
+  if (typeof value !== 'string') return null
+  if (isCollectionIcon(value)) return value
+  const name = toLucideName(value)
+  return isCollectionIcon(name) ? name : null
 }
 
 /**
@@ -772,12 +774,12 @@ export function toCollectionIcon(value: unknown): CollectionIconName | null {
  * that slipped past `toCollectionIcon` still shows an icon.
  */
 export function getIconGlyph(name: string): string {
-  const icon = isCollectionIcon(name) ? name : DEFAULT_COLLECTION_ICON;
-  const codepoint = codepointOf[icon];
-  return codepoint === undefined ? '' : String.fromCodePoint(codepoint);
+  const icon = isCollectionIcon(name) ? name : DEFAULT_COLLECTION_ICON
+  const codepoint = codepointOf[icon]
+  return codepoint === undefined ? '' : String.fromCodePoint(codepoint)
 }
 
 /** Lucide's search keywords for an icon (e.g. `heart`: love, like, emotion…). */
 export function getIconTags(name: CollectionIconName): readonly string[] {
-  return tagsOf[name] ?? [];
+  return tagsOf[name] ?? []
 }

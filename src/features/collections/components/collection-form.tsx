@@ -1,9 +1,15 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Button, Icon, Text, TextField } from '@/components/ui';
+import { Button, Icon, Text, TextField } from '@/components/ui'
 import {
   COLLECTION_COLORS,
   collectionColors,
@@ -11,24 +17,24 @@ import {
   colors,
   radius,
   spacing,
-} from '@/theme';
+} from '@/theme'
 
-import { useCollectionForm } from '../hooks/use-collection-form';
-import type { Collection } from '../types';
-import { CollectionIcon } from './collection-icon';
-import { GroupPicker } from './group-picker';
-import { IconPicker } from './icon-picker';
+import { useCollectionForm } from '../hooks/use-collection-form'
+import type { Collection } from '../types'
+import { CollectionIcon } from './collection-icon'
+import { GroupPicker } from './group-picker'
+import { IconPicker } from './icon-picker'
 
-const NAME_MAX_LENGTH = 40;
-const OPTION_SIZE = 48;
+const NAME_MAX_LENGTH = 40
+const OPTION_SIZE = 48
 
 export type CollectionFormProps = {
   /** Editing: the collection to change. Without it, the form creates one. */
-  collection?: Collection;
-  onSaved: (collection: Collection) => void;
+  collection?: Collection
+  onSaved: (collection: Collection) => void
   /** Height of anything above the form (e.g. the navigation header), for keyboard avoidance. */
-  keyboardVerticalOffset?: number;
-};
+  keyboardVerticalOffset?: number
+}
 
 /** Form to create or edit a collection: name, icon, color and an optional group. */
 export function CollectionForm({
@@ -36,21 +42,26 @@ export function CollectionForm({
   onSaved,
   keyboardVerticalOffset = 0,
 }: CollectionFormProps) {
-  const { t } = useTranslation('collections');
-  const insets = useSafeAreaInsets();
-  const form = useCollectionForm({ collection, onSaved });
-  const [groupPickerOpen, setGroupPickerOpen] = useState(false);
+  const { t } = useTranslation('collections')
+  const insets = useSafeAreaInsets()
+  const form = useCollectionForm({ collection, onSaved })
+  const [groupPickerOpen, setGroupPickerOpen] = useState(false)
 
   return (
     // Android is edge-to-edge: the window doesn't resize for the keyboard, so pad the view instead.
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={keyboardVerticalOffset}
-      style={styles.flex}>
+      style={styles.flex}
+    >
       <ScrollView
         style={styles.flex}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
-        keyboardShouldPersistTaps="handled">
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + spacing.xl },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.preview} accessible={false}>
           <CollectionIcon icon={form.icon} color={form.color} size={72} />
           <Text variant="subtitle" numberOfLines={2} style={styles.previewName}>
@@ -64,13 +75,13 @@ export function CollectionForm({
           value={form.name}
           onChangeText={form.changeName}
           error={
-            form.nameMissing
-              ? form.editing
-                ? t('form.edit.nameMissing')
-                : t('form.nameMissing')
-              : form.nameTaken
-                ? t('form.nameTaken', { name: form.name.trim() })
-                : undefined
+            form.nameMissing ?
+              form.editing ?
+                t('form.edit.nameMissing')
+              : t('form.nameMissing')
+            : form.nameTaken ?
+              t('form.nameTaken', { name: form.name.trim() })
+            : undefined
           }
           maxLength={NAME_MAX_LENGTH}
           returnKeyType="done"
@@ -90,8 +101,8 @@ export function CollectionForm({
             {t('form.colorLabel')}
           </Text>
           <View style={styles.options} accessibilityRole="radiogroup">
-            {COLLECTION_COLORS.map((color) => {
-              const checked = color === form.color;
+            {COLLECTION_COLORS.map(color => {
+              const checked = color === form.color
               return (
                 <Pressable
                   key={color}
@@ -104,10 +115,13 @@ export function CollectionForm({
                     styles.swatch,
                     { backgroundColor: collectionColors[color] },
                     checked && styles.swatchChecked,
-                  ]}>
-                  {checked ? <Icon name="check" color={collectionIconColors[color]} /> : null}
+                  ]}
+                >
+                  {checked ?
+                    <Icon name="check" color={collectionIconColors[color]} />
+                  : null}
                 </Pressable>
-              );
+              )
             })}
           </View>
         </View>
@@ -119,19 +133,23 @@ export function CollectionForm({
             label={t('form.addToGroup')}
             onPress={() => setGroupPickerOpen(true)}
           />
-          {form.groupName ? (
+          {form.groupName ?
             <Text variant="meta" color="textSecondary">
               {t('form.inGroup', { name: form.groupName })}
             </Text>
-          ) : null}
+          : null}
         </View>
 
         <View style={styles.group}>
-          {form.saveFailed ? (
-            <Text variant="meta" color="danger" accessibilityLiveRegion="polite">
+          {form.saveFailed ?
+            <Text
+              variant="meta"
+              color="danger"
+              accessibilityLiveRegion="polite"
+            >
               {form.editing ? t('form.edit.saveFailed') : t('form.saveFailed')}
             </Text>
-          ) : null}
+          : null}
           <Button
             label={form.editing ? t('form.edit.save') : t('form.save')}
             onPress={form.save}
@@ -141,16 +159,16 @@ export function CollectionForm({
         </View>
       </ScrollView>
 
-      {groupPickerOpen ? (
+      {groupPickerOpen ?
         <GroupPicker
           visible
           selectedGroupId={form.groupId}
           onClose={() => setGroupPickerOpen(false)}
           onSelect={form.chooseGroup}
         />
-      ) : null}
+      : null}
     </KeyboardAvoidingView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -189,4 +207,4 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.text,
   },
-});
+})

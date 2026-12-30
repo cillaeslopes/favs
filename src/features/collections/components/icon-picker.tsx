@@ -1,25 +1,29 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Pressable, StyleSheet, View } from 'react-native'
 
-import { Icon, SearchField, Text } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { Icon, SearchField, Text } from '@/components/ui'
+import { colors, radius, spacing } from '@/theme'
 
-import { useIconLabel } from '../hooks/use-icon-label';
-import { COLLECTION_ICON_CHOICES, MAIN_COLLECTION_ICONS, type CollectionIconName } from '../icons';
-import { searchIcons } from '../services/icon-search';
-import { CollectionGlyph } from './collection-icon';
-import { IconPickerSheet } from './icon-picker-sheet';
+import { useIconLabel } from '../hooks/use-icon-label'
+import {
+  COLLECTION_ICON_CHOICES,
+  MAIN_COLLECTION_ICONS,
+  type CollectionIconName,
+} from '../icons'
+import { searchIcons } from '../services/icon-search'
+import { CollectionGlyph } from './collection-icon'
+import { IconPickerSheet } from './icon-picker-sheet'
 
 /** Icons in the row while searching: the best matches (the rest are in the sheet). */
-const ROW_MATCHES = 6;
-const OPTION_MAX_SIZE = 48;
-const GLYPH_SIZE = 24;
+const ROW_MATCHES = 6
+const OPTION_MAX_SIZE = 48
+const GLYPH_SIZE = 24
 
 export type IconPickerProps = {
-  value: CollectionIconName;
-  onChange: (icon: CollectionIconName) => void;
-};
+  value: CollectionIconName
+  onChange: (icon: CollectionIconName) => void
+}
 
 /**
  * Choosing a collection's icon: a search field, then a single row of icons and a "+" that opens
@@ -27,18 +31,21 @@ export type IconPickerProps = {
  * the best matches while searching.
  */
 export function IconPicker({ value, onChange }: IconPickerProps) {
-  const { t } = useTranslation('collections');
-  const { labelOf, searchTermsOf } = useIconLabel();
-  const [query, setQuery] = useState('');
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const searching = query.trim() !== '';
+  const { t } = useTranslation('collections')
+  const { labelOf, searchTermsOf } = useIconLabel()
+  const [query, setQuery] = useState('')
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const searching = query.trim() !== ''
 
-  const main: readonly CollectionIconName[] = MAIN_COLLECTION_ICONS;
-  const row = searching
-    ? searchIcons(query, COLLECTION_ICON_CHOICES, searchTermsOf).slice(0, ROW_MATCHES)
-    : main.includes(value)
-      ? main
-      : [value, ...main];
+  const main: readonly CollectionIconName[] = MAIN_COLLECTION_ICONS
+  const row =
+    searching ?
+      searchIcons(query, COLLECTION_ICON_CHOICES, searchTermsOf).slice(
+        0,
+        ROW_MATCHES
+      )
+    : main.includes(value) ? main
+    : [value, ...main]
 
   return (
     <View style={styles.picker}>
@@ -54,8 +61,8 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
       />
 
       <View style={styles.row} accessibilityRole="radiogroup">
-        {row.map((icon) => {
-          const checked = icon === value;
+        {row.map(icon => {
+          const checked = icon === value
           return (
             <Pressable
               key={icon}
@@ -63,30 +70,36 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
               accessibilityRole="radio"
               accessibilityState={{ checked }}
               accessibilityLabel={labelOf(icon)}
-              style={[styles.option, checked && styles.checked]}>
+              style={[styles.option, checked && styles.checked]}
+            >
               <CollectionGlyph
                 icon={icon}
                 size={GLYPH_SIZE}
                 color={checked ? 'primary' : 'textSecondary'}
               />
             </Pressable>
-          );
+          )
         })}
-        {searching && row.length === 0 ? (
+        {searching && row.length === 0 ?
           <Text variant="meta" color="textSecondary" style={styles.noMatches}>
             {t('iconPicker.noMatches')}
           </Text>
-        ) : null}
+        : null}
         <Pressable
           onPress={() => setSheetOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={t('iconPicker.more')}
-          style={({ pressed }) => [styles.option, styles.more, pressed && styles.morePressed]}>
+          style={({ pressed }) => [
+            styles.option,
+            styles.more,
+            pressed && styles.morePressed,
+          ]}
+        >
           <Icon name="add" color="onPrimary" />
         </Pressable>
       </View>
 
-      {sheetOpen ? (
+      {sheetOpen ?
         <IconPickerSheet
           visible
           initialQuery={query}
@@ -94,9 +107,9 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
           onClose={() => setSheetOpen(false)}
           onChoose={onChange}
         />
-      ) : null}
+      : null}
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -135,4 +148,4 @@ const styles = StyleSheet.create({
   noMatches: {
     flex: 1,
   },
-});
+})

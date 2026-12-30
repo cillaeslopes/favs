@@ -1,17 +1,20 @@
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import { exportFileName, useExportAllLinks } from '@/features/links';
+import { exportFileName, useExportAllLinks } from '@/features/links'
 
-import { ensureReminderPermission, scheduleBackupReminder } from '../services/backup-reminder';
+import {
+  ensureReminderPermission,
+  scheduleBackupReminder,
+} from '../services/backup-reminder'
 import {
   DEFAULT_BACKUP_SETTINGS,
   loadBackupSettings,
   saveBackupSettings,
-} from '../services/backup-settings';
-import type { BackupSettings } from '../types';
+} from '../services/backup-settings'
+import type { BackupSettings } from '../types'
 
-export type BackupChangeResult = 'saved' | 'notificationsBlocked' | 'failed';
+export type BackupChangeResult = 'saved' | 'notificationsBlocked' | 'failed'
 
 /**
  * The backup settings and actions:
@@ -21,71 +24,75 @@ export type BackupChangeResult = 'saved' | 'notificationsBlocked' | 'failed';
  *   opens the app to back up. Turning backups on asks for permission to notify.
  */
 export function useBackup() {
-  const { t } = useTranslation('backup');
-  const exportAllLinks = useExportAllLinks();
-  const [settings, setSettings] = useState<BackupSettings>(DEFAULT_BACKUP_SETTINGS);
-  const [loaded, setLoaded] = useState(false);
-  const [backingUp, setBackingUp] = useState(false);
+  const { t } = useTranslation('backup')
+  const exportAllLinks = useExportAllLinks()
+  const [settings, setSettings] = useState<BackupSettings>(
+    DEFAULT_BACKUP_SETTINGS
+  )
+  const [loaded, setLoaded] = useState(false)
+  const [backingUp, setBackingUp] = useState(false)
 
   useEffect(() => {
-    let active = true;
+    let active = true
     async function load() {
-      let stored = DEFAULT_BACKUP_SETTINGS;
+      let stored = DEFAULT_BACKUP_SETTINGS
       try {
-        stored = await loadBackupSettings();
+        stored = await loadBackupSettings()
       } catch {
         // Keep the defaults.
       }
-      if (!active) return;
-      setSettings(stored);
-      setLoaded(true);
+      if (!active) return
+      setSettings(stored)
+      setLoaded(true)
     }
-    load();
+    load()
     return () => {
-      active = false;
-    };
-  }, []);
+      active = false
+    }
+  }, [])
 
-  async function change(patch: Partial<BackupSettings>): Promise<BackupChangeResult> {
-    const next = { ...settings, ...patch };
+  async function change(
+    patch: Partial<BackupSettings>
+  ): Promise<BackupChangeResult> {
+    const next = { ...settings, ...patch }
     try {
       if (next.enabled && !settings.enabled) {
-        const allowed = await ensureReminderPermission(t('reminder.channel'));
-        if (!allowed) return 'notificationsBlocked';
+        const allowed = await ensureReminderPermission(t('reminder.channel'))
+        if (!allowed) return 'notificationsBlocked'
       }
       await scheduleBackupReminder(next, {
         title: t('reminder.title'),
         body: t('reminder.body'),
-      });
-      await saveBackupSettings(next);
-      setSettings(next);
-      return 'saved';
+      })
+      await saveBackupSettings(next)
+      setSettings(next)
+      return 'saved'
     } catch {
-      return 'failed';
+      return 'failed'
     }
   }
 
   /** Resolves with whether the backup file was made and handed to the share sheet. */
   async function backUpNow(): Promise<boolean> {
-    if (backingUp) return false;
-    setBackingUp(true);
+    if (backingUp) return false
+    setBackingUp(true)
     try {
-      const now = new Date();
-      await exportAllLinks(exportFileName(now, 'favs-backup'), t('shareTitle'));
-      const next = { ...settings, lastBackupAt: now.toISOString() };
-      setSettings(next);
+      const now = new Date()
+      await exportAllLinks(exportFileName(now, 'favs-backup'), t('shareTitle'))
+      const next = { ...settings, lastBackupAt: now.toISOString() }
+      setSettings(next)
       try {
-        await saveBackupSettings(next);
+        await saveBackupSettings(next)
       } catch {
         // The backup is made even if remembering its date fails.
       }
-      return true;
+      return true
     } catch {
-      return false;
+      return false
     } finally {
-      setBackingUp(false);
+      setBackingUp(false)
     }
   }
 
-  return { settings, loaded, backingUp, change, backUpNow };
+  return { settings, loaded, backingUp, change, backUpNow }
 }

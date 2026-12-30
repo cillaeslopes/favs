@@ -1,23 +1,26 @@
-import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
+import { useTranslation } from 'react-i18next'
+import { Alert } from 'react-native'
 
-import { HeaderButton } from '@/components/ui';
+import { HeaderButton } from '@/components/ui'
 
-import { useCollections } from '../hooks/use-collections';
+import { useCollections } from '../hooks/use-collections'
 
 export type DeleteCollectionButtonProps = {
-  collection: { id: string; name: string };
+  collection: { id: string; name: string }
   /**
    * After the collection is deleted: e.g. leave its screen and take it out of the links that were
    * in it (the links stay). Links know their collections, so that's up to the screen.
    */
-  onDeleted: (collectionId: string) => void;
-};
+  onDeleted: (collectionId: string) => void
+}
 
 /** Header button that deletes a collection after confirming. Its links stay in Favs. */
-export function DeleteCollectionButton({ collection, onDeleted }: DeleteCollectionButtonProps) {
-  const { t } = useTranslation(['collections', 'common']);
-  const { deleteCollections } = useCollections();
+export function DeleteCollectionButton({
+  collection,
+  onDeleted,
+}: DeleteCollectionButtonProps) {
+  const { t } = useTranslation(['collections', 'common'])
+  const { deleteCollections } = useCollections()
 
   function confirmDelete() {
     // The collection's name is user content: as-is, inside a translated sentence.
@@ -31,19 +34,23 @@ export function DeleteCollectionButton({ collection, onDeleted }: DeleteCollecti
           style: 'destructive',
           onPress: async () => {
             try {
-              await deleteCollections([collection.id]);
+              await deleteCollections([collection.id])
             } catch {
-              Alert.alert(t('delete.failed', { count: 1 }));
-              return;
+              Alert.alert(t('delete.failed', { count: 1 }))
+              return
             }
-            onDeleted(collection.id);
+            onDeleted(collection.id)
           },
         },
-      ],
-    );
+      ]
+    )
   }
 
   return (
-    <HeaderButton icon="delete" accessibilityLabel={t('delete.button')} onPress={confirmDelete} />
-  );
+    <HeaderButton
+      icon="delete"
+      accessibilityLabel={t('delete.button')}
+      onPress={confirmDelete}
+    />
+  )
 }

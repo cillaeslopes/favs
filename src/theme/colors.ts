@@ -1,4 +1,4 @@
-import { palette } from './palette';
+import { palette } from './palette'
 
 /**
  * Semantic color tokens — what components use.
@@ -34,19 +34,19 @@ export const colors = {
 
   // Feedback
   danger: palette.red, // validation errors and destructive actions (text, icons, borders)
-} as const;
+} as const
 
-export type ColorToken = keyof typeof colors;
+export type ColorToken = keyof typeof colors
 
 /**
  * Fill color of the star shown when a link has no image: any color, as `#RRGGBB`. Each link keeps
  * one, picked at random when it's created. The star's accent (yellow) outline keeps it visible
  * whatever the fill.
  */
-export type PlaceholderColor = `#${string}`;
+export type PlaceholderColor = `#${string}`
 
 /** For images without a link (no color of their own). */
-export const DEFAULT_PLACEHOLDER_COLOR: PlaceholderColor = palette.red;
+export const DEFAULT_PLACEHOLDER_COLOR: PlaceholderColor = palette.red
 
 /**
  * Star colors links had before any color could be used, by name. Saved links still have them:
@@ -59,18 +59,18 @@ const LEGACY_PLACEHOLDER_COLORS: Readonly<Record<string, PlaceholderColor>> = {
   green: palette.green,
   teal: palette.teal,
   blue: palette.blue,
-};
+}
 
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-const COLOR_COUNT = 0x1000000;
+const HEX_COLOR = /^#[0-9a-f]{6}$/i
+const COLOR_COUNT = 0x1000000
 
 /** `0x5e17eb` → `#5E17EB`. */
 function toHex(value: number): PlaceholderColor {
-  return `#${value.toString(16).padStart(6, '0').toUpperCase()}`;
+  return `#${value.toString(16).padStart(6, '0').toUpperCase()}`
 }
 
 export function isPlaceholderColor(value: unknown): value is PlaceholderColor {
-  return typeof value === 'string' && HEX_COLOR.test(value);
+  return typeof value === 'string' && HEX_COLOR.test(value)
 }
 
 /**
@@ -78,24 +78,27 @@ export function isPlaceholderColor(value: unknown): value is PlaceholderColor {
  * `LEGACY_PLACEHOLDER_COLORS`. Null for anything else (the caller derives one).
  */
 export function toPlaceholderColor(value: unknown): PlaceholderColor | null {
-  if (isPlaceholderColor(value)) return toHex(Number.parseInt(value.slice(1), 16));
+  if (isPlaceholderColor(value))
+    return toHex(Number.parseInt(value.slice(1), 16))
   if (
     typeof value === 'string' &&
     Object.prototype.hasOwnProperty.call(LEGACY_PLACEHOLDER_COLORS, value)
   ) {
-    return LEGACY_PLACEHOLDER_COLORS[value] ?? null;
+    return LEGACY_PLACEHOLDER_COLORS[value] ?? null
   }
-  return null;
+  return null
 }
 
 /** Any of the 16,777,216 colors, at random. `random` (0 ≤ n < 1) is injectable for tests. */
-export function randomPlaceholderColor(random: () => number = Math.random): PlaceholderColor {
-  return toHex(Math.min(Math.floor(random() * COLOR_COUNT), COLOR_COUNT - 1));
+export function randomPlaceholderColor(
+  random: () => number = Math.random
+): PlaceholderColor {
+  return toHex(Math.min(Math.floor(random() * COLOR_COUNT), COLOR_COUNT - 1))
 }
 
 /** A color for a number (e.g. a hash of a link's id): the same number always gives the same color. */
 export function placeholderColorFromSeed(seed: number): PlaceholderColor {
-  return toHex(Math.abs(Math.trunc(seed)) % COLOR_COUNT);
+  return toHex(Math.abs(Math.trunc(seed)) % COLOR_COUNT)
 }
 
 /**
@@ -121,11 +124,13 @@ export const collectionColors = {
   rose: palette.collection.rose,
   pink: palette.collection.pink,
   graphite: palette.collection.graphite,
-} as const;
+} as const
 
-export type CollectionColor = keyof typeof collectionColors;
+export type CollectionColor = keyof typeof collectionColors
 
-export const COLLECTION_COLORS = Object.keys(collectionColors) as CollectionColor[];
+export const COLLECTION_COLORS = Object.keys(
+  collectionColors
+) as CollectionColor[]
 
 /**
  * The token to draw on top of each collection color (its icon, a check mark…): white on the dark
@@ -149,9 +154,9 @@ export const collectionIconColors = {
   rose: 'onPrimary',
   pink: 'onAccent',
   graphite: 'onPrimary',
-} as const satisfies Record<CollectionColor, ColorToken>;
+} as const satisfies Record<CollectionColor, ColorToken>
 
-export const DEFAULT_COLLECTION_COLOR: CollectionColor = 'purple';
+export const DEFAULT_COLLECTION_COLOR: CollectionColor = 'purple'
 
 /**
  * Colors collections had before the current set, and the current color each became (the closest
@@ -170,12 +175,13 @@ const LEGACY_COLLECTION_COLORS: Readonly<Record<string, CollectionColor>> = {
   ocean: 'blue',
   brown: 'graphite',
   slate: 'graphite',
-};
+}
 
-const has = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key);
+const has = (object: object, key: string) =>
+  Object.prototype.hasOwnProperty.call(object, key)
 
 export function isCollectionColor(value: unknown): value is CollectionColor {
-  return typeof value === 'string' && has(collectionColors, value);
+  return typeof value === 'string' && has(collectionColors, value)
 }
 
 /**
@@ -183,9 +189,9 @@ export function isCollectionColor(value: unknown): value is CollectionColor {
  * `LEGACY_COLLECTION_COLORS`. Null for anything else (the caller falls back to the default).
  */
 export function toCollectionColor(value: unknown): CollectionColor | null {
-  if (isCollectionColor(value)) return value;
+  if (isCollectionColor(value)) return value
   if (typeof value === 'string' && has(LEGACY_COLLECTION_COLORS, value)) {
-    return LEGACY_COLLECTION_COLORS[value] ?? null;
+    return LEGACY_COLLECTION_COLORS[value] ?? null
   }
-  return null;
+  return null
 }

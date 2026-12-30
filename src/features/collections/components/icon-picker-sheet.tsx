@@ -1,45 +1,51 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 
-import { SearchField, Sheet, Text } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { SearchField, Sheet, Text } from '@/components/ui'
+import { colors, radius, spacing } from '@/theme'
 
-import { useIconLabel } from '../hooks/use-icon-label';
+import { useIconLabel } from '../hooks/use-icon-label'
 import {
   COLLECTION_ICON_CHOICES,
   COLLECTION_ICON_GROUPS,
   type CollectionIconGroupId,
   type CollectionIconName,
-} from '../icons';
+} from '../icons'
 import {
   groupedIconRows,
   iconGridLayout,
   plainIconRows,
   type IconGridRow,
-} from '../services/icon-grid';
-import { normalizeSearchText, searchIcons } from '../services/icon-search';
-import { CollectionGlyph } from './collection-icon';
+} from '../services/icon-grid'
+import { normalizeSearchText, searchIcons } from '../services/icon-search'
+import { CollectionGlyph } from './collection-icon'
 
-const COLUMNS = 6;
-const CELL_GAP = spacing.sm;
-const GLYPH_SIZE = 24;
+const COLUMNS = 6
+const CELL_GAP = spacing.sm
+const GLYPH_SIZE = 24
 /** A group's title row, spacing above it included. Fixed, so rows can be placed without measuring. */
-const HEADING_HEIGHT = 40;
+const HEADING_HEIGHT = 40
 /** Share of the screen height the grid takes: a large, scrollable panel. */
-const LIST_HEIGHT_RATIO = 0.6;
+const LIST_HEIGHT_RATIO = 0.6
 
-type Row = IconGridRow<CollectionIconName, CollectionIconGroupId>;
+type Row = IconGridRow<CollectionIconName, CollectionIconGroupId>
 
 export type IconPickerSheetProps = {
-  visible: boolean;
+  visible: boolean
   /** Search text to start with (what was typed in the form). */
-  initialQuery: string;
-  selected: CollectionIconName;
-  onClose: () => void;
+  initialQuery: string
+  selected: CollectionIconName
+  onClose: () => void
   /** The chosen icon. The sheet closes itself first. */
-  onChoose: (icon: CollectionIconName) => void;
-};
+  onChoose: (icon: CollectionIconName) => void
+}
 
 /**
  * Sheet with all the icon choices (`COLLECTION_ICON_GROUPS`) in a scrollable grid under each
@@ -54,39 +60,49 @@ export function IconPickerSheet({
   onClose,
   onChoose,
 }: IconPickerSheetProps) {
-  const { t } = useTranslation('collections');
-  const { labelOf, searchTermsOf } = useIconLabel();
-  const { height, width } = useWindowDimensions();
-  const [query, setQuery] = useState(initialQuery);
+  const { t } = useTranslation('collections')
+  const { labelOf, searchTermsOf } = useIconLabel()
+  const { height, width } = useWindowDimensions()
+  const [query, setQuery] = useState(initialQuery)
 
   const rows: Row[] =
-    normalizeSearchText(query) === ''
-      ? groupedIconRows(COLLECTION_ICON_GROUPS, COLUMNS)
-      : plainIconRows(searchIcons(query, COLLECTION_ICON_CHOICES, searchTermsOf), COLUMNS);
+    normalizeSearchText(query) === '' ?
+      groupedIconRows(COLLECTION_ICON_GROUPS, COLUMNS)
+    : plainIconRows(
+        searchIcons(query, COLLECTION_ICON_CHOICES, searchTermsOf),
+        COLUMNS
+      )
 
   // The panel has `spacing.xl` padding on each side; cells share the rest.
-  const cellSize = (width - spacing.xl * 2 - CELL_GAP * (COLUMNS - 1)) / COLUMNS;
-  const layout = iconGridLayout(rows, { heading: HEADING_HEIGHT, icons: cellSize + CELL_GAP });
+  const cellSize = (width - spacing.xl * 2 - CELL_GAP * (COLUMNS - 1)) / COLUMNS
+  const layout = iconGridLayout(rows, {
+    heading: HEADING_HEIGHT,
+    icons: cellSize + CELL_GAP,
+  })
 
   function choose(icon: CollectionIconName) {
-    onClose();
-    onChoose(icon);
+    onClose()
+    onChoose(icon)
   }
 
   function renderRow({ item: row }: { item: Row }) {
     if (row.kind === 'heading') {
       return (
         <View style={styles.heading}>
-          <Text variant="eyebrow" color="textSecondary" accessibilityRole="header">
+          <Text
+            variant="eyebrow"
+            color="textSecondary"
+            accessibilityRole="header"
+          >
             {t(`iconGroups.${row.groupId}`)}
           </Text>
         </View>
-      );
+      )
     }
     return (
       <View style={styles.row}>
-        {row.icons.map((icon) => {
-          const checked = icon === selected;
+        {row.icons.map(icon => {
+          const checked = icon === selected
           return (
             <Pressable
               key={icon}
@@ -99,13 +115,18 @@ export function IconPickerSheet({
                 { width: cellSize, height: cellSize },
                 checked && styles.checked,
                 pressed && styles.pressed,
-              ]}>
-              <CollectionGlyph icon={icon} size={GLYPH_SIZE} color={checked ? 'primary' : 'text'} />
+              ]}
+            >
+              <CollectionGlyph
+                icon={icon}
+                size={GLYPH_SIZE}
+                color={checked ? 'primary' : 'text'}
+              />
             </Pressable>
-          );
+          )
         })}
       </View>
-    );
+    )
   }
 
   return (
@@ -113,7 +134,8 @@ export function IconPickerSheet({
       visible={visible}
       onClose={onClose}
       title={t('iconPicker.title')}
-      closeLabel={t('iconPicker.close')}>
+      closeLabel={t('iconPicker.close')}
+    >
       <SearchField
         placeholder={t('iconPicker.search')}
         value={query}
@@ -126,7 +148,7 @@ export function IconPickerSheet({
       />
       <FlatList
         data={rows}
-        keyExtractor={(row) => row.key}
+        keyExtractor={row => row.key}
         renderItem={renderRow}
         style={{ height: height * LIST_HEIGHT_RATIO }}
         keyboardShouldPersistTaps="handled"
@@ -136,10 +158,12 @@ export function IconPickerSheet({
         maxToRenderPerBatch={10}
         windowSize={11}
         getItemLayout={(_data, index) => layout(index)}
-        ListEmptyComponent={<Text color="textSecondary">{t('iconPicker.noMatches')}</Text>}
+        ListEmptyComponent={
+          <Text color="textSecondary">{t('iconPicker.noMatches')}</Text>
+        }
       />
     </Sheet>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -168,4 +192,4 @@ const styles = StyleSheet.create({
   pressed: {
     backgroundColor: colors.background,
   },
-});
+})

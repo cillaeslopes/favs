@@ -1,9 +1,9 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router'
 
-import { AllLinks } from '@/features/links';
+import { AllLinks } from '@/features/links'
 
 export default function TagScreen() {
-  const { tag } = useLocalSearchParams<{ tag: string }>();
+  const { tag } = useLocalSearchParams<{ tag: string }>()
 
   return (
     <>
@@ -11,8 +11,10 @@ export default function TagScreen() {
       <Stack.Screen options={{ title: tag }} />
       <AllLinks
         tag={tag}
-        onEdit={(link) => router.push({ pathname: '/edit-link/[id]', params: { id: link.id } })}
+        onEdit={link =>
+          router.push({ pathname: '/edit-link/[id]', params: { id: link.id } })
+        }
       />
     </>
-  );
+  )
 }

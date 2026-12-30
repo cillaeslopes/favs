@@ -1,15 +1,15 @@
-import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next'
+import { Alert, Pressable, StyleSheet, View } from 'react-native'
 
-import { Button, TabPage, Text, TextField } from '@/components/ui';
-import { spacing } from '@/theme';
+import { Button, TabPage, Text, TextField } from '@/components/ui'
+import { spacing } from '@/theme'
 
-import { useAccountForm } from '../hooks/use-account-form';
-import { useAuth } from '../hooks/use-auth';
-import { useDeleteAccount } from '../hooks/use-delete-account';
-import { useSignOut } from '../hooks/use-sign-out';
-import { MIN_PASSWORD_LENGTH } from '../services/credentials';
-import type { AuthUser } from '../types';
+import { useAccountForm } from '../hooks/use-account-form'
+import { useAuth } from '../hooks/use-auth'
+import { useDeleteAccount } from '../hooks/use-delete-account'
+import { useSignOut } from '../hooks/use-sign-out'
+import { MIN_PASSWORD_LENGTH } from '../services/credentials'
+import type { AuthUser } from '../types'
 
 /**
  * The Account tab: sign in or create an account with email and password, or, once signed in,
@@ -17,30 +17,29 @@ import type { AuthUser } from '../types';
  * data: deleting it leaves what's saved on the phone.
  */
 export function AccountView({ title }: { title: string }) {
-  const { t } = useTranslation('account');
-  const auth = useAuth();
+  const { t } = useTranslation('account')
+  const auth = useAuth()
 
   return (
     <TabPage title={title}>
-      {auth.status === 'signedIn' ? (
+      {auth.status === 'signedIn' ?
         <SignedIn user={auth.user} />
-      ) : auth.status === 'signedOut' ? (
+      : auth.status === 'signedOut' ?
         <AccountForm />
-      ) : (
-        <Text color="textSecondary" accessibilityLiveRegion="polite">
+      : <Text color="textSecondary" accessibilityLiveRegion="polite">
           {t(auth.status === 'loading' ? 'loading' : 'unavailable')}
         </Text>
-      )}
+      }
     </TabPage>
-  );
+  )
 }
 
 function SignedIn({ user }: { user: AuthUser }) {
-  const { t } = useTranslation('account');
-  const { signingOut, signOut } = useSignOut();
+  const { t } = useTranslation('account')
+  const { signingOut, signOut } = useSignOut()
 
   async function confirmSignOut() {
-    if (!(await signOut())) Alert.alert(t('signedIn.signOutFailed'));
+    if (!(await signOut())) Alert.alert(t('signedIn.signOutFailed'))
   }
 
   return (
@@ -49,7 +48,9 @@ function SignedIn({ user }: { user: AuthUser }) {
         {t('signedIn.title')}
       </Text>
       <Text variant="meta" color="textSecondary">
-        {user.email ? t('signedIn.email', { email: user.email }) : t('signedIn.noEmail')}
+        {user.email ?
+          t('signedIn.email', { email: user.email })
+        : t('signedIn.noEmail')}
       </Text>
       <Text color="textSecondary">{t('signedIn.localData')}</Text>
       <Button
@@ -61,20 +62,26 @@ function SignedIn({ user }: { user: AuthUser }) {
       />
       <DeleteAccount />
     </View>
-  );
+  )
 }
 
 function DeleteAccount() {
-  const { t } = useTranslation('account');
-  const deletion = useDeleteAccount();
+  const { t } = useTranslation('account')
+  const deletion = useDeleteAccount()
 
   async function confirm() {
     // On success Firebase signs out and the screen switches to the sign-in form.
-    if (await deletion.confirm()) Alert.alert(t('delete.done'));
+    if (await deletion.confirm()) Alert.alert(t('delete.done'))
   }
 
   if (!deletion.confirming) {
-    return <Button variant="secondary" label={t('delete.button')} onPress={deletion.start} />;
+    return (
+      <Button
+        variant="secondary"
+        label={t('delete.button')}
+        onPress={deletion.start}
+      />
+    )
   }
 
   return (
@@ -87,7 +94,9 @@ function DeleteAccount() {
         label={t('delete.password')}
         value={deletion.password}
         onChangeText={deletion.setPassword}
-        error={deletion.passwordMissing ? t('delete.passwordRequired') : undefined}
+        error={
+          deletion.passwordMissing ? t('delete.passwordRequired') : undefined
+        }
         secureTextEntry
         autoCapitalize="none"
         autoCorrect={false}
@@ -95,11 +104,11 @@ function DeleteAccount() {
         returnKeyType="done"
         onSubmitEditing={() => void confirm()}
       />
-      {deletion.error ? (
+      {deletion.error ?
         <Text variant="meta" color="danger" accessibilityLiveRegion="polite">
           {t(`errors.request.${deletion.error}`)}
         </Text>
-      ) : null}
+      : null}
       <Button
         label={t('delete.confirm')}
         onPress={() => void confirm()}
@@ -113,21 +122,21 @@ function DeleteAccount() {
         disabled={deletion.deleting}
       />
     </View>
-  );
+  )
 }
 
 function AccountForm() {
-  const { t, i18n } = useTranslation('account');
-  const form = useAccountForm({ language: i18n.language });
-  const signingUp = form.mode === 'signUp';
+  const { t, i18n } = useTranslation('account')
+  const form = useAccountForm({ language: i18n.language })
+  const signingUp = form.mode === 'signUp'
 
-  const emailError = form.errors.email ? t(`errors.email.${form.errors.email}`) : undefined;
+  const emailError =
+    form.errors.email ? t(`errors.email.${form.errors.email}`) : undefined
   const passwordError =
-    form.errors.password === 'tooShort'
-      ? t('errors.password.tooShort', { count: MIN_PASSWORD_LENGTH })
-      : form.errors.password
-        ? t(`errors.password.${form.errors.password}`)
-        : undefined;
+    form.errors.password === 'tooShort' ?
+      t('errors.password.tooShort', { count: MIN_PASSWORD_LENGTH })
+    : form.errors.password ? t(`errors.password.${form.errors.password}`)
+    : undefined
 
   return (
     <View style={styles.section}>
@@ -161,16 +170,20 @@ function AccountForm() {
         onSubmitEditing={() => void form.submit()}
       />
 
-      {form.requestError ? (
+      {form.requestError ?
         <Text variant="meta" color="danger" accessibilityLiveRegion="polite">
           {t(`errors.request.${form.requestError}`)}
         </Text>
-      ) : null}
-      {form.resetSentTo ? (
-        <Text variant="meta" color="textSecondary" accessibilityLiveRegion="polite">
+      : null}
+      {form.resetSentTo ?
+        <Text
+          variant="meta"
+          color="textSecondary"
+          accessibilityLiveRegion="polite"
+        >
           {t('form.resetSent', { email: form.resetSentTo })}
         </Text>
-      ) : null}
+      : null}
 
       <Button
         icon={signingUp ? 'person' : 'login'}
@@ -195,10 +208,10 @@ function AccountForm() {
         />
       </View>
     </View>
-  );
+  )
 }
 
-type TextActionProps = { label: string; onPress: () => void; disabled: boolean };
+type TextActionProps = { label: string; onPress: () => void; disabled: boolean }
 
 function TextAction({ label, onPress, disabled }: TextActionProps) {
   return (
@@ -208,10 +221,14 @@ function TextAction({ label, onPress, disabled }: TextActionProps) {
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       hitSlop={spacing.sm}
-      style={({ pressed }) => [styles.textAction, (pressed || disabled) && styles.dimmed]}>
+      style={({ pressed }) => [
+        styles.textAction,
+        (pressed || disabled) && styles.dimmed,
+      ]}
+    >
       <Text color="primary">{label}</Text>
     </Pressable>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -232,4 +249,4 @@ const styles = StyleSheet.create({
   dimmed: {
     opacity: 0.6,
   },
-});
+})

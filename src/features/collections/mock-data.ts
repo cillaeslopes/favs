@@ -1,10 +1,10 @@
-import type { Collection, CollectionGroup } from './types';
+import type { Collection, CollectionGroup } from './types'
 
 /**
  * Sample collections and groups for tests (the app starts with none). Ids c1–c5 match the
  * collection ids used in links' tests.
  */
-export const mockGroups: CollectionGroup[] = [{ id: 'g1', name: 'Weekend' }];
+export const mockGroups: CollectionGroup[] = [{ id: 'g1', name: 'Weekend' }]
 
 export const mockCollections: Collection[] = [
   {
@@ -44,4 +44,4 @@ export const mockCollections: Collection[] = [
     color: 'purple',
     createdAt: '2026-11-05T09:00:00Z',
   },
-];
+]

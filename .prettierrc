@@ -1,6 +1,24 @@
 {
+  "arrowParens": "avoid",
+  "bracketSameLine": false,
+  "objectWrap": "preserve",
+  "bracketSpacing": true,
+  "semi": false,
+  "experimentalOperatorPosition": "end",
+  "experimentalTernaries": true,
   "singleQuote": true,
-  "trailingComma": "all",
-  "printWidth": 100,
-  "bracketSameLine": true
+  "jsxSingleQuote": false,
+  "quoteProps": "consistent",
+  "trailingComma": "es5",
+  "singleAttributePerLine": false,
+  "htmlWhitespaceSensitivity": "css",
+  "vueIndentScriptAndStyle": false,
+  "proseWrap": "preserve",
+  "endOfLine": "auto",
+  "insertPragma": false,
+  "printWidth": 80,
+  "requirePragma": false,
+  "tabWidth": 2,
+  "useTabs": false,
+  "embeddedLanguageFormatting": "auto"
 }

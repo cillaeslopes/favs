@@ -1,37 +1,46 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ReactNode } from 'react'
+import { ScrollView, StyleSheet, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { colors, spacing } from '@/theme';
+import { colors, spacing } from '@/theme'
 
-import { Text } from './text';
+import { Text } from './text'
 
-const CONTENT_MAX_WIDTH = 640;
+const CONTENT_MAX_WIDTH = 640
 
 export type TabPageProps = {
-  title: string;
-  children: ReactNode;
+  title: string
+  children: ReactNode
   /**
    * Below the scrolling content, e.g. an `ActionBar`, or an absolutely positioned `Fab` (then
    * add its height to `bottomSpace`).
    */
-  footer?: ReactNode;
+  footer?: ReactNode
   /** Extra space after the content, so the last item can scroll clear of a floating footer. */
-  bottomSpace?: number;
-};
+  bottomSpace?: number
+}
 
 /** A tab's page: scrolling content under a title, and an optional footer that stays in place. */
-export function TabPage({ title, children, footer, bottomSpace = 0 }: TabPageProps) {
-  const insets = useSafeAreaInsets();
+export function TabPage({
+  title,
+  children,
+  footer,
+  bottomSpace = 0,
+}: TabPageProps) {
+  const insets = useSafeAreaInsets()
 
   return (
     <View style={styles.screen}>
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: insets.top + spacing.xl, paddingBottom: bottomSpace + spacing.xxxl },
+          {
+            paddingTop: insets.top + spacing.xl,
+            paddingBottom: bottomSpace + spacing.xxxl,
+          },
         ]}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.content}>
           <Text variant="title" accessibilityRole="header">
             {title}
@@ -41,7 +50,7 @@ export function TabPage({ title, children, footer, bottomSpace = 0 }: TabPagePro
       </ScrollView>
       {footer}
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -58,4 +67,4 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: spacing.xxl,
   },
-});
+})

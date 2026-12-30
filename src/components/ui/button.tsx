@@ -1,29 +1,35 @@
-import { Keyboard, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native'
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing } from '@/theme'
 
-import { Icon, type IconName } from './icon';
-import { Text } from './text';
+import { Icon, type IconName } from './icon'
+import { Text } from './text'
 
-export type ButtonVariant = 'primary' | 'secondary';
+export type ButtonVariant = 'primary' | 'secondary'
 
 export type ButtonProps = {
-  label: string;
-  onPress: () => void;
+  label: string
+  onPress: () => void
   /** `primary` for the main action of a screen, `secondary` for everything else. */
-  variant?: ButtonVariant;
-  icon?: IconName;
-  disabled?: boolean;
+  variant?: ButtonVariant
+  icon?: IconName
+  disabled?: boolean
   /**
    * Hides the keyboard before `onPress`. Use on buttons that submit a form: forms keep the
    * keyboard open on taps (`keyboardShouldPersistTaps`) so buttons work on the first tap.
    */
-  dismissesKeyboard?: boolean;
+  dismissesKeyboard?: boolean
   /** Defaults to `label`. */
-  accessibilityLabel?: string;
-  accessibilityHint?: string;
-  style?: StyleProp<ViewStyle>;
-};
+  accessibilityLabel?: string
+  accessibilityHint?: string
+  style?: StyleProp<ViewStyle>
+}
 
 /** Pill-shaped button with an optional leading icon. */
 export function Button({
@@ -37,13 +43,13 @@ export function Button({
   accessibilityHint,
   style,
 }: ButtonProps) {
-  const contentColor = variant === 'primary' ? 'onPrimary' : 'primary';
+  const contentColor = variant === 'primary' ? 'onPrimary' : 'primary'
 
   return (
     <Pressable
       onPress={() => {
-        if (dismissesKeyboard) Keyboard.dismiss();
-        onPress();
+        if (dismissesKeyboard) Keyboard.dismiss()
+        onPress()
       }}
       disabled={disabled}
       accessibilityRole="button"
@@ -56,11 +62,14 @@ export function Button({
         pressed && pressedStyles[variant],
         disabled && styles.disabled,
         style,
-      ]}>
-      {icon ? <Icon name={icon} color={contentColor} size={22} /> : null}
+      ]}
+    >
+      {icon ?
+        <Icon name={icon} color={contentColor} size={22} />
+      : null}
       <Text color={contentColor}>{label}</Text>
     </Pressable>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -84,7 +93,7 @@ const styles = StyleSheet.create({
   disabled: {
     opacity: 0.5,
   },
-});
+})
 
 const pressedStyles = StyleSheet.create({
   primary: {
@@ -93,4 +102,4 @@ const pressedStyles = StyleSheet.create({
   secondary: {
     backgroundColor: colors.primarySubtle,
   },
-});
+})

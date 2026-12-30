@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Alert, FlatList, StyleSheet, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import {
   ActionBar,
@@ -11,30 +11,30 @@ import {
   FAB_SIZE,
   SelectionToolbar,
   Text,
-} from '@/components/ui';
-import { CollectionPicker } from '@/features/collections';
-import { useLeaveSelectionOnBack, useSelection } from '@/hooks/use-selection';
-import { spacing } from '@/theme';
+} from '@/components/ui'
+import { CollectionPicker } from '@/features/collections'
+import { useLeaveSelectionOnBack, useSelection } from '@/hooks/use-selection'
+import { spacing } from '@/theme'
 
-import { useLinks } from '../hooks/use-links';
-import { getRecentLinks } from '../services/get-recent-links';
-import { hasTag } from '../services/tags';
-import type { SavedLink } from '../types';
-import { LinkCard } from './link-card';
+import { useLinks } from '../hooks/use-links'
+import { getRecentLinks } from '../services/get-recent-links'
+import { hasTag } from '../services/tags'
+import type { SavedLink } from '../types'
+import { LinkCard } from './link-card'
 
 export type AllLinksProps = {
   /** "Edit" in a card's actions menu. Navigation is up to the screen. */
-  onEdit: (link: SavedLink) => void;
+  onEdit: (link: SavedLink) => void
   /** Only the links in this collection. */
-  collectionId?: string;
+  collectionId?: string
   /** Only the links with this tag. */
-  tag?: string;
+  tag?: string
   /**
    * Shows an add-link button (the same as Home's) that calls this, e.g. to add a link to the
    * collection on screen. Hidden while selecting.
    */
-  onAdd?: () => void;
-};
+  onAdd?: () => void
+}
 
 /**
  * Every saved link (or a collection's), newest first, as the same cards as Home. "Select" or a
@@ -42,40 +42,41 @@ export type AllLinksProps = {
  * collection.
  */
 export function AllLinks({ onEdit, collectionId, tag, onAdd }: AllLinksProps) {
-  const { t } = useTranslation(['allLinks', 'common']);
-  const insets = useSafeAreaInsets();
-  const { links, deleteLinks, addToCollections } = useLinks();
-  const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
-  const selection = useSelection();
+  const { t } = useTranslation(['allLinks', 'common'])
+  const insets = useSafeAreaInsets()
+  const { links, deleteLinks, addToCollections } = useLinks()
+  const [collectionPickerOpen, setCollectionPickerOpen] = useState(false)
+  const selection = useSelection()
   const sorted = getRecentLinks(
     links.filter(
-      (link) =>
-        (collectionId === undefined || link.collectionIds?.includes(collectionId)) &&
-        (tag === undefined || hasTag(link, tag)),
-    ),
-  );
+      link =>
+        (collectionId === undefined ||
+          link.collectionIds?.includes(collectionId)) &&
+        (tag === undefined || hasTag(link, tag))
+    )
+  )
 
-  useLeaveSelectionOnBack(selection);
+  useLeaveSelectionOnBack(selection)
 
   function longPressCard(link: SavedLink) {
-    if (selection.active) selection.toggle(link.id);
-    else selection.start(link.id);
+    if (selection.active) selection.toggle(link.id)
+    else selection.start(link.id)
   }
 
   async function addSelectionToCollections(collectionIds: string[]) {
-    if (collectionIds.length === 0) return;
-    const ids = [...selection.selected];
+    if (collectionIds.length === 0) return
+    const ids = [...selection.selected]
     try {
-      await addToCollections(ids, collectionIds);
-      selection.clear();
+      await addToCollections(ids, collectionIds)
+      selection.clear()
     } catch {
-      Alert.alert(t('actions.addToCollectionFailed', { count: ids.length }));
+      Alert.alert(t('actions.addToCollectionFailed', { count: ids.length }))
     }
   }
 
   function confirmDelete() {
-    const ids = [...selection.selected];
-    const count = ids.length;
+    const ids = [...selection.selected]
+    const count = ids.length
     Alert.alert(t('delete.title', { count }), t('delete.message', { count }), [
       { text: t('common:actions.cancel'), style: 'cancel' },
       {
@@ -83,82 +84,91 @@ export function AllLinks({ onEdit, collectionId, tag, onAdd }: AllLinksProps) {
         style: 'destructive',
         onPress: async () => {
           try {
-            await deleteLinks(ids);
-            selection.clear();
+            await deleteLinks(ids)
+            selection.clear()
           } catch {
-            Alert.alert(t('delete.failed', { count }));
+            Alert.alert(t('delete.failed', { count }))
           }
         },
       },
-    ]);
+    ])
   }
 
   const addButton =
-    onAdd && !selection.active ? (
+    onAdd && !selection.active ?
       <Fab
         icon="add_link"
         accessibilityLabel={t('actions.addLink')}
         onPress={onAdd}
         style={[
           styles.fab,
-          { bottom: insets.bottom + spacing.xl, right: spacing.xl + insets.right },
+          {
+            bottom: insets.bottom + spacing.xl,
+            right: spacing.xl + insets.right,
+          },
         ]}
       />
-    ) : null;
+    : null
 
   if (sorted.length === 0) {
     return (
       <View style={styles.screen}>
         <View style={styles.empty}>
           <Text color="textSecondary">
-            {collectionId !== undefined
-              ? t('emptyCollection')
-              : tag !== undefined
-                ? t('emptyTag')
-                : t('empty')}
+            {collectionId !== undefined ?
+              t('emptyCollection')
+            : tag !== undefined ?
+              t('emptyTag')
+            : t('empty')}
           </Text>
         </View>
         {addButton}
       </View>
-    );
+    )
   }
 
-  const allSelected = selection.count === sorted.length;
+  const allSelected = selection.count === sorted.length
 
   return (
     <View style={styles.screen}>
       <SelectionToolbar
         style={styles.toolbar}
         summary={
-          selection.active
-            ? t('common:selection.selectedCount', { count: selection.count })
-            : t('count', { count: sorted.length })
+          selection.active ?
+            t('common:selection.selectedCount', { count: selection.count })
+          : t('count', { count: sorted.length })
         }
         actions={
-          selection.active
-            ? [
-                {
-                  key: 'all',
-                  label: allSelected
-                    ? t('common:selection.selectNone')
-                    : t('common:selection.selectAll'),
-                  onPress: () => selection.selectAll(allSelected ? [] : sorted.map((l) => l.id)),
-                },
-                { key: 'cancel', label: t('common:actions.cancel'), onPress: selection.clear },
-              ]
-            : [
-                {
-                  key: 'select',
-                  label: t('common:selection.select'),
-                  onPress: () => selection.start(),
-                },
-              ]
+          selection.active ?
+            [
+              {
+                key: 'all',
+                label:
+                  allSelected ?
+                    t('common:selection.selectNone')
+                  : t('common:selection.selectAll'),
+                onPress: () =>
+                  selection.selectAll(allSelected ? [] : sorted.map(l => l.id)),
+              },
+              {
+                key: 'cancel',
+                label: t('common:actions.cancel'),
+                onPress: selection.clear,
+              },
+            ]
+          : [
+              {
+                key: 'select',
+                label: t('common:selection.select'),
+                onPress: () => selection.start(),
+              },
+            ]
         }
       />
 
       <FlatList
         data={sorted}
-        keyExtractor={(link) => link.id}
+        keyExtractor={link => link.id}
         renderItem={({ item }) => (
           <LinkCard
             link={item}
@@ -166,7 +176,7 @@ export function AllLinks({ onEdit, collectionId, tag, onAdd }: AllLinksProps) {
             selection={{
               active: selection.active,
               selected: selection.isSelected(item.id),
-              onToggle: (link) => selection.toggle(link.id),
+              onToggle: link => selection.toggle(link.id),
               onLongPress: longPressCard,
             }}
           />
@@ -185,7 +195,7 @@ export function AllLinks({ onEdit, collectionId, tag, onAdd }: AllLinksProps) {
         ]}
       />
 
-      {selection.active ? (
+      {selection.active ?
         <ActionBar style={{ paddingBottom: insets.bottom + spacing.lg }}>
           <Button
             variant="secondary"
@@ -203,24 +213,24 @@ export function AllLinks({ onEdit, collectionId, tag, onAdd }: AllLinksProps) {
             style={actionBarButtonStyle}
           />
         </ActionBar>
-      ) : null}
+      : null}
 
       {addButton}
 
-      {collectionPickerOpen ? (
+      {collectionPickerOpen ?
         <CollectionPicker
           visible
           initialSelected={[]}
           onClose={() => setCollectionPickerOpen(false)}
           onDone={addSelectionToCollections}
         />
-      ) : null}
+      : null}
     </View>
-  );
+  )
 }
 
 function Separator() {
-  return <View style={styles.separator} />;
+  return <View style={styles.separator} />
 }
 
 const styles = StyleSheet.create({
@@ -243,4 +253,4 @@ const styles = StyleSheet.create({
   separator: {
     height: spacing.md,
   },
-});
+})

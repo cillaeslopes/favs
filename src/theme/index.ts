@@ -7,7 +7,7 @@
  * - spacing.ts     spacing scale and corner radii
  * - navigation.ts  Expo Router / React Navigation theme derived from the above
  */
-export { palette } from './palette';
+export { palette } from './palette'
 export {
   COLLECTION_COLORS,
   collectionColors,
@@ -24,7 +24,12 @@ export {
   type CollectionColor,
   type ColorToken,
   type PlaceholderColor,
-} from './colors';
-export { FontFamily, fontAssets, typography, type TypographyVariant } from './typography';
-export { spacing, radius } from './spacing';
-export { navigationTheme } from './navigation';
+} from './colors'
+export {
+  FontFamily,
+  fontAssets,
+  typography,
+  type TypographyVariant,
+} from './typography'
+export { spacing, radius } from './spacing'
+export { navigationTheme } from './navigation'

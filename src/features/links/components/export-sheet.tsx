@@ -1,23 +1,23 @@
-import { useState, type ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
-import { Button, Icon, Sheet, Text } from '@/components/ui';
-import { CollectionIcon, useCollections } from '@/features/collections';
-import { colors, radius, spacing } from '@/theme';
+import { Button, Icon, Sheet, Text } from '@/components/ui'
+import { CollectionIcon, useCollections } from '@/features/collections'
+import { colors, radius, spacing } from '@/theme'
 
-import { useLinks } from '../hooks/use-links';
-import { getDomain } from '../services/get-domain';
-import { getRecentLinks } from '../services/get-recent-links';
+import { useLinks } from '../hooks/use-links'
+import { getDomain } from '../services/get-domain'
+import { getRecentLinks } from '../services/get-recent-links'
 
-const LIST_MAX_HEIGHT = 420;
+const LIST_MAX_HEIGHT = 420
 
 export type ExportSheetProps = {
-  visible: boolean;
-  onClose: () => void;
+  visible: boolean
+  onClose: () => void
   /** "Export": the selected link ids. The sheet closes itself first. */
-  onExport: (linkIds: ReadonlySet<string>) => void;
-};
+  onExport: (linkIds: ReadonlySet<string>) => void
+}
 
 /**
  * Sheet to choose what to export: "Select all", then the collections (checking one selects all
@@ -25,31 +25,36 @@ export type ExportSheetProps = {
  * Mount it when it opens so it starts with nothing selected.
  */
 export function ExportSheet({ visible, onClose, onExport }: ExportSheetProps) {
-  const { t } = useTranslation('home');
-  const { links } = useLinks();
-  const { collections } = useCollections();
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const sorted = getRecentLinks(links);
+  const { t } = useTranslation('home')
+  const { links } = useLinks()
+  const { collections } = useCollections()
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const sorted = getRecentLinks(links)
 
   const linksIn = (collectionId: string) =>
-    links.filter((link) => link.collectionIds?.includes(collectionId)).map(({ id }) => id);
-  const allSelected = links.length > 0 && links.every((link) => selected.has(link.id));
-  const withLinks = collections.filter((collection) => linksIn(collection.id).length > 0);
+    links
+      .filter(link => link.collectionIds?.includes(collectionId))
+      .map(({ id }) => id)
+  const allSelected =
+    links.length > 0 && links.every(link => selected.has(link.id))
+  const withLinks = collections.filter(
+    collection => linksIn(collection.id).length > 0
+  )
 
   function setMany(ids: readonly string[], on: boolean) {
-    setSelected((current) => {
-      const next = new Set(current);
+    setSelected(current => {
+      const next = new Set(current)
       for (const id of ids) {
-        if (on) next.add(id);
-        else next.delete(id);
+        if (on) next.add(id)
+        else next.delete(id)
       }
-      return next;
-    });
+      return next
+    })
   }
 
   function exportSelection() {
-    onClose();
-    onExport(selected);
+    onClose()
+    onExport(selected)
   }
 
   return (
@@ -57,7 +62,8 @@ export function ExportSheet({ visible, onClose, onExport }: ExportSheetProps) {
       visible={visible}
       onClose={onClose}
       title={t('transfer.export.title')}
-      closeLabel={t('transfer.export.close')}>
+      closeLabel={t('transfer.export.close')}
+    >
       <ScrollView style={styles.list}>
         <CheckRow
           label={t('transfer.export.selectAll')}
@@ -65,24 +71,27 @@ export function ExportSheet({ visible, onClose, onExport }: ExportSheetProps) {
           onPress={() =>
             setMany(
               links.map(({ id }) => id),
-              !allSelected,
+              !allSelected
             )
           }
         />
 
-        {withLinks.length > 0 ? (
+        {withLinks.length > 0 ?
           <>
             <Text
               variant="meta"
               color="textSecondary"
               accessibilityRole="header"
-              style={styles.heading}>
+              style={styles.heading}
+            >
               {t('transfer.export.collections')}
             </Text>
-            {withLinks.map((collection) => {
-              const ids = linksIn(collection.id);
-              const checked = ids.every((id) => selected.has(id));
-              const count = t('transfer.export.collectionCount', { count: ids.length });
+            {withLinks.map(collection => {
+              const ids = linksIn(collection.id)
+              const checked = ids.every(id => selected.has(id))
+              const count = t('transfer.export.collectionCount', {
+                count: ids.length,
+              })
               return (
                 <CheckRow
                   key={collection.id}
@@ -92,23 +101,28 @@ export function ExportSheet({ visible, onClose, onExport }: ExportSheetProps) {
                   checked={checked}
                   onPress={() => setMany(ids, !checked)}
                   leading={
-                    <CollectionIcon icon={collection.icon} color={collection.color} size={36} />
+                    <CollectionIcon
+                      icon={collection.icon}
+                      color={collection.color}
+                      size={36}
+                    />
                   }
                 />
-              );
+              )
             })}
           </>
-        ) : null}
+        : null}
 
         <Text
           variant="meta"
           color="textSecondary"
           accessibilityRole="header"
-          style={styles.heading}>
+          style={styles.heading}
+        >
           {t('transfer.export.links')}
         </Text>
-        {sorted.map((link) => {
-          const domain = getDomain(link.url);
+        {sorted.map(link => {
+          const domain = getDomain(link.url)
           return (
             <CheckRow
               key={link.id}
@@ -118,12 +132,16 @@ export function ExportSheet({ visible, onClose, onExport }: ExportSheetProps) {
               checked={selected.has(link.id)}
               onPress={() => setMany([link.id], !selected.has(link.id))}
             />
-          );
+          )
         })}
       </ScrollView>
 
       <View style={styles.footer}>
-        <Text variant="meta" color="textSecondary" accessibilityLiveRegion="polite">
+        <Text
+          variant="meta"
+          color="textSecondary"
+          accessibilityLiveRegion="polite"
+        >
           {t('transfer.export.selectedCount', { count: selected.size })}
         </Text>
         <Button
@@ -134,42 +152,50 @@ export function ExportSheet({ visible, onClose, onExport }: ExportSheetProps) {
         />
       </View>
     </Sheet>
-  );
+  )
 }
 
 type CheckRowProps = {
-  label: string;
-  detail?: string;
-  accessibilityLabel?: string;
-  checked: boolean;
-  onPress: () => void;
-  leading?: ReactNode;
-};
+  label: string
+  detail?: string
+  accessibilityLabel?: string
+  checked: boolean
+  onPress: () => void
+  leading?: ReactNode
+}
 
 /** A checklist row: optional leading visual, label (user content as-is), detail and a checkbox. */
-function CheckRow({ label, detail, accessibilityLabel, checked, onPress, leading }: CheckRowProps) {
+function CheckRow({
+  label,
+  detail,
+  accessibilityLabel,
+  checked,
+  onPress,
+  leading,
+}: CheckRowProps) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel={accessibilityLabel ?? label}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
       {leading}
       <View style={styles.text}>
         <Text numberOfLines={1}>{label}</Text>
-        {detail ? (
+        {detail ?
           <Text variant="meta" color="textSecondary" numberOfLines={1}>
             {detail}
           </Text>
-        ) : null}
+        : null}
       </View>
       <Icon
         name={checked ? 'check_box' : 'check_box_outline_blank'}
         color={checked ? 'primary' : 'textSecondary'}
       />
     </Pressable>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -198,4 +224,4 @@ const styles = StyleSheet.create({
   footer: {
     gap: spacing.md,
   },
-});
+})
