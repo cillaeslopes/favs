@@ -8,6 +8,7 @@ import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import enAbout from './locales/en/about.json';
+import enAccount from './locales/en/account.json';
 import enAddLink from './locales/en/add-link.json';
 import enBackup from './locales/en/backup.json';
 import enAllLinks from './locales/en/all-links.json';
@@ -16,6 +17,7 @@ import enTags from './locales/en/tags.json';
 import enCommon from './locales/en/common.json';
 import enHome from './locales/en/home.json';
 import ptBRAbout from './locales/pt-BR/about.json';
+import ptBRAccount from './locales/pt-BR/account.json';
 import ptBRAddLink from './locales/pt-BR/add-link.json';
 import ptBRBackup from './locales/pt-BR/backup.json';
 import ptBRAllLinks from './locales/pt-BR/all-links.json';
@@ -44,6 +46,7 @@ export const resources = {
     tags: enTags,
     about: enAbout,
     backup: enBackup,
+    account: enAccount,
   },
   'pt-BR': {
     common: ptBRCommon,
@@ -54,6 +57,7 @@ export const resources = {
     tags: ptBRTags,
     about: ptBRAbout,
     backup: ptBRBackup,
+    account: ptBRAccount,
   },
 } as const;
 

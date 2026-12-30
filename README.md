@@ -13,6 +13,15 @@ npm run android  # starts the dev server in Expo Go mode: scan the QR code with 
                  # (phone and Mac on the same Wi-Fi; if it cannot connect: npx expo start --go --tunnel)
 ```
 
+### Accounts (optional)
+
+Sign-in uses Firebase Authentication (email and password). Without a Firebase config the app
+works as before, without the Account tab. To turn it on, copy `.env.example` to `.env` and
+fill in the values of a Firebase web app (Firebase console → Project settings → Your apps), with
+the Email/Password provider enabled under Authentication → Sign-in method. Restart the dev server
+after editing `.env`. For EAS builds, set the same variables as EAS environment variables (see
+[docs/decisions/0011-firebase-auth.md](docs/decisions/0011-firebase-auth.md)).
+
 ## Scripts
 
 | Command             | What it does                                    |

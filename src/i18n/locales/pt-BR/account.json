@@ -1,0 +1,59 @@
+{
+  "unavailable": "Contas não estão disponíveis nesta versão do Favs.",
+  "loading": "Verificando sua conta…",
+  "signedIn": {
+    "title": "Você entrou",
+    "email": "Conectado como {{email}}",
+    "noEmail": "Conectado",
+    "localData": "Seus links e coleções continuam salvos só neste celular.",
+    "signOut": "Sair",
+    "signOutFailed": "Não foi possível sair. Tente de novo."
+  },
+  "form": {
+    "titleSignIn": "Entrar",
+    "titleSignUp": "Criar uma conta",
+    "intro": "A conta é opcional. Seus links e coleções continuam salvos neste celular de qualquer jeito.",
+    "email": "E-mail",
+    "password": "Senha",
+    "submitSignIn": "Entrar",
+    "submitSignUp": "Criar conta",
+    "switchToSignUp": "Não tem conta? Crie uma",
+    "switchToSignIn": "Já tem conta? Entre",
+    "forgotPassword": "Esqueceu a senha?",
+    "resetSent": "Se houver uma conta para {{email}}, enviamos um link para escolher uma nova senha."
+  },
+  "errors": {
+    "email": {
+      "required": "Digite seu e-mail.",
+      "invalid": "Isso não parece um endereço de e-mail."
+    },
+    "password": {
+      "required": "Digite sua senha.",
+      "tooShort_one": "Use pelo menos {{count, number}} caractere.",
+      "tooShort_many": "Use pelo menos {{count, number}} caracteres.",
+      "tooShort_other": "Use pelo menos {{count, number}} caracteres."
+    },
+    "request": {
+      "invalidEmail": "Isso não parece um endereço de e-mail.",
+      "invalidCredentials": "E-mail ou senha incorretos.",
+      "emailInUse": "Já existe uma conta com este e-mail. Entre com ela.",
+      "weakPassword": "Essa senha é fraca demais. Tente uma mais longa.",
+      "userDisabled": "Esta conta foi desativada.",
+      "tooManyRequests": "Muitas tentativas. Espere um pouco e tente de novo.",
+      "requiresRecentLogin": "Por segurança, saia e entre de novo, depois tente mais uma vez.",
+      "network": "Sem conexão. Verifique sua internet e tente de novo.",
+      "unavailable": "Contas não estão disponíveis nesta versão do Favs.",
+      "unknown": "Algo deu errado. Tente de novo."
+    }
+  },
+  "delete": {
+    "button": "Excluir conta",
+    "title": "Excluir sua conta",
+    "explanation": "Sua conta do Favs será excluída de vez e você sairá dela. Os links e coleções salvos neste celular continuam aqui.",
+    "password": "Senha",
+    "passwordRequired": "Digite sua senha para confirmar.",
+    "confirm": "Excluir minha conta",
+    "cancel": "Cancelar",
+    "done": "Sua conta foi excluída."
+  }
+}

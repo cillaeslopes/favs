@@ -1,0 +1,58 @@
+{
+  "unavailable": "Accounts aren't available in this version of Favs.",
+  "loading": "Checking your account…",
+  "signedIn": {
+    "title": "You're signed in",
+    "email": "Signed in as {{email}}",
+    "noEmail": "Signed in",
+    "localData": "Your links and collections are still saved only on this phone.",
+    "signOut": "Sign out",
+    "signOutFailed": "Couldn't sign out. Try again."
+  },
+  "form": {
+    "titleSignIn": "Sign in",
+    "titleSignUp": "Create an account",
+    "intro": "An account is optional. Your links and collections stay saved on this phone either way.",
+    "email": "Email",
+    "password": "Password",
+    "submitSignIn": "Sign in",
+    "submitSignUp": "Create account",
+    "switchToSignUp": "New here? Create an account",
+    "switchToSignIn": "Already have an account? Sign in",
+    "forgotPassword": "Forgot your password?",
+    "resetSent": "If there's an account for {{email}}, we've sent it a link to choose a new password."
+  },
+  "errors": {
+    "email": {
+      "required": "Enter your email.",
+      "invalid": "This doesn't look like an email address."
+    },
+    "password": {
+      "required": "Enter your password.",
+      "tooShort_one": "Use at least {{count, number}} character.",
+      "tooShort_other": "Use at least {{count, number}} characters."
+    },
+    "request": {
+      "invalidEmail": "This doesn't look like an email address.",
+      "invalidCredentials": "Wrong email or password.",
+      "emailInUse": "There's already an account with this email. Sign in instead.",
+      "weakPassword": "This password is too weak. Try a longer one.",
+      "userDisabled": "This account has been disabled.",
+      "tooManyRequests": "Too many attempts. Wait a little and try again.",
+      "requiresRecentLogin": "For your security, sign out and sign in again, then try once more.",
+      "network": "No connection. Check your internet and try again.",
+      "unavailable": "Accounts aren't available in this version of Favs.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
+  "delete": {
+    "button": "Delete account",
+    "title": "Delete your account",
+    "explanation": "Your Favs account will be deleted for good and you'll be signed out. Links and collections saved on this phone stay here.",
+    "password": "Password",
+    "passwordRequired": "Enter your password to confirm.",
+    "confirm": "Delete my account",
+    "cancel": "Cancel",
+    "done": "Your account was deleted."
+  }
+}

@@ -2,7 +2,8 @@
   "tabs": {
     "home": "Home",
     "collections": "Collections",
-    "tags": "Tags"
+    "tags": "Tags",
+    "account": "Account"
   },
   "screens": {
     "addLink": "Add link",

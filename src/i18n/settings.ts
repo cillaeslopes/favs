@@ -14,6 +14,7 @@ export const NAMESPACES = [
   'tags',
   'about',
   'backup',
+  'account',
 ] as const;
 export const DEFAULT_NAMESPACE = 'common';
 
