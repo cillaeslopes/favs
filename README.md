@@ -42,7 +42,7 @@ src/components/  shared UI primitives (components/ui)
 src/theme/       design tokens
 src/lib/         infrastructure and utilities
 src/hooks/       cross-cutting hooks
-__tests__/       route tests
+test/            route tests
 docs/decisions/  architecture decision records
 ```
 

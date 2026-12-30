@@ -50,7 +50,7 @@ src/
   lib/            # infrastructure and pure utils (storage, http, formatting)
   hooks/          # cross-cutting hooks (not tied to a feature)
   i18n/           # i18next setup, language detection/preference, translation JSON (locales/<lang>/<ns>.json)
-__tests__/        # tests for routes (tests must never live inside src/app/)
+test/             # tests for routes (tests must never live inside src/app/)
 ```
 
 Dependency rules (enforced by ESLint in `eslint.config.js`):
@@ -75,7 +75,7 @@ State and data:
 - Text: always use `Text` from `@/components/ui` with `variant` and `color` (a color token) props. Chilanka variants (`title`, `subtitle`, `body`) are for titles, calls to action and collection names. Kedebideri variants (`eyebrow`, `meta`, `label`) are for metadata, domains, counters and secondary info. Importing `Text` from `react-native` is a lint error. Fonts, including the Material Symbols icon font, are loaded with `useFonts` in `src/app/_layout.tsx` before the splash hides. Names, files and the type scale live in `src/theme/typography.ts`. Both fonts have a single weight: create hierarchy with size, not `fontWeight`. `TextInput` doesn't go through `Text`: set `fontFamily` from `typography` explicitly (see `SearchField`).
 - Icons: use `Icon` from `@/components/ui` (typed Material Symbols names). It wraps `expo-symbols`, which on Android is pure JS and works in Expo Go. Never pass a plain string name to `SymbolView` directly: it renders only on iOS. Icons are decorative: put the `accessibilityLabel` on the pressable around them. **Exception — collection icons** are Lucide, from its icon font (`lucide-static`, loaded with the app fonts), offered from the curated groups in `COLLECTION_ICON_GROUPS` (add an icon there and give it a name in every language), stored by Lucide name (`paw-print`) and only if offered (anything else loads as `folder`), drawn only through `CollectionIcon`/`CollectionGlyph` and looked up through `collections/icons.ts` (see `docs/decisions/0009-lucide-collection-icons.md`). Don't use Lucide anywhere else.
 - Images: render every image with `ImageWithFallback` from `@/components/ui`, with explicit dimensions, so a failed or missing image keeps the layout.
-- Tests: Jest + `@testing-library/react-native` 14 (no `react-test-renderer`, it's deprecated). Name files `*-test.ts(x)`, inside a `__tests__/` folder (Jest only finds tests there). `render` and `fireEvent` are async: always `await` them, or events leak into the next test. Mocks are cleared before each test (`clearMocks`), and the RN preset already mocks `Linking`. Screens that read safe-area insets need a `SafeAreaProvider` with `initialMetrics` in the test. Test behavior, not implementation. Prefer tests for services and hooks.
+- Tests: Jest + `@testing-library/react-native` 14 (no `react-test-renderer`, it's deprecated). Name files `*-test.ts(x)`, inside a `test/` folder next to the code they cover (Jest only finds tests there). `render` and `fireEvent` are async: always `await` them, or events leak into the next test. Mocks are cleared before each test (`clearMocks`), and the RN preset already mocks `Linking`. Screens that read safe-area insets need a `SafeAreaProvider` with `initialMetrics` in the test. Test behavior, not implementation. Prefer tests for services and hooks.
 - Keep changes small and focused; one concern per change.
 
 ## Internationalization

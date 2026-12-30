@@ -9,7 +9,7 @@ The project rules, commands, architecture and conventions are in AGENTS.md (shar
 ## Running a subset
 
 ```bash
-npx jest src/components/ui/__tests__/text-test.tsx   # one test file
+npx jest src/components/ui/test/text-test.tsx        # one test file
 npx jest -t "applies the given variant"              # tests whose name matches
 npx eslint src/theme                                 # lint a path (same config as npm run lint)
 npx expo export --platform android --output-dir <tmp> # bundle check without a device

@@ -79,7 +79,7 @@ module.exports = defineConfig([
     // UI text must come from translations — see src/i18n and AGENTS.md (Internationalization).
     // Catches literal text in JSX children; strings passed through props must use t() by convention.
     files: ['src/**/*.tsx'],
-    ignores: ['**/__tests__/**'],
+    ignores: ['**/test/**'],
     rules: {
       'react/jsx-no-literals': ['error', { noStrings: false }],
     },
