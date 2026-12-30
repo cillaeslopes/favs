@@ -186,7 +186,10 @@ export function useStoredLinks(): SavedLink[] | null {
   const [links, setLinks] = useState<SavedLink[] | null>(null);
 
   useEffect(() => {
-    loadLinks().then(setLinks);
+    async function load() {
+      setLinks(await loadLinks());
+    }
+    load();
   }, []);
 
   return links;

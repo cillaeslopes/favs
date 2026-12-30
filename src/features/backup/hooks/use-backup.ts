@@ -29,13 +29,18 @@ export function useBackup() {
 
   useEffect(() => {
     let active = true;
-    loadBackupSettings()
-      .catch(() => DEFAULT_BACKUP_SETTINGS)
-      .then((stored) => {
-        if (!active) return;
-        setSettings(stored);
-        setLoaded(true);
-      });
+    async function load() {
+      let stored = DEFAULT_BACKUP_SETTINGS;
+      try {
+        stored = await loadBackupSettings();
+      } catch {
+        // Keep the defaults.
+      }
+      if (!active) return;
+      setSettings(stored);
+      setLoaded(true);
+    }
+    load();
     return () => {
       active = false;
     };
@@ -69,8 +74,11 @@ export function useBackup() {
       await exportAllLinks(exportFileName(now, 'favs-backup'), t('shareTitle'));
       const next = { ...settings, lastBackupAt: now.toISOString() };
       setSettings(next);
-      // The backup is made even if remembering its date fails.
-      await saveBackupSettings(next).catch(() => undefined);
+      try {
+        await saveBackupSettings(next);
+      } catch {
+        // The backup is made even if remembering its date fails.
+      }
       return true;
     } catch {
       return false;

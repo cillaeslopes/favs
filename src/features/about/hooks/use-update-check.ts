@@ -20,16 +20,17 @@ export function useUpdateCheck(): { installed: AppVersion; check: UpdateCheck } 
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchLatestVersion(controller.signal).then(
-      (latest) => {
+    async function checkForUpdate() {
+      try {
+        const latest = await fetchLatestVersion(controller.signal);
         if (controller.signal.aborted) return;
         const status = getUpdateStatus(installed, latest);
         setCheck(status === 'latest' ? { state: 'latest' } : { state: status, latest });
-      },
-      () => {
+      } catch {
         if (!controller.signal.aborted) setCheck({ state: 'latest' });
-      },
-    );
+      }
+    }
+    checkForUpdate();
     return () => controller.abort();
   }, [installed]);
 

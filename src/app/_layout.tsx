@@ -22,7 +22,15 @@ function useLanguageReady() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    loadLanguagePreference().finally(() => setReady(true));
+    async function load() {
+      try {
+        await loadLanguagePreference();
+      } catch {
+        // Start in the current language rather than stay on the splash screen.
+      }
+      setReady(true);
+    }
+    load();
 
     // Android doesn't restart the app when the device language changes: re-check on foreground.
     const subscription = AppState.addEventListener('change', (state) => {

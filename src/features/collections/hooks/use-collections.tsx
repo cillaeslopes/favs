@@ -208,7 +208,10 @@ export function useStoredCollections(): StoredCollections | null {
   const [data, setData] = useState<StoredCollections | null>(null);
 
   useEffect(() => {
-    loadCollections().then(setData);
+    async function load() {
+      setData(await loadCollections());
+    }
+    load();
   }, []);
 
   return data;

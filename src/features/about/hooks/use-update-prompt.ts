@@ -19,7 +19,7 @@ export function useUpdatePrompt(ready: boolean) {
     if (!ready || checked.current) return;
     checked.current = true;
 
-    async function check() {
+    async function promptIfOutdated() {
       const installed = getInstalledVersion();
       if (installed.build === null) return;
       const latest = await fetchLatestVersion();
@@ -30,14 +30,24 @@ export function useUpdatePrompt(ready: boolean) {
         { text: t('prompt.later'), style: 'cancel' },
         {
           text: t('download'),
-          onPress: () => {
-            Linking.openURL(latest.url).catch(() => Alert.alert(t('downloadFailed')));
+          onPress: async () => {
+            try {
+              await Linking.openURL(latest.url);
+            } catch {
+              Alert.alert(t('downloadFailed'));
+            }
           },
         },
       ]);
     }
 
-    // A failed check isn't worth interrupting for: the About page can check again.
-    check().catch(() => undefined);
+    async function check() {
+      try {
+        await promptIfOutdated();
+      } catch {
+        // A failed check isn't worth interrupting for: the About page can check again.
+      }
+    }
+    check();
   }, [ready, t]);
 }
