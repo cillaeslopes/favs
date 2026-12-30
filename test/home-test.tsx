@@ -53,8 +53,6 @@ describe('<HomeScreen />', () => {
     expect(screen.getByText('Keep the good stuff.')).toBeTruthy()
     expect(screen.getByPlaceholderText('Search your saved links')).toBeTruthy()
     expect(screen.getByText('Recently saved')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Export' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Import' })).toBeTruthy()
     // Collections live in their own tab.
     expect(screen.queryByText('Collections')).toBeNull()
     expect(screen.queryByLabelText(/^Recipes to try/)).toBeNull()
@@ -116,15 +114,6 @@ describe('<HomeScreen />', () => {
 
     expect(push).toHaveBeenNthCalledWith(1, '/about')
     expect(push).toHaveBeenNthCalledWith(2, '/about')
-  })
-
-  it('opens the backup settings from the button at the bottom', async () => {
-    const push = jest.spyOn(router, 'push').mockImplementation(() => {})
-    await renderHome()
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Backup' }))
-
-    expect(push).toHaveBeenCalledWith('/backup')
   })
 
   it('opens all links from "See all" in Recently saved', async () => {

@@ -37,8 +37,6 @@ type CollectionsContextValue = {
    * collections; see `removeFromCollections` in the links feature).
    */
   deleteCollections: (ids: readonly string[]) => Promise<void>
-  /** Reads the collections and groups again (e.g. an import created some). */
-  reloadCollections: () => Promise<void>
   /** Puts these collections in a group (undefined = no group). */
   moveToGroup: (
     ids: readonly string[],
@@ -146,11 +144,6 @@ export function CollectionsProvider({
     }))
   }
 
-  async function reloadCollections() {
-    const data = await api.fetchCollections()
-    update(() => data)
-  }
-
   async function moveToGroup(
     ids: readonly string[],
     groupId: string | undefined
@@ -190,7 +183,6 @@ export function CollectionsProvider({
         updateCollection,
         addGroup,
         deleteCollections,
-        reloadCollections,
         moveToGroup,
         whenNextCreated,
         cancelWhenNextCreated,

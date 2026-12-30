@@ -161,7 +161,7 @@ export const DEFAULT_COLLECTION_COLOR: CollectionColor = 'purple'
 
 /**
  * Colors collections had before the current set, and the current color each became (the closest
- * in hue). Saved collections and older `.fav` exports still use them. Never remove an entry.
+ * in hue). Saved collections may still use them. Never remove an entry.
  */
 const LEGACY_COLLECTION_COLORS: Readonly<Record<string, CollectionColor>> = {
   deepPurple: 'purple',
@@ -186,7 +186,7 @@ export function isCollectionColor(value: unknown): value is CollectionColor {
 }
 
 /**
- * A stored or imported color as a current one: current names as they are, older ones through
+ * A stored color as a current one: current names as they are, older ones through
  * `LEGACY_COLLECTION_COLORS`. Null for anything else (the caller falls back to the default).
  */
 export function toCollectionColor(value: unknown): CollectionColor | null {

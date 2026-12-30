@@ -1,6 +1,6 @@
 # 0006 — Exporting and importing links
 
-- **Status:** accepted
+- **Status:** superseded by 0014
 - **Date:** 2026-11-27
 
 ## Context

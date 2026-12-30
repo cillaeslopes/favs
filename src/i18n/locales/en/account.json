@@ -48,7 +48,7 @@
   "delete": {
     "button": "Delete account",
     "title": "Delete your account",
-    "explanation": "Your Favs account will be deleted for good, with all its links and collections. To keep a copy, make a backup first.",
+    "explanation": "Your Favs account will be deleted for good, with all its links and collections.",
     "password": "Password",
     "passwordRequired": "Enter your password to confirm.",
     "confirm": "Delete my account",

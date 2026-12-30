@@ -1,4 +1,4 @@
-import { normalizeUrl, resolveUrl } from '../services/normalize-url'
+import { normalizeUrl, resolveUrl, urlKey } from '../services/normalize-url'
 
 describe('normalizeUrl', () => {
   it.each([
@@ -54,4 +54,15 @@ describe('resolveUrl', () => {
       expect(resolveUrl(reference, base)).toBeNull()
     }
   )
+})
+
+describe('urlKey', () => {
+  it('ignores the case of the host and a trailing slash, not the path', () => {
+    expect(urlKey('https://EXAMPLE.com/bread/')).toBe(
+      urlKey('https://example.com/bread')
+    )
+    expect(urlKey('https://example.com/Bread')).not.toBe(
+      urlKey('https://example.com/bread')
+    )
+  })
 })

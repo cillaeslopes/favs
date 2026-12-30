@@ -128,8 +128,6 @@ function handle(method: string, path: string, body: Body): unknown {
         ]
       }
       return {}
-    case 'POST /links/import':
-      return importLinks(body as unknown as ImportEntry[])
     case 'POST /collections': {
       rejectTakenName(body.name)
       const collection = create(body)
@@ -151,31 +149,6 @@ function handle(method: string, path: string, body: Body): unknown {
       return {}
   }
   throw new Error(`The fake API has no ${method} ${path}`)
-}
-
-type ImportEntry = {
-  url: string
-  title: string
-  tags: string[]
-  collections?: { name: string; [field: string]: unknown }[]
-}
-
-function importLinks(entries: ImportEntry[]) {
-  const fresh = entries.filter(
-    ({ url }) => !data.links.some(link => link.url === url)
-  )
-  for (const { collections = [], ...entry } of fresh) {
-    const collectionIds = collections.map(({ group: _group, ...spec }) => {
-      const existing = findByName(data.collections, spec.name)
-      const collection = existing ?? create(spec)
-      if (!existing) {
-        data.collections.push(collection)
-      }
-      return collection.id
-    })
-    data.links.unshift(create({ ...entry, collectionIds }) as FakeLink)
-  }
-  return { imported: fresh.length, skipped: entries.length - fresh.length }
 }
 
 function create(fields: Record<string, unknown>): Item {

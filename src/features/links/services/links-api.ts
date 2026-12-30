@@ -2,12 +2,9 @@ import { apiRequest } from '@/lib/api'
 import { toPlaceholderColor } from '@/theme'
 
 import type { NewLink, SavedLink } from '../types'
-import type { ImportedLink } from './links-transfer'
 
 /** The API's limit. */
 export const TITLE_MAX_LENGTH = 1000
-/** Entries sent per request when importing, to stay well under the API's size limit. */
-const IMPORT_BATCH = 1000
 
 /** A link as the API returns it. */
 export type ApiLink = {
@@ -81,29 +78,6 @@ export async function deleteLinks(ids: readonly string[]): Promise<void> {
 /** Takes these tags off every link, in any case. */
 export async function deleteTags(tags: readonly string[]): Promise<void> {
   await apiRequest('POST', '/tags/delete', { tags })
-}
-
-export type ImportResult = {
-  imported: number
-  /** Entries whose URL was already saved, or repeated in the file. */
-  skipped: number
-}
-
-/** Adds these links, creating the collections and groups they need. */
-export async function importLinks(
-  entries: readonly ImportedLink[]
-): Promise<ImportResult> {
-  const total: ImportResult = { imported: 0, skipped: 0 }
-  for (let start = 0; start < entries.length; start += IMPORT_BATCH) {
-    const result = await apiRequest<ImportResult>(
-      'POST',
-      '/links/import',
-      entries.slice(start, start + IMPORT_BATCH)
-    )
-    total.imported += result.imported
-    total.skipped += result.skipped
-  }
-  return total
 }
 
 function toBody({ title, imageUrl, ...draft }: NewLink) {

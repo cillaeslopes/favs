@@ -9,7 +9,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { useUpdatePrompt } from '@/features/about'
 import { AuthProvider } from '@/features/auth'
-import { useBackupReminderResponse } from '@/features/backup'
 import { LibraryGate } from '@/features/library'
 import { loadLanguagePreference, syncWithDeviceLanguage } from '@/i18n'
 import { fontAssets, navigationTheme } from '@/theme'
@@ -77,8 +76,6 @@ export default function RootLayout() {
 /** The app's screens, once there's an account and its data. */
 function AppNavigator() {
   const { t } = useTranslation()
-  // Here because it navigates, which needs the navigator below.
-  useBackupReminderResponse(true)
 
   return (
     <Stack>
@@ -103,7 +100,6 @@ function AppNavigator() {
       <Stack.Screen name="collection/[id]" options={{ title: '' }} />
       <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
       <Stack.Screen name="about" options={{ title: t('screens.about') }} />
-      <Stack.Screen name="backup" options={{ title: t('screens.backup') }} />
     </Stack>
   )
 }

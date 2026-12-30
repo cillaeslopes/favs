@@ -32,6 +32,14 @@ export function normalizeUrl(input: string): string | null {
   return WEB_URL.test(candidate) ? candidate : null
 }
 
+/** Same link: compared by URL, ignoring the case of the scheme and host and a trailing slash. */
+export function urlKey(url: string): string {
+  const normalized = normalizeUrl(url) ?? url
+  return normalized
+    .replace(/^([a-z][a-z\d+.-]*:\/\/[^/?#]+)/i, origin => origin.toLowerCase())
+    .replace(/\/$/, '')
+}
+
 /**
  * Resolves `reference` (absolute, protocol-relative, root-relative or relative) against the
  * absolute http(s) `base`. Returns null for non-web references such as `data:` or `javascript:`.

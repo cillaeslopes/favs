@@ -1,8 +1,6 @@
 import { createContext, use, useState, type ReactNode } from 'react'
 
 import * as api from '../services/links-api'
-import type { ImportResult } from '../services/links-api'
-import type { ImportedLink } from '../services/links-transfer'
 import { tagKey } from '../services/tags'
 import type { NewLink, SavedLink } from '../types'
 
@@ -26,11 +24,6 @@ type LinksContextValue = {
   deleteLink: (id: string) => Promise<void>
   /** Deletes several links in one request. */
   deleteLinks: (ids: readonly string[]) => Promise<void>
-  /**
-   * Adds the links of an import file, with their collections: reload those afterwards (see
-   * `reloadCollections`). Links whose URL is already saved are skipped.
-   */
-  importLinks: (entries: readonly ImportedLink[]) => Promise<ImportResult>
   /** Removes these tags (case ignored, see `tagKey`) from every link. */
   deleteTags: (tags: readonly string[]) => Promise<void>
   /**
@@ -104,12 +97,6 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
     setLinks(current => current.filter(link => !deleted.has(link.id)))
   }
 
-  async function importLinks(entries: readonly ImportedLink[]) {
-    const result = await api.importLinks(entries)
-    setLinks(await api.fetchLinks())
-    return result
-  }
-
   async function deleteTags(tags: readonly string[]) {
     await api.deleteTags(tags)
     const deleted = new Set(tags.map(tagKey))
@@ -146,7 +133,6 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
         addToCollections,
         deleteLink: id => deleteLinks([id]),
         deleteLinks,
-        importLinks,
         deleteTags,
         removeFromCollections,
       }}

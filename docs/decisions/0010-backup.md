@@ -1,6 +1,6 @@
 # 0010 — Backups: reminder and share sheet (no automatic Google Drive upload yet)
 
-- **Status:** accepted
+- **Status:** superseded by 0014
 - **Date:** 2026-11-30
 
 ## Context

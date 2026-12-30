@@ -49,7 +49,7 @@
   "delete": {
     "button": "Excluir conta",
     "title": "Excluir sua conta",
-    "explanation": "Sua conta do Favs será excluída de vez, com todos os links e coleções. Para guardar uma cópia, faça um backup antes.",
+    "explanation": "Sua conta do Favs será excluída de vez, com todos os links e coleções.",
     "password": "Senha",
     "passwordRequired": "Digite sua senha para confirmar.",
     "confirm": "Excluir minha conta",

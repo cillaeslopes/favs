@@ -18,8 +18,8 @@ type LucideIconName = keyof typeof iconTags
  * A new group needs a title in every language too: `iconGroups.<id>`. The first group is the
  * form's row under the search (`MAIN_COLLECTION_ICONS`).
  *
- * Removing an icon is safe: collections that use it get the folder icon when they're loaded or
- * imported (see `toCollectionIcon`), and drawing an unknown icon draws a folder too.
+ * Removing an icon is safe: collections that use it get the folder icon when they're loaded
+ * (see `toCollectionIcon`), and drawing an unknown icon draws a folder too.
  */
 export const COLLECTION_ICON_GROUPS = [
   {
@@ -666,7 +666,7 @@ export const DEFAULT_COLLECTION_ICON = 'folder' satisfies CollectionIconName
 
 /**
  * Icons collections stored before Lucide (Material Symbols names), and the Lucide icon each
- * became. Saved collections and older `.fav` exports still use them: `toCollectionIcon` reads
+ * became. Saved collections may still use them: `toCollectionIcon` reads
  * them through this table, and gives the folder when the Lucide icon isn't offered anymore.
  * Never remove an entry.
  */
@@ -760,7 +760,7 @@ function toLucideName(value: string): string | undefined {
 }
 
 /**
- * A stored or imported icon as one collections can have now, or null if it isn't available (the
+ * A stored icon as one collections can have now, or null if it isn't available (the
  * caller falls back to `DEFAULT_COLLECTION_ICON`). Accepts current names, and older ones: Lucide
  * aliases of renamed icons, component-style names (`PawPrint`) and pre-Lucide Material names.
  * An icon that's no longer offered, under any name, gives null: removing icons from the groups

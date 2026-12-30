@@ -5,7 +5,6 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import {
-  Button,
   FAB_SIZE,
   Fab,
   ImageWithFallback,
@@ -18,7 +17,6 @@ import {
   getRecentLinks,
   LinkCard,
   LinkSearchResults,
-  LinkTransferActions,
   useLinks,
 } from '@/features/links'
 import { colors, radius, spacing } from '@/theme'
@@ -87,8 +85,6 @@ export default function HomeScreen() {
             autoCorrect={false}
           />
 
-          <LinkTransferActions />
-
           {/* While searching, the results take the place of the recent links. */}
           {searching ?
             <LinkSearchResults query={query} onEdit={editLink} />
@@ -114,14 +110,6 @@ export default function HomeScreen() {
               : <Text color="textSecondary">{t('recent.empty')}</Text>}
             </View>
           }
-
-          <Button
-            variant="secondary"
-            icon="cloud_upload"
-            label={t('backup.button')}
-            accessibilityHint={t('backup.hint')}
-            onPress={() => router.push('/backup')}
-          />
 
           <VersionFooter onPress={() => router.push('/about')} />
         </View>

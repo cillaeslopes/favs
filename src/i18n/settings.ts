@@ -13,7 +13,6 @@ export const NAMESPACES = [
   'collections',
   'tags',
   'about',
-  'backup',
   'account',
   'library',
 ] as const
