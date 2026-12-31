@@ -19,7 +19,7 @@ in the user's account, so changing phones only takes signing in.
 ## Consequences
 
 - Users can't get a copy of their links as a file, nor open the `.fav` files they already have.
-  The share button of a collection still sends its links as text.
+  The share button of a collection still sends its links as text (a link since 0015).
 - Reminders scheduled by older versions stop once the app is updated: the code that shows them is
   no longer in it. In Expo Go they continue, because Expo Go includes that code.
 - `POST /links/import` in `favs-api` is no longer used by the app.

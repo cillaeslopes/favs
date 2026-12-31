@@ -6,14 +6,37 @@
 
 type Item = { id: string; [field: string]: unknown }
 type FakeLink = Item & { tags: string[]; collectionIds: string[]; url: string }
+type FakeShare = {
+  token: string
+  type: 'collection' | 'group'
+  targetId: string
+}
+/** Someone else's: what the API answers for its link. */
+type ForeignShare = {
+  type: 'collection' | 'group'
+  name: string
+  collections: Item[]
+  links: FakeLink[]
+}
 type Data = {
+  shares: FakeShare[]
+  /** By token. */
+  foreign: Record<string, ForeignShare>
+  savedTokens: string[]
   links: FakeLink[]
   collections: Item[]
   groups: Item[]
 }
 type SeedLink = { id: string; tags: string[]; url: string }
 
-let data: Data = { links: [], collections: [], groups: [] }
+let data: Data = {
+  shares: [],
+  foreign: {},
+  savedTokens: [],
+  links: [],
+  collections: [],
+  groups: [],
+}
 let created = 0
 
 export class ApiError extends Error {
@@ -24,6 +47,8 @@ export class ApiError extends Error {
 }
 
 export const isApiConfigured = jest.fn(() => true)
+
+export const apiUrl = (path: string) => `https://api.example.com${path}`
 
 export const apiRequest = jest.fn(
   async (method: string, path: string, body?: unknown): Promise<unknown> => {
@@ -39,9 +64,15 @@ export function seedApi(
     links?: readonly SeedLink[]
     collections?: readonly { id: string }[]
     groups?: readonly { id: string }[]
+    /** What others share, by token. */
+    foreign?: Record<string, object>
+    savedTokens?: readonly string[]
   } = {}
 ): void {
   data = {
+    shares: [],
+    foreign: copy(seed.foreign ?? {}) as Record<string, ForeignShare>,
+    savedTokens: [...(seed.savedTokens ?? [])],
     links: (seed.links ?? []).map(link => ({
       collectionIds: [],
       ...copy(link),
@@ -69,6 +100,11 @@ export function savedCollections() {
   return copy({ collections: data.collections, groups: data.groups })
 }
 
+/** What the API shares for the user, and the tokens they saved. */
+export function savedShares() {
+  return copy({ mine: data.shares, savedTokens: data.savedTokens })
+}
+
 type Body = {
   [field: string]: unknown
   ids: string[]
@@ -79,6 +115,9 @@ type Body = {
 
 function handle(method: string, path: string, body: Body): unknown {
   const [, resource, action] = path.split('/')
+  if (resource === 'shares') {
+    return handleShares(method, path, body)
+  }
   const isListed = ({ id }: Item) => body.ids.includes(id)
 
   switch (`${method} /${resource}`) {
@@ -149,6 +188,80 @@ function handle(method: string, path: string, body: Body): unknown {
       return {}
   }
   throw new Error(`The fake API has no ${method} ${path}`)
+}
+
+function handleShares(method: string, path: string, body: Body): unknown {
+  const [, , token = '', action = ''] = path.split('/')
+  if (!token) {
+    if (method === 'GET') {
+      return { mine: data.shares, saved: data.savedTokens.map(summary) }
+    }
+    const { type, targetId } = body as unknown as FakeShare
+    const existing = data.shares.find(
+      share => share.type === type && share.targetId === targetId
+    )
+    const share = existing ?? { token: `token-${targetId}`, type, targetId }
+    data.shares = [...data.shares.filter(item => item !== existing), share]
+    return share
+  }
+
+  const own = data.shares.find(share => share.token === token)
+  if (method === 'DELETE') {
+    if (action === 'save') {
+      data.savedTokens = data.savedTokens.filter(item => item !== token)
+    } else {
+      data.shares = data.shares.filter(share => share !== own)
+    }
+    return undefined
+  }
+  if (own && !action) {
+    const { type, targetId } = own
+    return { type, name: '', ownedId: targetId, collections: [], links: [] }
+  }
+  const content = data.foreign[token]
+  if (!content) {
+    throw new ApiError(404)
+  }
+  switch (action) {
+    case 'save':
+      data.savedTokens.push(token)
+      return summary(token)
+    case 'copy':
+      return copyForeign(content)
+    default:
+      return content
+  }
+}
+
+function summary(token: string) {
+  const { type, name, links } = data.foreign[token]
+  const savedAt = '2026-12-30T12:00:00Z'
+  return { token, type, name, linkCount: links.length, savedAt }
+}
+
+function copyForeign({ type, name, collections, links }: ForeignShare) {
+  const group = type === 'group' ? create({ name }) : undefined
+  const ids = new Map<string, string>()
+  const copied = collections.map(({ id, ...fields }) => {
+    const collection = create({ ...fields, groupId: group?.id ?? null })
+    ids.set(id, collection.id)
+    return collection
+  })
+  const copiedLinks = links.map(
+    ({ id: _id, ...fields }) =>
+      create({
+        ...fields,
+        collectionIds: fields.collectionIds.map(id => ids.get(id)),
+      }) as FakeLink
+  )
+  data.collections.push(...copied)
+  data.links.unshift(...copiedLinks)
+  data.groups.push(...(group ? [group] : []))
+  return {
+    collections: copied,
+    links: copiedLinks,
+    ...(group ? { group } : {}),
+  }
 }
 
 function create(fields: Record<string, unknown>): Item {

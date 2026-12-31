@@ -10,6 +10,7 @@ import {
   mockGroups,
 } from '@/features/collections'
 import { LinksProvider, type SavedLink } from '@/features/links'
+import { SharesProvider } from '@/features/shares'
 import { i18n } from '@/i18n'
 
 const metrics = {
@@ -42,7 +43,9 @@ function Layout() {
         initialData={{ collections: mockCollections, groups: mockGroups }}
       >
         <LinksProvider initialLinks={links}>
-          <Stack />
+          <SharesProvider initialData={{ mine: [], saved: [] }}>
+            <Stack />
+          </SharesProvider>
         </LinksProvider>
       </CollectionsProvider>
     </SafeAreaProvider>

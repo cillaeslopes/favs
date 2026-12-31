@@ -12,7 +12,11 @@ export {
   useGroup,
 } from './hooks/use-collections'
 export { mockCollections, mockGroups } from './mock-data'
-export { fetchCollections } from './services/collections-api'
+export {
+  fetchCollections,
+  toCollection,
+  type ApiCollection,
+} from './services/collections-api'
 export {
   clearLocalCollections,
   loadLocalCollections,

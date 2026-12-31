@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CollectionsOverview } from '@/features/collections'
 import { countLinksByCollection, useLinks } from '@/features/links'
+import { SavedShares } from '@/features/shares'
 
 export default function CollectionsScreen() {
   const { t } = useTranslation()
@@ -21,6 +22,12 @@ export default function CollectionsScreen() {
       onCreate={() => router.push('/new-collection')}
       // Links know their collections: take them out of the deleted ones.
       onDeleted={removeFromCollections}
-    />
+    >
+      <SavedShares
+        onOpen={token =>
+          router.push({ pathname: '/s/[token]', params: { token } })
+        }
+      />
+    </CollectionsOverview>
   )
 }

@@ -11,7 +11,8 @@
     "editLink": "Edit link",
     "newCollection": "New collection",
     "editCollection": "Edit collection",
-    "about": "About Favs"
+    "about": "About Favs",
+    "shared": "Shared with me"
   },
   "actions": {
     "seeAll": "See all",
@@ -36,9 +37,7 @@
     "selectedCount_other": "{{count, number}} selected"
   },
   "collection": {
-    "edit": "Edit collection",
-    "share": "Share collection",
-    "shareFailed": "Couldn't share the collection. Try again."
+    "edit": "Edit collection"
   },
   "groupNotFound": "This group no longer exists."
 }

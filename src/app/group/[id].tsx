@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native'
 import { Text } from '@/components/ui'
 import { useGroup } from '@/features/collections'
 import { AllLinks } from '@/features/links'
+import { ShareButton } from '@/features/shares'
 import { spacing } from '@/theme'
 
 export default function GroupScreen() {
@@ -24,7 +25,16 @@ export default function GroupScreen() {
   return (
     <>
       {/* The group's name (user content) is the screen title. */}
-      <Stack.Screen options={{ title: group.name }} />
+      <Stack.Screen
+        options={{
+          title: group.name,
+          headerRight: () => (
+            <ShareButton
+              target={{ type: 'group', id: group.id, name: group.name }}
+            />
+          ),
+        }}
+      />
       <AllLinks
         groupId={group.id}
         onEdit={link =>

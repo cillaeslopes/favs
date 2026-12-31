@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -38,6 +38,8 @@ export type CollectionsOverviewProps = {
    * collections, so the screen wires this).
    */
   onDeleted?: (collectionIds: string[]) => void
+  /** Shown after the collections, e.g. what others shared. Hidden while selecting. */
+  children?: ReactNode
 }
 
 /**
@@ -53,6 +55,7 @@ export function CollectionsOverview({
   onOpenGroup,
   onCreate,
   onDeleted,
+  children,
 }: CollectionsOverviewProps) {
   const { t } = useTranslation(['collections', 'common'])
   const insets = useSafeAreaInsets()
@@ -70,6 +73,7 @@ export function CollectionsOverview({
           <Text color="textSecondary">{t('list.empty')}</Text>
           <Button icon="add" label={t('list.create')} onPress={onCreate} />
         </View>
+        {children}
       </TabPage>
     )
   }
@@ -232,6 +236,7 @@ export function CollectionsOverview({
               </View>
             </View>
           ))}
+          {selection.active ? null : children}
         </View>
       </View>
 
@@ -291,6 +296,7 @@ function SectionTitle({ group, onOpen }: SectionTitleProps) {
 
 const styles = StyleSheet.create({
   empty: {
+    marginBottom: spacing.xl,
     gap: spacing.lg,
     alignItems: 'flex-start',
   },

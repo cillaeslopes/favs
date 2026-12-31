@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { fetchCollections, type CollectionsData } from '@/features/collections'
 import { fetchLinks, type SavedLink } from '@/features/links'
+import { fetchShares, type SharesData } from '@/features/shares'
 import { ApiError } from '@/lib/api'
 
 import { uploadLocalData } from '../services/upload-local-data'
@@ -11,7 +12,12 @@ export type LibraryData =
   | { status: 'loading'; uploading: boolean }
   /** `offline`: there was no answer, as opposed to an error from the API. */
   | { status: 'failed'; offline: boolean }
-  | { status: 'ready'; links: SavedLink[]; collections: CollectionsData }
+  | {
+      status: 'ready'
+      links: SavedLink[]
+      collections: CollectionsData
+      shares: SharesData
+    }
 
 export type UseLibraryDataOptions = {
   uid: string
@@ -47,11 +53,12 @@ export function useLibraryData({ uid, onNotUploaded }: UseLibraryDataOptions) {
       if (refused > 0) {
         onNotUploaded(refused)
       }
-      const [links, collections] = await Promise.all([
+      const [links, collections, shares] = await Promise.all([
         fetchLinks(),
         fetchCollections(),
+        fetchShares(),
       ])
-      next = { status: 'ready', links, collections }
+      next = { status: 'ready', links, collections, shares }
     } catch (error) {
       next = {
         status: 'failed',

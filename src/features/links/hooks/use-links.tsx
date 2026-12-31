@@ -21,6 +21,8 @@ type LinksContextValue = {
     ids: readonly string[],
     collectionIds: readonly string[]
   ) => Promise<void>
+  /** Shows what a copy of someone else's share just created. Only in the app: the API has it. */
+  addCopiedLinks: (copied: readonly SavedLink[]) => void
   deleteLink: (id: string) => Promise<void>
   /** Deletes several links in one request. */
   deleteLinks: (ids: readonly string[]) => Promise<void>
@@ -91,6 +93,10 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
     )
   }
 
+  function addCopiedLinks(copied: readonly SavedLink[]) {
+    setLinks(current => [...copied, ...current])
+  }
+
   async function deleteLinks(ids: readonly string[]) {
     await api.deleteLinks(ids)
     const deleted = new Set(ids)
@@ -131,6 +137,7 @@ export function LinksProvider({ children, initialLinks }: LinksProviderProps) {
         updateLink,
         setLinkCollections,
         addToCollections,
+        addCopiedLinks,
         deleteLink: id => deleteLinks([id]),
         deleteLinks,
         deleteTags,

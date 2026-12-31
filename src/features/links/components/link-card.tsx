@@ -12,6 +12,7 @@ import {
   Menu,
   Text,
   type MenuAnchor,
+  type MenuItem,
 } from '@/components/ui'
 import { CollectionPicker } from '@/features/collections'
 import { colors, radius, spacing } from '@/theme'
@@ -34,8 +35,11 @@ const PREVIEW_SIZE = 88
 
 export type LinkCardProps = {
   link: SavedLink
-  /** "Edit" in the actions menu, or swiping the card left. Navigation is up to the screen. */
-  onEdit: (link: SavedLink) => void
+  /**
+   * "Edit" in the actions menu, or swiping the card left. Navigation is up to the screen.
+   * Without it the card is read-only (e.g. someone else's link): it opens and copies, nothing more.
+   */
+  onEdit?: (link: SavedLink) => void
   /** Optional multi-selection, for lists that support it. */
   selection?: LinkCardSelection
 }
@@ -75,6 +79,7 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
   })
   const tags = link.tags.slice(0, MAX_TAGS)
   const selecting = selection?.active ?? false
+  const readOnly = onEdit === undefined
   const swipeable = useRef<SwipeableMethods>(null)
   const selected = selecting && (selection?.selected ?? false)
 
@@ -121,16 +126,23 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
     if (direction === SwipeDirection.RIGHT) {
       confirmDelete(slideBack)
     } else {
-      onEdit(link)
+      onEdit?.(link)
       // Back from editing, the card is in its place.
       slideBack()
     }
   }
 
+  const copyItem: MenuItem = {
+    key: 'copy',
+    label: t('linkCard.menu.copyLink'),
+    icon: 'content_copy',
+    onPress: () => copyLink(link),
+  }
+
   return (
     <ReanimatedSwipeable
       ref={swipeable}
-      enabled={!selecting}
+      enabled={!selecting && !readOnly}
       leftThreshold={SWIPE_ACTION_THRESHOLD}
       rightThreshold={SWIPE_ACTION_THRESHOLD}
       // Don't take vertical scrolls that drift a little sideways.
@@ -240,33 +252,32 @@ export function LinkCard({ link, onEdit, selection }: LinkCardProps) {
           anchor={menuAnchor ?? { x: 0, y: 0 }}
           onClose={() => setMenuAnchor(null)}
           closeLabel={t('linkCard.menu.close')}
-          items={[
-            {
-              key: 'edit',
-              label: t('linkCard.menu.edit'),
-              icon: 'edit',
-              onPress: () => onEdit(link),
-            },
-            {
-              key: 'copy',
-              label: t('linkCard.menu.copyLink'),
-              icon: 'content_copy',
-              onPress: () => copyLink(link),
-            },
-            {
-              key: 'collection',
-              label: t('linkCard.menu.addToCollection'),
-              icon: 'create_new_folder',
-              onPress: () => setCollectionPickerOpen(true),
-            },
-            {
-              key: 'delete',
-              label: t('linkCard.menu.delete'),
-              icon: 'delete',
-              destructive: true,
-              onPress: () => confirmDelete(),
-            },
-          ]}
+          items={
+            readOnly ?
+              [copyItem]
+            : [
+                {
+                  key: 'edit',
+                  label: t('linkCard.menu.edit'),
+                  icon: 'edit',
+                  onPress: () => onEdit(link),
+                },
+                copyItem,
+                {
+                  key: 'collection',
+                  label: t('linkCard.menu.addToCollection'),
+                  icon: 'create_new_folder',
+                  onPress: () => setCollectionPickerOpen(true),
+                },
+                {
+                  key: 'delete',
+                  label: t('linkCard.menu.delete'),
+                  icon: 'delete',
+                  destructive: true,
+                  onPress: () => confirmDelete(),
+                },
+              ]
+          }
         />
 
         {collectionPickerOpen ?

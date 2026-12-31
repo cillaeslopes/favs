@@ -1,0 +1,50 @@
+{
+  "share": {
+    "collection": "Share collection",
+    "group": "Share group",
+    "failed": "Couldn't share. Check your connection and try again."
+  },
+  "message": {
+    "collection": "See my collection “{{name}}” on Favs:\n{{url}}",
+    "group": "See my collections in “{{name}}” on Favs:\n{{url}}"
+  },
+  "menu": {
+    "close": "Close menu",
+    "send": "Send link",
+    "stop": "Stop sharing"
+  },
+  "stop": {
+    "title": "Stop sharing?",
+    "message": "The link stops working for everyone, including those who saved it to view. Copies already made stay.",
+    "confirm": "Stop sharing",
+    "failed": "Couldn't stop sharing. Try again."
+  },
+  "view": {
+    "loading": "Loading…",
+    "summary_one": "{{count, number}} link · View only",
+    "summary_other": "{{count, number}} links · View only",
+    "empty": "No links here yet."
+  },
+  "actions": {
+    "save": "Save to view",
+    "saveHint": "Keeps it in your Collections, always up to date with the original",
+    "saveFailed": "Couldn't save. Try again.",
+    "unsave": "Remove from my list",
+    "unsaveFailed": "Couldn't remove it. Try again.",
+    "copy": "Make a copy",
+    "copyHint": "Copies everything to your account, where you can edit it",
+    "copyFailed": "Couldn't make the copy. Try again."
+  },
+  "gone": {
+    "title": "This link is no longer available",
+    "message": "Whoever sent it may have stopped sharing. Ask for a new link."
+  },
+  "failed": {
+    "title": "Couldn't open the link",
+    "message": "Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "saved": {
+    "title": "Shared with me"
+  }
+}

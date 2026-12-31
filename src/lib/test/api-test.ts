@@ -1,4 +1,4 @@
-import { ApiError, apiRequest, isApiConfigured } from '../api'
+import { ApiError, apiRequest, apiUrl, isApiConfigured } from '../api'
 import { getFirebaseAuth } from '../firebase'
 
 jest.unmock('@/lib/api')
@@ -41,6 +41,10 @@ describe('apiRequest', () => {
         body: '{"a":1}',
       })
     )
+  })
+
+  it('gives the web address of a path', () => {
+    expect(apiUrl('/s/abc')).toBe('https://api.example.com/s/abc')
   })
 
   it('resolves with undefined when the answer has no content', async () => {

@@ -86,7 +86,7 @@ Supported languages: `en` (fallback) and `pt-BR`. Setup in `src/i18n` (i18next +
 
 - **No hard-coded UI text.** Every user-facing string (text, placeholders, titles, alerts, accessibility labels and hints) comes from `t()`. Literal text in JSX is a lint error (`react/jsx-no-literals`); strings passed through props aren't caught by lint, so check them in review.
 - **Never translate user content**: collection names, link titles, tags, URLs and domains are rendered as-is. Insert them into translated sentences with interpolation: `t('linkCard.moreActions', { title: link.title })`.
-- **Resources**: `src/i18n/locales/<lang>/<namespace>.json`. Namespaces: `common` (tabs, screen titles, shared actions and states), `home` (Home screen and its cards), `addLink` (the add/edit link form), `allLinks` (the All links screen), `collections` (collection pickers and screens), `tags` (the Tags tab), `about` (the About page), `account` (the Account screen: sign in, sign up, sign out) and `library` (what shows while the account's data loads or can't). Add a namespace per new screen/area and register it in `settings.ts`, `index.ts` and `i18next.d.ts`.
+- **Resources**: `src/i18n/locales/<lang>/<namespace>.json`. Namespaces: `common` (tabs, screen titles, shared actions and states), `home` (Home screen and its cards), `addLink` (the add/edit link form), `allLinks` (the All links screen), `collections` (collection pickers and screens), `tags` (the Tags tab), `about` (the About page), `account` (the Account screen: sign in, sign up, sign out), `library` (what shows while the account's data loads or can't) and `shares` (sharing with a link, and what others shared). Add a namespace per new screen/area and register it in `settings.ts`, `index.ts` and `i18next.d.ts`.
 - **Keys** are semantic, in English, nested by area: `header.title`, `collections.seeAllLabel`. English is the source of truth and types the keys: an unknown key is a type error. Every key must exist in every language (tested).
 - **Usage**: `const { t } = useTranslation('home')`; other namespaces with a prefix (`t('common:actions.seeAll')`). Translate in screens and features; `components/ui` stays i18n-agnostic and receives ready-made strings through props.
 - **Plurals**: pass `count` and define the categories the language needs (`_one`, `_other`; pt-BR also `_many`; optional `_zero` for a special empty text). A test checks that no language misses a category. Hermes lacks `Intl.PluralRules`: the `intl-pluralrules` polyfill is loaded first in `src/i18n/index.ts`.
@@ -111,6 +111,13 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - `subject`: imperative, lowercase start, no final period; header max 72 characters.
 - Breaking changes: `feat!: ...` or a `BREAKING CHANGE:` footer.
 - Run `npm run check` before committing. Validate a message without committing: `echo "<msg>" | npx commitlint`.
+
+## Versions
+
+- **A change that deeply modifies the app needs a new version**: raise `version` in `app.json` as part of that change, and tell the user it needs a new APK. This includes a new or removed feature, a change in how data is stored or in how people use a main screen, and anything native (`app.json` config, permissions, libraries with native code). Small fixes, texts and refactors don't.
+- Major (`3.0.0`) when something people use is removed or works differently; minor (`2.4.0`) when something is added. If one version has both, use major. Raise it once per release, not once per commit: compare with `latest.json`, which has the published version.
+- Ask before generating the APK (`npm run apk`) and before pushing `latest.json`, which announces it to users.
+- People keep using old versions, so `favs-api` never has breaking changes. If the app needs the API to behave differently, add to the API and publish it before the app.
 
 ## Navigation & Routing
 

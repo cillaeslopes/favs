@@ -1,0 +1,51 @@
+{
+  "share": {
+    "collection": "Compartilhar coleção",
+    "group": "Compartilhar grupo",
+    "failed": "Não foi possível compartilhar. Verifique a conexão e tente de novo."
+  },
+  "message": {
+    "collection": "Veja minha coleção “{{name}}” no Favs:\n{{url}}",
+    "group": "Veja minhas coleções de “{{name}}” no Favs:\n{{url}}"
+  },
+  "menu": {
+    "close": "Fechar menu",
+    "send": "Enviar link",
+    "stop": "Parar de compartilhar"
+  },
+  "stop": {
+    "title": "Parar de compartilhar?",
+    "message": "O link deixa de funcionar para todo mundo, inclusive para quem salvou para ver. As cópias já feitas continuam.",
+    "confirm": "Parar",
+    "failed": "Não foi possível parar de compartilhar. Tente de novo."
+  },
+  "view": {
+    "loading": "Carregando…",
+    "summary_one": "{{count, number}} link · Só para ver",
+    "summary_many": "{{count, number}} links · Só para ver",
+    "summary_other": "{{count, number}} links · Só para ver",
+    "empty": "Nenhum link por aqui ainda."
+  },
+  "actions": {
+    "save": "Salvar para ver",
+    "saveHint": "Fica nas suas Coleções, sempre atualizada com a original",
+    "saveFailed": "Não foi possível salvar. Tente de novo.",
+    "unsave": "Remover da lista",
+    "unsaveFailed": "Não foi possível remover. Tente de novo.",
+    "copy": "Fazer uma cópia",
+    "copyHint": "Copia tudo para a sua conta, onde você pode editar",
+    "copyFailed": "Não foi possível fazer a cópia. Tente de novo."
+  },
+  "gone": {
+    "title": "Este link não está mais disponível",
+    "message": "Quem enviou pode ter parado de compartilhar. Peça um link novo."
+  },
+  "failed": {
+    "title": "Não foi possível abrir o link",
+    "message": "Verifique a conexão e tente de novo.",
+    "retry": "Tentar de novo"
+  },
+  "saved": {
+    "title": "Compartilhadas comigo"
+  }
+}

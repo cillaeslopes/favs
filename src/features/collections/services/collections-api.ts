@@ -15,7 +15,7 @@ export type ApiCollection = {
   createdAt: string
 }
 
-function toCollection(collection: ApiCollection): Collection {
+export function toCollection(collection: ApiCollection): Collection {
   return {
     id: collection.id,
     name: collection.name,

@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native'
 
 import { HeaderButton, Text } from '@/components/ui'
 import { DeleteCollectionButton, useCollection } from '@/features/collections'
-import { AllLinks, ShareCollectionButton, useLinks } from '@/features/links'
+import { AllLinks, useLinks } from '@/features/links'
+import { ShareButton } from '@/features/shares'
 import { spacing } from '@/theme'
 
 export default function CollectionScreen() {
@@ -30,7 +31,13 @@ export default function CollectionScreen() {
           title: collection.name,
           headerRight: () => (
             <View style={styles.headerActions}>
-              <ShareCollectionButton collection={collection} />
+              <ShareButton
+                target={{
+                  type: 'collection',
+                  id: collection.id,
+                  name: collection.name,
+                }}
+              />
               <HeaderButton
                 icon="edit"
                 accessibilityLabel={t('collection.edit')}

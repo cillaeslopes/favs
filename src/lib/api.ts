@@ -17,6 +17,11 @@ function baseUrl(): string | undefined {
   return process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '') || undefined
 }
 
+/** The web address of an API path, e.g. for a link to send to someone. */
+export function apiUrl(path: string): string {
+  return `${baseUrl() ?? ''}${path}`
+}
+
 /** Whether this build knows where the API is. */
 export function isApiConfigured(): boolean {
   return baseUrl() !== undefined

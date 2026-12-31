@@ -6,6 +6,7 @@ import { Button, Text } from '@/components/ui'
 import { AccountView, useAuth, useSignOut } from '@/features/auth'
 import { CollectionsProvider } from '@/features/collections'
 import { LinksProvider } from '@/features/links'
+import { SharesProvider } from '@/features/shares'
 import { colors, spacing } from '@/theme'
 
 import { useLibraryData } from '../hooks/use-library-data'
@@ -53,7 +54,9 @@ function AccountLibrary({
   }
   return (
     <CollectionsProvider initialData={data.collections}>
-      <LinksProvider initialLinks={data.links}>{children}</LinksProvider>
+      <LinksProvider initialLinks={data.links}>
+        <SharesProvider initialData={data.shares}>{children}</SharesProvider>
+      </LinksProvider>
     </CollectionsProvider>
   )
 }

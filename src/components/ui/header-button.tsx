@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native'
+import { Pressable, StyleSheet, type GestureResponderEvent } from 'react-native'
 
 import { colors, radius, spacing } from '@/theme'
 
@@ -8,7 +8,7 @@ export type HeaderButtonProps = {
   icon: IconName
   /** Required: the button shows only an icon. */
   accessibilityLabel: string
-  onPress: () => void
+  onPress: (event: GestureResponderEvent) => void
 }
 
 /** Icon button for a navigation header (e.g. `headerRight`), with a 48dp touch target. */

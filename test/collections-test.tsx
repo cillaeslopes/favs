@@ -15,6 +15,7 @@ import {
   mockGroups,
 } from '@/features/collections'
 import { LinksProvider, type SavedLink } from '@/features/links'
+import { SharesProvider } from '@/features/shares'
 import { i18n } from '@/i18n'
 import { savedLinks, seedApi } from '@/lib/test/fake-api'
 
@@ -54,7 +55,9 @@ async function renderScreen() {
         initialData={{ collections: mockCollections, groups: mockGroups }}
       >
         <LinksProvider initialLinks={links}>
-          <CollectionsScreen />
+          <SharesProvider initialData={{ mine: [], saved: [] }}>
+            <CollectionsScreen />
+          </SharesProvider>
         </LinksProvider>
       </CollectionsProvider>
     </SafeAreaProvider>

@@ -18,7 +18,7 @@ export type ApiLink = {
   createdAt: string
 }
 
-function toSavedLink(link: ApiLink): SavedLink {
+export function toSavedLink(link: ApiLink): SavedLink {
   const color = toPlaceholderColor(link.placeholderColor)
   return {
     id: link.id,

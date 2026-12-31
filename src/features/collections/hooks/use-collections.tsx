@@ -42,6 +42,11 @@ type CollectionsContextValue = {
     ids: readonly string[],
     groupId: string | undefined
   ) => Promise<void>
+  /** Shows what a copy of someone else's share just created. Only in the app: the API has it. */
+  addCopiedCollections: (
+    collections: readonly Collection[],
+    group?: CollectionGroup
+  ) => void
   /**
    * Runs `callback` once, with the next collection created (e.g. on another screen), so the
    * screen that asked for it can use it. Replaces any earlier request.
@@ -162,6 +167,16 @@ export function CollectionsProvider({
     }))
   }
 
+  function addCopiedCollections(
+    collections: readonly Collection[],
+    group?: CollectionGroup
+  ) {
+    update(current => ({
+      collections: [...current.collections, ...collections],
+      groups: group ? [...current.groups, group] : current.groups,
+    }))
+  }
+
   // Stable identities on purpose: the new-collection form cancels in an effect cleanup, which
   // must run on unmount only, not whenever this provider re-renders (e.g. after a new group).
   const whenNextCreated = useCallback(
@@ -184,6 +199,7 @@ export function CollectionsProvider({
         addGroup,
         deleteCollections,
         moveToGroup,
+        addCopiedCollections,
         whenNextCreated,
         cancelWhenNextCreated,
       }}

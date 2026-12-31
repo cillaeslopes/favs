@@ -16,6 +16,9 @@ import { fontAssets, navigationTheme } from '@/theme'
 // Keep the splash screen visible until the fonts and the language preference are ready.
 SplashScreen.preventAutoHideAsync()
 
+// A shared link opens the app right on it: going back leads to the tabs, not out of the app.
+export const unstable_settings = { anchor: '(tabs)' }
+
 function useLanguageReady() {
   const [ready, setReady] = useState(false)
 
@@ -99,6 +102,7 @@ function AppNavigator() {
       />
       <Stack.Screen name="collection/[id]" options={{ title: '' }} />
       <Stack.Screen name="group/[id]" options={{ title: '' }} />
+      <Stack.Screen name="s/[token]" options={{ title: t('screens.shared') }} />
       <Stack.Screen name="tag/[tag]" options={{ title: '' }} />
       <Stack.Screen name="about" options={{ title: t('screens.about') }} />
     </Stack>

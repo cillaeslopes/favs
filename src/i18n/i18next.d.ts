@@ -7,6 +7,7 @@ import type enTags from './locales/en/tags.json'
 import type enCommon from './locales/en/common.json'
 import type enHome from './locales/en/home.json'
 import type enLibrary from './locales/en/library.json'
+import type enShares from './locales/en/shares.json'
 
 // Types translation keys from the English resources (the source of truth): `t('home:…')` with an
 // unknown key is a type error. Plural suffixes (_zero, _one, _many, _other) are handled by i18next.
@@ -23,6 +24,7 @@ declare module 'i18next' {
       about: typeof enAbout
       account: typeof enAccount
       library: typeof enLibrary
+      shares: typeof enShares
     }
   }
 }
